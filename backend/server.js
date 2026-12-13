@@ -103,7 +103,7 @@ function buildAllowedOrigins() {
   [...OWNER_HOSTS, ...CUSTOMER_HOSTS].forEach(h => {
     origins.add(`http://${h}`);
     origins.add(`https://${h}`);
-    if (h === 'localhost' || h === '127.0.0.1') {
+    if (h === 'localhost' || h === '127.0.0.1' || h.endsWith('.localhost')) {
       origins.add(`http://${h}:${port}`);
     }
   });
@@ -155,7 +155,14 @@ function checkRateLimit(req, type, limit, windowMs) {
 // ---------------------------------------------------------------------------
 
 function sendJson(res, statusCode, payload) {
-  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    // API data is always live (products, orders, categories). Never let a
+    // browser or proxy serve a stale copy — that hid newly added categories.
+    'Cache-Control': 'no-store, no-cache, must-revalidate',
+    'Pragma': 'no-cache',
+    'Expires': '0'
+  });
   res.end(JSON.stringify(payload));
 }
 
@@ -484,6 +491,93 @@ async function fetchAllCustomers() {
   return rows.map(rowToCustomer);
 }
 
+function rowToCategory(row) {
+  return {
+    id: row.id,
+    label: row.label,
+    sortOrder: Number(row.sort_order || 0),
+    active: row.active !== false
+  };
+}
+
+async function fetchAllCategories() {
+  const { rows } = await pool.query(
+    'SELECT * FROM categories ORDER BY sort_order ASC, label ASC'
+  );
+  return rows.map(rowToCategory);
+}
+
+function slugifyCategory(label) {
+  const slug = String(label || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || `category-${Date.now()}`;
+}
+
+async function upsertCategory(input) {
+  const label = String(input.label || '').trim();
+  const id = String(input.id || slugifyCategory(label)).trim();
+  const { rows } = await pool.query(
+    `INSERT INTO categories (id, label, sort_order, active, updated_at)
+     VALUES ($1,$2,$3,$4, now())
+     ON CONFLICT (id) DO UPDATE SET
+       label = EXCLUDED.label, sort_order = EXCLUDED.sort_order,
+       active = EXCLUDED.active, updated_at = now()
+     RETURNING *`,
+    [id, label, Number(input.sortOrder || 0), input.active !== false]
+  );
+  return rowToCategory(rows[0]);
+}
+
+async function deleteCategory(id) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    // Removing a catalogue also removes the products that belonged to it so the
+    // storefront never shows an empty category the admin already deleted.
+    await client.query('DELETE FROM products WHERE cat = $1', [id]);
+    await client.query('DELETE FROM categories WHERE id = $1', [id]);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+let categoriesTableReady = false;
+async function ensureCategoriesTable() {
+  if (categoriesTableReady) return;
+  // The table may already exist (created by an earlier migration) without the
+  // columns this feature needs, so create it if missing and then add any
+  // missing columns before seeding.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS categories (
+      id          TEXT PRIMARY KEY,
+      label       TEXT NOT NULL,
+      telugu_label TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    ALTER TABLE categories ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE categories ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT true;
+    ALTER TABLE categories ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+  `);
+  // Seed the table from categories already present on existing products so no
+  // legacy catalogue disappears when this table is created for the first time.
+  await pool.query(`
+    INSERT INTO categories (id, label)
+    SELECT cat, COALESCE(MAX(NULLIF(cat_label, '')), cat)
+    FROM products
+    WHERE cat IS NOT NULL AND cat <> ''
+    GROUP BY cat
+    ON CONFLICT (id) DO NOTHING;
+  `);
+  categoriesTableReady = true;
+}
+
 async function upsertProduct(product) {
   const { rows } = await pool.query(
     `INSERT INTO products
@@ -750,7 +844,15 @@ async function serveStatic(req, res, pathname) {
 
     const ext = path.extname(targetPath).toLowerCase();
     const data = await fs.readFile(targetPath);
-    res.writeHead(200, { 'Content-Type': contentTypes[ext] || 'application/octet-stream' });
+    const headers = { 'Content-Type': contentTypes[ext] || 'application/octet-stream' };
+    // HTML pages embed the app logic, so never cache them — a stale page is
+    // exactly what keeps a freshly added category from showing up.
+    if (ext === '.html') {
+      headers['Cache-Control'] = 'no-store, no-cache, must-revalidate';
+      headers['Pragma'] = 'no-cache';
+      headers['Expires'] = '0';
+    }
+    res.writeHead(200, headers);
     res.end(data);
   } catch {
     sendText(res, 404, 'Not found');
@@ -958,12 +1060,14 @@ const server = http.createServer(async (req, res) => {
     // ---- bootstrap ----
     if (pathname === '/api/bootstrap' && req.method === 'GET') {
       if (!requireAdmin(req, res)) return;
-      const [products, orders, customers] = await Promise.all([
+      await ensureCategoriesTable();
+      const [products, orders, customers, categories] = await Promise.all([
         fetchAllProducts(),
         fetchAllOrders(),
-        fetchAllCustomers()
+        fetchAllCustomers(),
+        fetchAllCategories()
       ]);
-      return sendJson(res, 200, { products, orders, customers });
+      return sendJson(res, 200, { products, orders, customers, categories });
     }
 
     // ---- payments ----
@@ -975,12 +1079,39 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ---- categories ----
-    if (pathname === '/api/categories/delete' && req.method === 'POST') {
+    // Public list — the storefront nav bar and mobile drawer read this so any
+    // category the admin adds/removes shows up for customers automatically.
+    if (pathname === '/api/categories' && req.method === 'GET') {
+      await ensureCategoriesTable();
+      const categories = (await fetchAllCategories()).filter((c) => c.active !== false);
+      return sendJson(res, 200, categories);
+    }
+
+    if (pathname === '/api/categories' && req.method === 'POST') {
       if (!requireAdmin(req, res)) return;
+      await ensureCategoriesTable();
       const body = await readBody(req);
-      const { category } = body;
-      if (!category) return sendJson(res, 400, { error: 'category is required' });
-      await pool.query('DELETE FROM products WHERE cat = $1 OR cat_label = $1', [category]);
+      if (!String((body && body.label) || '').trim()) {
+        return sendJson(res, 400, { error: 'label is required' });
+      }
+      const category = await upsertCategory(body);
+      return sendJson(res, 200, { ok: true, category });
+    }
+
+    if (pathname.startsWith('/api/categories/') && req.method === 'PUT') {
+      if (!requireAdmin(req, res)) return;
+      await ensureCategoriesTable();
+      const id = decodeURIComponent(pathname.split('/').pop());
+      const body = await readBody(req);
+      const category = await upsertCategory({ ...body, id });
+      return sendJson(res, 200, { ok: true, category });
+    }
+
+    if (pathname.startsWith('/api/categories/') && req.method === 'DELETE') {
+      if (!requireAdmin(req, res)) return;
+      await ensureCategoriesTable();
+      const id = decodeURIComponent(pathname.split('/').pop());
+      await deleteCategory(id);
       return sendJson(res, 200, { ok: true });
     }
 
@@ -1476,4 +1607,5 @@ server.listen(port, () => {
   console.log(`Swadeshi server running at http://localhost:${port}`);
   ensurePaymentIntentsTable().catch(err => console.error('Payment migration failed:', err));
   ensureWhatsAppSessionsTable().catch(err => console.error('WhatsApp migration failed:', err));
+  ensureCategoriesTable().catch(err => console.error('Categories migration failed:', err));
 });

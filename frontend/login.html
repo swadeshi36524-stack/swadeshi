@@ -164,6 +164,56 @@
       line-height: 1.4;
     }
 
+    /* Password field with show/hide eye toggle */
+    .password-wrap {
+      position: relative;
+      display: block;
+    }
+
+    .password-wrap input {
+      width: 100%;
+      padding-right: 48px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--ink-faint);
+      transition: color 0.2s ease;
+    }
+
+    .pw-toggle:hover {
+      color: var(--pine);
+    }
+
+    .pw-toggle svg {
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    .pw-toggle .eye-off {
+      display: none;
+    }
+
+    .pw-toggle.is-visible .eye-open {
+      display: none;
+    }
+
+    .pw-toggle.is-visible .eye-off {
+      display: block;
+    }
+
     .actions {
       display: grid;
       gap: 12px;
@@ -375,6 +425,19 @@
       el.className = 'status active ' + (type || 'info');
     }
 
+    // Show/hide password via the eye toggle (works for dynamically injected fields too)
+    document.addEventListener('click', function (event) {
+      const toggle = event.target.closest('.pw-toggle');
+      if (!toggle) return;
+      const input = document.getElementById(toggle.dataset.target);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      toggle.classList.toggle('is-visible', show);
+      toggle.setAttribute('aria-pressed', String(show));
+      toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+
     if (window.APP_CONFIG && window.APP_CONFIG.isCustomer && window.APP_CONFIG.isCustomer()) {
       // Customer Portal View
       document.title = "Swadeshi Natural Products - Customer Login";
@@ -397,7 +460,13 @@
             </div>
             <div class="field">
               <label for="signin-password">Password</label>
-              <input id="signin-password" type="password" required placeholder="Enter password">
+              <div class="password-wrap">
+                <input id="signin-password" type="password" required placeholder="Enter password">
+                <button type="button" class="pw-toggle" data-target="signin-password" aria-label="Show password" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
             </div>
             <button class="btn primary" type="submit">Sign In</button>
           </form>
@@ -417,7 +486,13 @@
             </div>
             <div class="field">
               <label for="signup-password">Password</label>
-              <input id="signup-password" type="password" required placeholder="At least 8 characters">
+              <div class="password-wrap">
+                <input id="signup-password" type="password" required placeholder="At least 8 characters">
+                <button type="button" class="pw-toggle" data-target="signup-password" aria-label="Show password" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
               <span class="field-hint">Must contain uppercase, lowercase, & number.</span>
             </div>
             <button class="btn primary" type="submit">Create Account</button>
@@ -533,8 +608,8 @@
               localStorage.removeItem('swadeshi_cart');
               localStorage.removeItem('swadeshi_last_uid');
               localStorage.removeItem('customer_user');
-              sessionStorage.clear();
-              window.location.href = '/';
+                            sessionStorage.clear();
+              window.location.href = (window.APP_CONFIG && window.APP_CONFIG.storefrontUrl) || '/';
             }
           } catch (error) {
             showStatus(statusEl, error.message || 'Login failed', 'error');
@@ -567,8 +642,8 @@
             localStorage.removeItem('customer_user');
             sessionStorage.clear();
 
-            showStatus(statusEl, 'Account created successfully!', 'success');
-            setTimeout(() => { window.location.href = '/'; }, 1000);
+                        showStatus(statusEl, 'Account created successfully!', 'success');
+            setTimeout(() => { window.location.href = (window.APP_CONFIG && window.APP_CONFIG.storefrontUrl) || '/'; }, 1000);
           } catch (error) {
             showStatus(statusEl, error.message || 'Registration failed', 'error');
           }
@@ -598,8 +673,8 @@
             localStorage.removeItem('customer_user');
             sessionStorage.clear();
 
-            showStatus(statusEl, 'Sign in successful!', 'success');
-            setTimeout(() => { window.location.href = '/'; }, 1000);
+                        showStatus(statusEl, 'Sign in successful!', 'success');
+            setTimeout(() => { window.location.href = (window.APP_CONFIG && window.APP_CONFIG.storefrontUrl) || '/'; }, 1000);
           } catch (error) {
             showStatus(statusEl, error.message || 'OTP verification failed', 'error');
           }

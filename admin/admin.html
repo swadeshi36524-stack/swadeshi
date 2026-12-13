@@ -1334,7 +1334,7 @@
         </button>
       </div>
 
-      <div class="nav-group">
+      <div class="nav-group" id="catalogue-nav-group">
         <div class="nav-label">Catalogue</div>
         <button class="nav-item" data-page="products" data-cat="all">
           <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -1342,62 +1342,7 @@
             <path d="M2.5 7.5h15M7.5 7.5V18" />
           </svg>
           All products
-          <span class="nav-count">142</span>
-        </button>
-        <button class="nav-item" data-page="products" data-cat="pulses">
-          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="10" cy="10" r="7.2" />
-            <path d="M10 6v4l2.6 2.6" />
-          </svg>
-          Hand pounded pulses
-          <span class="nav-count">18</span>
-        </button>
-        <button class="nav-item" data-page="products" data-cat="oils">
-          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M5 3h10l-1 5.2a4 4 0 0 1-8 0L5 3z" />
-            <path d="M10 12.5V17M7 17h6" />
-          </svg>
-          Cold pressed oils
-          <span class="nav-count">9</span>
-        </button>
-        <button class="nav-item" data-page="products" data-cat="cosmetic">
-          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M4 9c0-3.3 2.7-6 6-6s6 2.7 6 6-2.7 7-6 9c-3.3-2-6-5.7-6-9z" />
-          </svg>
-          Cosmetic
-          <span class="nav-count">24</span>
-        </button>
-        <button class="nav-item" data-page="products" data-cat="mixes">
-          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
-            <rect x="3" y="6" width="14" height="10" rx="1.3" />
-            <path d="M3 9.5h14M7 6V4.5h6V6" />
-          </svg>
-          Ready mixes
-          <span class="nav-count">21</span>
-        </button>
-        <button class="nav-item" data-page="products" data-cat="readytoeat">
-          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M5 4h10l-1 4H6L5 4z" />
-            <path d="M6 8l1.5 8h5L14 8" />
-          </svg>
-          Ready to eat
-          <span class="nav-count">16</span>
-        </button>
-        <button class="nav-item" data-page="products" data-cat="breakfast">
-          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="10" cy="10" r="7.2" />
-            <path d="M7 10.2l2 2 4-4.4" />
-          </svg>
-          Breakfast mixes
-          <span class="nav-count">12</span>
-        </button>
-        <button class="nav-item" data-page="products" data-cat="snacks">
-          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M4 14.5V8.2c0-1 .5-1.9 1.4-2.4l3.6-2a2 2 0 0 1 2 0l3.6 2c.9.5 1.4 1.4 1.4 2.4v6.3" />
-            <path d="M4 14.5h12M9 14.5V10h2v4.5" />
-          </svg>
-          Party time snacks
-          <span class="nav-count">15</span>
+          <span class="nav-count">0</span>
         </button>
       </div>
 
@@ -1837,15 +1782,7 @@
           <div class="form-grid">
             <div class="field"><label>SKU</label><input name="id" required></div>
             <div class="field"><label>Product name</label><input name="name" required></div>
-            <div class="field"><label>Category</label><select name="cat" required>
-                <option value="pulses">Hand pounded pulses</option>
-                <option value="oils">Cold pressed oils</option>
-                <option value="cosmetic">Cosmetic</option>
-                <option value="mixes">Ready mixes</option>
-                <option value="readytoeat">Ready to eat</option>
-                <option value="breakfast">Breakfast mixes</option>
-                <option value="snacks">Party time snacks</option>
-              </select></div>
+            <div class="field"><label>Category</label><select name="cat" required></select></div>
             <div class="field">
               <label>MRP (₹)</label>
               <input id="mrp" name="oldPrice" type="number" min="0" step="0.01">
@@ -1938,33 +1875,62 @@
 
       /* ===================== SHARED DATA ===================== */
 
-      var products = [
-        { id: 'SWD-KP-001', name: 'Polished Kandi Pappu', cat: 'pulses', catLabel: 'Hand pounded pulses', telugu: 'పాలిష్ చేసిన కంది పప్పు · 1 kg', price: 250, stock: 34, color: '#c9a23d', initials: 'KP' },
-        { id: 'SWD-RG-014', name: 'Unpolished Red Gram', cat: 'pulses', catLabel: 'Hand pounded pulses', telugu: 'కందిపప్పు అన్‌పాలిష్డ్ · 1 kg', price: 250, stock: 7, color: '#a9742f', initials: 'RG' },
-        { id: 'SWD-MD-009', name: 'Polished Moong Dall', cat: 'pulses', catLabel: 'Hand pounded pulses', telugu: 'పాలిష్ చేసిన పెసర పప్పు · 1 kg', price: 220, stock: 58, color: '#d4b13c', initials: 'MD' },
-        { id: 'SWD-MD-010', name: 'Unpolished Moong Dall', cat: 'pulses', catLabel: 'Hand pounded pulses', telugu: 'పాలిష్ చేయని పెసర పప్పు · 1 kg', price: 220, stock: 0, color: '#7f9a4a', initials: 'MD' },
-        { id: 'SWD-TD-002', name: 'Hand Pounded Toor Dal', cat: 'pulses', catLabel: 'Hand pounded pulses', telugu: 'చేతితో దంచిన కంది పప్పు · 500 g', price: 140, stock: 21, color: '#8a5a2e', initials: 'TD' },
-        { id: 'SWD-CG-006', name: 'Hand Pounded Chana Dal', cat: 'pulses', catLabel: 'Hand pounded pulses', telugu: 'శనగ పప్పు · 1 kg', price: 180, stock: 26, color: '#c79a3a', initials: 'CD' },
-        { id: 'SWD-UD-011', name: 'Urad Dal Whole', cat: 'pulses', catLabel: 'Hand pounded pulses', telugu: 'మినుములు · 500 g', price: 130, stock: 19, color: '#52453a', initials: 'UD' },
-        { id: 'SWD-GO-021', name: 'Cold Pressed Groundnut Oil', cat: 'oils', catLabel: 'Cold pressed oils', telugu: 'వేరుశెనగ నూనె · 1 L', price: 320, stock: 5, color: '#c79029', initials: 'GO' },
-        { id: 'SWD-SO-022', name: 'Cold Pressed Sesame Oil', cat: 'oils', catLabel: 'Cold pressed oils', telugu: 'నువ్వుల నూనె · 1 L', price: 380, stock: 14, color: '#8c5b1f', initials: 'SO' },
-        { id: 'SWD-CO-023', name: 'Cold Pressed Coconut Oil', cat: 'oils', catLabel: 'Cold pressed oils', telugu: 'కొబ్బరి నూనె · 1 L', price: 340, stock: 22, color: '#cdb98b', initials: 'CO' },
-        { id: 'SWD-FW-031', name: 'Herbal Face Wash', cat: 'cosmetic', catLabel: 'Cosmetic', telugu: 'మూలికా ఫేస్ వాష్ · 100 ml', price: 160, stock: 31, color: '#6f8f4e', initials: 'FW' },
-        { id: 'SWD-HO-032', name: 'Cold Pressed Hair Oil', cat: 'cosmetic', catLabel: 'Cosmetic', telugu: 'కేశ తైలం · 200 ml', price: 240, stock: 17, color: '#4f6b3a', initials: 'HO' },
-        { id: 'SWD-RM-041', name: 'Ragi Instant Mix', cat: 'breakfast', catLabel: 'Instant breakfast mixes', telugu: 'రాగి ఇన్‌స్టంట్ మిక్స్ · 500 g', price: 175, stock: 9, color: '#7d4e2c', initials: 'RM' },
-        { id: 'SWD-DM-042', name: 'Dosa Instant Mix', cat: 'breakfast', catLabel: 'Instant breakfast mixes', telugu: 'దోశ మిక్స్ · 500 g', price: 150, stock: 38, color: '#caa24f', initials: 'DM' },
-        { id: 'SWD-PB-051', name: 'Sambar Powder', cat: 'readytoeat', catLabel: 'Ready to eat', telugu: 'సాంబార్ పొడి · 200 g', price: 120, stock: 44, color: '#b5571f', initials: 'SP' },
-        { id: 'SWD-PK-052', name: 'Pickle — Mango', cat: 'readytoeat', catLabel: 'Ready to eat', telugu: 'మామిడి ఊరగాయ · 400 g', price: 210, stock: 12, color: '#caa429', initials: 'MP' },
-        { id: 'SWD-MX-061', name: 'Idli Ready Mix', cat: 'mixes', catLabel: 'Ready mixes', telugu: 'ఇడ్లీ మిక్స్ · 1 kg', price: 165, stock: 27, color: '#e3d6a8', initials: 'IM' },
-        { id: 'SWD-SN-071', name: 'Roasted Makhana', cat: 'snacks', catLabel: 'Party time snacks', telugu: 'వేయించిన మఖానా · 200 g', price: 230, stock: 16, color: '#d8c98f', initials: 'RM' }
-      ];
+      // Source of truth is the database. This is populated from /api/bootstrap;
+      // never hardcode products here, or a failed load could overwrite real data.
+      var products = [];
 
 
       var API_BASE = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || 'https://api.swadeshinatural.com';
       var PRODUCTS_STORAGE_KEY = 'swadeshi_products';
-      var categoryNameMap = {
-        pulses: 'Hand pounded pulses', oils: 'Cold pressed oils', cosmetic: 'Cosmetic', mixes: 'Ready mixes', readytoeat: 'Ready to eat', breakfast: 'Instant breakfast mixes', snacks: 'Party time snacks'
-      };
+      // Categories live in the database and are loaded from /api/bootstrap.
+      // These maps are rebuilt from that data — never hardcode categories here.
+      var categories = [];
+      var categoryNameMap = {};
+      function setCategories(list) {
+        categories = (list || [])
+          .filter(function (c) { return c && (c.id || c.label); })
+          .map(function (c, index) {
+            return {
+              id: String(c.id || c.label).trim(),
+              label: String(c.label || c.id).trim(),
+              sortOrder: Number(c.sortOrder || index),
+              active: c.active !== false
+            };
+          });
+        categoryNameMap = {};
+        categoryLabels = { all: 'All products' };
+        categories.forEach(function (c) {
+          categoryNameMap[c.id] = c.label;
+          categoryLabels[c.id] = c.label;
+        });
+      }
+      function renderCategoryNav() {
+        var group = document.getElementById('catalogue-nav-group');
+        if (!group) return;
+        group.querySelectorAll('.nav-item[data-cat]:not([data-cat="all"])').forEach(function (el) { el.remove(); });
+        categories.forEach(function (c) {
+          var btn = document.createElement('button');
+          btn.className = 'nav-item';
+          btn.setAttribute('data-page', 'products');
+          btn.setAttribute('data-cat', c.id);
+          btn.innerHTML = '<svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.2"/><path d="M10 6v4l2.6 2.6"/></svg>' + escapeHtml(c.label) + '<span class="nav-count">0</span>';
+          btn.addEventListener('click', function () { goToPage('products', { cat: c.id }); });
+          group.appendChild(btn);
+        });
+      }
+      function populateCategorySelect(selected) {
+        var select = document.querySelector('#product-form select[name="cat"]');
+        if (!select) return;
+        var current = selected != null ? selected : select.value;
+        select.innerHTML = categories.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + '</option>';
+        }).join('');
+        if (current) select.value = current;
+      }
+      function refreshCategoryUI() {
+        renderCategoryNav();
+        populateCategorySelect();
+      }
       function apiUrl(path) { return API_BASE + path; }
       async function fetchJson(path, options = {}) {
         options.credentials = 'include';
@@ -1982,14 +1948,32 @@
 
         return data;
       }
+      // Categories drive the sidebar, the product form and the storefront. They
+      // can be edited at any moment, so always re-read the live list with a
+      // cache-buster — a stale cached response is exactly what made every
+      // category disappear from the sidebar.
+      async function loadCategories() {
+        try {
+          var list = await fetchJson('/api/categories?_=' + Date.now());
+          if (Array.isArray(list)) setCategories(list);
+        } catch (err) {
+          console.warn('Could not load categories:', err.message || err);
+        }
+      }
       async function loadBootstrapData() {
         try {
-          var data = await fetchJson('/api/bootstrap');
-          if (Array.isArray(data.products) && data.products.length) { products = data.products.map(normalizeProduct); }
+          var data = await fetchJson('/api/bootstrap?_=' + Date.now());
+          if (Array.isArray(data.categories)) { setCategories(data.categories); }
+          // The dedicated endpoint is authoritative for the catalogue list.
+          await loadCategories();
+          if (Array.isArray(data.products)) { products = data.products.map(normalizeProduct); }
           if (Array.isArray(data.orders) && data.orders.length) { orders = data.orders.map(normalizeOrder); }
           if (Array.isArray(data.customers) && data.customers.length) { customers = data.customers.map(normalizeCustomer); }
+          refreshCategoryUI();
         } catch (err) {
           console.warn('Using local fallback data:', err.message || err);
+          await loadCategories();
+          refreshCategoryUI();
         }
       }
       function rememberProductsLocally() {
@@ -2192,6 +2176,8 @@
         var modal = document.getElementById('product-modal');
         var form = document.getElementById('product-form');
         var product = productId ? products.find(function (p) { return p.id === productId; }) : null;
+        // Ensure the category dropdown reflects the latest categories first.
+        populateCategorySelect(product ? product.cat : '');
         form.reset();
         form.dataset.originalId = product ? product.id : '';
         document.getElementById('product-modal-title').textContent = product ? 'Edit product' : 'Add product';
@@ -2258,18 +2244,14 @@
         settings: { title: 'Store settings', sub: 'General configuration' }
       };
 
-      var categoryLabels = {
-        all: 'All products', pulses: 'Hand pounded pulses — చేతితో విసిరిన పప్పులు', oils: 'Cold pressed oils',
-        cosmetic: 'Cosmetic', mixes: 'Ready mixes', readytoeat: 'Ready to eat',
-        breakfast: 'Instant breakfast mixes', snacks: 'Party time snacks'
-      };
+      var categoryLabels = { all: 'All products' };
 
       var currentCategory = 'all';
       var pendingProductFilter = null;
 
       function goToPage(page, opts) {
         opts = opts || {};
-        navItems.forEach(function (item) {
+        document.querySelectorAll('.nav-item').forEach(function (item) {
           var match = item.getAttribute('data-page') === page;
           if (page === 'products') {
             match = match && item.getAttribute('data-cat') === (opts.cat || 'all');
@@ -2670,8 +2652,8 @@
       document.getElementById('delete-product-btn').addEventListener('click', function () {
         var originalId = document.getElementById('product-form').dataset.originalId;
         if (!originalId || !confirm('Delete this product?')) return;
-        products = products.filter(function (p) { return p.id !== originalId; });
-        saveProducts().then(function () {
+        fetchJson('/api/products/' + encodeURIComponent(originalId), { method: 'DELETE' }).then(function () {
+          products = products.filter(function (p) { return p.id !== originalId; });
           closeProductModal();
           refreshProductViews();
         }).catch(function (err) {
@@ -2689,8 +2671,8 @@
           var id = deleteBtn.getAttribute('data-delete-product');
           var item = products.find(function (p) { return p.id === id; });
           if (item && confirm('Delete ' + item.name + '?')) {
-            products = products.filter(function (p) { return p.id !== id; });
-            saveProducts().then(function () {
+            fetchJson('/api/products/' + encodeURIComponent(id), { method: 'DELETE' }).then(function () {
+              products = products.filter(function (p) { return p.id !== id; });
               refreshProductViews();
             }).catch(function (err) {
               alert('Could not delete the product: ' + (err.message || err));
@@ -2805,43 +2787,31 @@
         input.click();
       });
 
-      document.getElementById('add-catalogue-btn').addEventListener('click', function () {
+      document.getElementById('add-catalogue-btn').addEventListener('click', async function () {
         var name = prompt('Enter new catalogue name:');
-        if (!name) return;
-        var slug = name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
-        categoryNameMap[slug] = name;
-        categoryLabels[slug] = name;
-        
-        var navGroup = document.querySelectorAll('.nav-group')[1];
-        var btn = document.createElement('button');
-        btn.className = 'nav-item';
-        btn.setAttribute('data-page', 'products');
-        btn.setAttribute('data-cat', slug);
-        btn.innerHTML = '<svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.2"/><path d="M10 6v4l2.6 2.6"/></svg>' + name + '<span class="nav-count">0</span>';
-        btn.onclick = function() { goToPage('products', { cat: slug }); };
-        navGroup.appendChild(btn);
-        
-        alert('Catalogue "' + name + '" added. Add products to see it on storefront.');
+        if (!name || !name.trim()) return;
+        try {
+          var result = await fetchJson('/api/categories', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ label: name.trim() })
+          });
+          await loadBootstrapData();
+          var slug = result && result.category ? result.category.id : null;
+          if (slug) goToPage('products', { cat: slug });
+          alert('Catalogue "' + name.trim() + '" added. Add products to see it on the storefront.');
+        } catch (err) {
+          alert('Failed to add catalogue: ' + err.message);
+        }
       });
 
       document.getElementById('delete-catalogue-btn').addEventListener('click', async function () {
         if (!currentCategory || currentCategory === 'all') return;
         var label = categoryLabels[currentCategory] || currentCategory;
         if (!confirm('Delete the entire catalogue "' + label + '" and all its products?')) return;
-        
+
         try {
-          await fetchJson('/api/categories/delete', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ category: currentCategory })
-          });
-          
-          delete categoryNameMap[currentCategory];
-          delete categoryLabels[currentCategory];
-          
-          var navItem = document.querySelector('.nav-item[data-cat="' + currentCategory + '"]');
-          if (navItem) navItem.remove();
-          
+          await fetchJson('/api/categories/' + encodeURIComponent(currentCategory), { method: 'DELETE' });
           await loadBootstrapData();
           goToPage('products', { cat: 'all' });
           alert('Catalogue deleted.');
@@ -2895,6 +2865,16 @@
         renderProducts();
         renderCustomers();
       })();
+
+      // Self-heal stale views: if this page was left open (or loaded before a
+      // category was added), re-pull live data as soon as it becomes visible.
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        loadBootstrapData().then(updateSidebarCounts);
+      });
+      window.addEventListener('focus', function () {
+        loadBootstrapData().then(updateSidebarCounts);
+      });
 
     })();
   </script>

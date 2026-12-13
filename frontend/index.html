@@ -76,14 +76,19 @@
       box-shadow: -2px 0 10px rgba(0,0,0,0.1);
       z-index: 1000;
       overflow: hidden;
-      display: flex;
+      /* Hidden when closed so it never creates a sideways-swipeable overflow */
+      display: none;
       flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.4s cubic-bezier(0.075, 0.82, 0.165, 1) !important;
     }
 
     .cart-drawer.open {
-      transform: translateX(0);
+      display: flex;
+      animation: drawerSlideIn 0.4s cubic-bezier(0.075, 0.82, 0.165, 1) both;
+    }
+
+    @keyframes drawerSlideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
     }
 
     /* 6. Drawer ke andar items ka ek-ek karke slide hona */
@@ -152,6 +157,7 @@
     width: 100%;
     min-height: 100%;
     margin: 0;
+    overflow-x: clip;
     padding-bottom: 80px;
     font-family: 'Poppins', sans-serif;
     color: var(--text-dark);
@@ -307,14 +313,14 @@
     .header-icons a.cart-btn,
     .header-icons .cart-btn,
     .cart-btn {
-      background: #5a7a2e;
-      color: #ffffff !important;
-      padding: 8px 14px;
-      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      padding: 0;
+      border-radius: 0;
       font-size: 12px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
     }
 
@@ -323,17 +329,43 @@
     .header-icons a.cart-btn:focus,
     .header-icons a.cart-btn:visited,
     .header-icons a.cart-btn:active,
-    .header-icons .cart-btn,
-    .header-icons .cart-btn * {
-      color: #ffffff !important;
+    .header-icons .cart-btn {
+      color: var(--ink) !important;
     }
 
     .header-icons a.cart-btn svg,
     .header-icons .cart-btn svg,
     .cart-btn svg {
-      color: #ffffff !important;
-      stroke: #ffffff !important;
+      stroke: currentColor !important;
     }
+
+    /* Icon + count badge (Flipkart-style) */
+    .ds-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-count-badge {
+      position: absolute;
+      top: -7px;
+      right: -9px;
+      display: none;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #e23744;
+      color: #fff !important;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 17px;
+      text-align: center;
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .icon-count-badge.is-visible { display: block; }
 
     /* ===== NAV (legacy - scoped away from Phase 2 ds-nav) ===== */
     nav:not(.ds-nav):not(.ds-mobile-drawer-panel) {
@@ -646,6 +678,55 @@
       color: #ffffff;
       cursor: not-allowed;
     }
+
+    /* ===== WISHLIST ===== */
+    .prod-img { position: relative; }
+
+    .wishlist-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      cursor: pointer;
+      padding: 0;
+      color: #7a5030;
+      z-index: 3;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .wishlist-btn:hover { transform: scale(1.1); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+    .wishlist-btn svg { width: 18px; height: 18px; display: block; }
+    .wishlist-btn .heart-filled { display: none; }
+    .wishlist-btn.is-active { color: #e0445b; border-color: #f2c4cd; }
+    .wishlist-btn.is-active .heart-outline { display: none; }
+    .wishlist-btn.is-active .heart-filled { display: block; }
+
+    .wishlist-badge {
+      position: absolute;
+      top: -7px;
+      right: -9px;
+      display: none;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #e23744;
+      color: #fff !important;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 17px;
+      text-align: center;
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .wishlist-badge.is-visible { display: block; }
 
     /* ===== FEATURED STRIP ===== */
     .featured-strip {
@@ -2299,7 +2380,7 @@ body .ds-nav-link{display:inline-block;padding:12px 14px;white-space:nowrap;text
   body .ds-logo{grid-column:2;grid-row:1;flex:none;width:auto;justify-content:center}
   body .ds-header-actions{grid-column:3;grid-row:1;margin:0!important;width:auto!important;justify-content:flex-end}
   body .search-bar,body .ds-header-search{grid-column:1/-1;grid-row:2;width:100%}
-  body .ds-header-actions a svg,body .ds-header-actions a svg path{stroke:var(--ink)!important}
+  body .ds-header-actions a svg,body .ds-header-actions a svg path,body .ds-header-actions a svg circle{stroke:var(--ink)!important}
   body .ds-nav{display:none}
   body .ds-header-actions{gap:10px!important;flex:0 0 auto}
   body .ds-header-actions a,body .ds-header-actions button:not(.ds-lang-btn){font-size:0!important;gap:0!important;padding:0!important;width:26px!important;min-width:0!important;height:26px!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center}
@@ -2308,6 +2389,8 @@ body .ds-nav-link{display:inline-block;padding:12px 14px;white-space:nowrap;text
   body .ds-header-inner{gap:10px 8px}
   .ds-logo-text{font-size:13px}
   body .ds-header-actions a span{display:none!important}
+  body .ds-header-actions a .ds-icon-wrap{display:inline-flex!important}
+  body .ds-header-actions a .icon-count-badge.is-visible{display:block!important}
   body .ds-header-actions .ds-cart-btn{background:transparent!important;color:var(--ink)!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
   body .ds-header-actions .ds-cart-btn{font-size:0}
   
@@ -2315,8 +2398,17 @@ body .ds-nav-link{display:inline-block;padding:12px 14px;white-space:nowrap;text
   @media (max-width: 899px) {
     /* Use high specificity to override 'body .ds-header-actions a' */
     body .ds-header-actions > .ds-desktop-only { display: none !important; }
-    body .ds-header-actions > #profileDrawerBtn { display: inline-flex !important; }
-    body .ds-header-actions > .ds-cart-btn { display: inline-flex !important; }
+    body .ds-header-actions > #profileDrawerBtn { display: inline-flex !important; order: 1; }
+    /* Keep wishlist visible on mobile, placed just before the cart */
+    body .ds-header-actions > #wishlistHeaderBtn { display: inline-flex !important; order: 2; }
+    /* design-system.css hides every span inside .ds-action-link on mobile - re-show the icon */
+    body .ds-header-actions > #wishlistHeaderBtn .ds-icon-wrap { display: inline-flex !important; }
+    body .ds-header-actions > #wishlistHeaderBtn > span:not(.ds-icon-wrap) { display: none !important; }
+    body .ds-header-actions > .ds-cart-btn { display: inline-flex !important; order: 3; }
+    /* All three header icons same size */
+    body .ds-header-actions > #profileDrawerBtn svg,
+    body .ds-header-actions > #wishlistHeaderBtn svg,
+    body .ds-header-actions > .ds-cart-btn svg { width: 24px !important; height: 24px !important; display: block !important; stroke: currentColor; }
     
     /* Ensure the cart count is visible but minimal */
     .ds-cart-btn .ds-mobile-only { display: inline-block !important; margin-left: 2px; }
@@ -2329,9 +2421,11 @@ body .ds-nav-link{display:inline-block;padding:12px 14px;white-space:nowrap;text
   .ds-mobile-menu-btn,.ds-mobile-drawer,.ds-mobile-only{display:none !important}
   .ds-desktop-only { display: inline-flex !important; }
   body .ds-header-actions{gap:22px}
-  body .ds-header-actions a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;text-decoration:none}
-  body .ds-header-actions .ds-cart-btn{background:var(--forest)!important;color:#fff!important;border-radius:999px;padding:9px 18px}
-  body .ds-header-actions .ds-cart-btn svg,body .ds-header-actions .ds-cart-btn svg path,body .ds-header-actions .ds-cart-btn:hover svg path{stroke:#fff!important}
+  body .ds-header-actions a,body .ds-header-actions button:not(.ds-lang-btn){display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;text-decoration:none}
+  body .ds-header-actions .ds-cart-btn{background:transparent!important;color:var(--ink)!important;border-radius:0!important;padding:0!important;flex-direction:column!important;align-items:center!important;gap:2px!important;font-size:12px!important;font-weight:500!important;line-height:1.2!important;box-shadow:none!important}
+  body .ds-header-actions .ds-cart-btn:hover{background:transparent!important;color:var(--color-primary)!important;transform:none!important;box-shadow:none!important}
+  body .ds-header-actions .ds-cart-btn svg{width:22px!important;height:22px!important;display:block!important}
+  body .ds-header-actions .ds-cart-btn svg,body .ds-header-actions .ds-cart-btn svg path,body .ds-header-actions .ds-cart-btn svg circle{stroke:currentColor!important;fill:none!important}
 }
 
 /* ---------- Announcement bar (scrolling marquee) ---------- */
@@ -2352,7 +2446,7 @@ body .topbar::before{
 
 /* ---------- Header ---------- */
 body .ds-header-actions a svg,body .ds-header-actions a svg path{stroke:var(--ink)!important}
-body .ds-header-actions .ds-cart-btn:hover svg path{stroke:var(--forest)!important}
+body .ds-header-actions .ds-cart-btn:hover svg path{stroke:var(--ink)!important}
 body .ds-header{background:#fff;border-bottom:1px solid #e9e9e9;box-shadow:none}
 body .ds-header-inner{
   max-width:1200px;margin:0 auto;padding:10px 14px 12px;
@@ -2475,8 +2569,8 @@ body .prod-img img{width:100%;height:100%;object-fit:cover}
 body .prod-card:hover .prod-img img{transform:scale(1.04)!important}
 body .prod-info{padding:14px 0 0;display:flex;flex-direction:column;flex:1;background:#fff}
 body .prod-info>*:not(.add-cart):not(.card-qty-control){margin-left:14px;margin-right:14px}
-body .prod-name{font-size:17px;font-weight:600;color:var(--ink);line-height:1.25}
-body .prod-sub{font-size:14px;color:#777;margin-top:4px;line-height:1.3}
+body .prod-name{font-size:17px;font-weight:600;color:var(--ink);line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body .prod-sub{font-size:14px;color:#777;margin-top:4px;line-height:1.3;min-height:1.3em}
 body .prod-price{margin-top:8px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
 body .price-new{font-weight:700;font-size:16px;color:var(--ink)}
 body .price-old{font-size:14px;color:#8a8a8a;text-decoration:line-through;font-weight:400}
@@ -2523,7 +2617,7 @@ body .featured-row .prod-img img{width:100%;height:100%;object-fit:cover;padding
 body .featured-row .prod-name{font-size:17px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;line-height:1.25}
 body .featured-row .prod-sub{font-size:14px;color:#777;text-transform:none;letter-spacing:0}
 body .featured-row .stars{color:var(--star);font-size:15px}
-body .featured-row .prod-price{margin-top:8px}
+body .featured-row .prod-price{margin-top:auto;padding-top:10px;margin-bottom:14px}
 body .featured-row .price-new{font-size:16px;font-weight:700;color:var(--ink)}
 body .featured-row .price-old{font-size:14px;color:#8a8a8a}
 body .featured-row .prod-card{border:0;border-radius:var(--radius);box-shadow:var(--shadow);background:#fff}
@@ -2681,6 +2775,8 @@ body footer .footer-col h4::after{content:"+";font-size:30px;font-weight:400;lin
 body footer .footer-col.open h4::after{transform:rotate(45deg)}
 body footer .footer-col ul{display:none;margin-top:12px}
 body footer .footer-col.open ul{display:block;animation:fadeDown .25s ease}
+body footer .footer-col .footer-contact-info{display:none;margin-top:12px}
+body footer .footer-col.open .footer-contact-info{display:flex;animation:fadeDown .25s ease}
 @keyframes fadeDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 body footer .footer-col li{margin:10px 0}
 body footer .footer-col a{color:#333;font-size:16px;transition:color .2s}
@@ -2708,12 +2804,38 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
   body footer .footer-col{border:0;padding:0}
   body footer .footer-col h4{font-size:20px;cursor:default;margin-bottom:6px}
   body footer .footer-col h4::after{display:none}
-  body footer .footer-col ul{display:block}
+    body footer .footer-col ul{display:block}
+  body footer .footer-col .footer-contact-info{display:flex}
+
 }
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   body .topbar{padding:10px 20px;text-align:center;display:block}
+}
+
+/* ===== SHOP BY CATEGORY NAV (laptop / desktop only) ===== */
+body .shopby-nav{display:none}
+@media(min-width:900px){
+  body .shopby-nav{display:block;background:#1d4d34;border-bottom:1px solid rgba(255,255,255,.10);box-shadow:0 1px 3px rgba(30,51,32,.10);position:relative;z-index:70}
+  body .shopby-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px 20px;position:relative}
+  body .shopby-btn{display:inline-flex;align-items:center;gap:10px;background:#4f8a1e;color:#fff;font-weight:700;font-size:14px;line-height:1;padding:12px 18px;border:0;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+  body .shopby-btn:hover{background:#5a9b23;box-shadow:0 4px 12px rgba(0,0,0,.24)}
+  body .shopby-btn:active{transform:translateY(1px)}
+  body .shopby-btn .shopby-caret{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #fff;transition:transform .2s}
+  body .shopby-btn.open .shopby-caret{transform:rotate(180deg)}
+  body .shopby-dropdown{position:absolute;top:calc(100% + 8px);left:20px;width:262px;max-height:440px;overflow-y:auto;background:#fff;border:1px solid #e7e2d4;border-radius:12px;box-shadow:0 14px 34px rgba(30,51,32,.16);padding:8px;display:none;z-index:80}
+  body .shopby-dropdown.open{display:block;animation:shopbyDrop .16s ease}
+  @keyframes shopbyDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  body #shopbyNav .shopby-dropdown a{display:block;color:#3b3b33;font-size:14px;font-weight:500;padding:11px 14px;border-radius:8px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:normal;transition:background .15s ease,color .15s ease}
+  body #shopbyNav .shopby-dropdown a:hover,body #shopbyNav .shopby-dropdown a:focus{background:#f1f6e6;color:#4f8a1e;outline:none}
+  body .shopby-links{display:flex;align-items:center;flex:1 1 auto;min-width:0;overflow:hidden;margin-left:12px;gap:2px}
+  body #shopbyNav .shopby-link{color:#ffffff;font-size:13.5px;font-weight:600;padding:9px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;text-decoration:none;border-radius:20px;transition:background .15s ease,color .15s ease}
+  body #shopbyNav .shopby-link:hover,body #shopbyNav .shopby-link:focus{color:#ffffff;background:rgba(255,255,255,.16);outline:none}
+  body #shopbyNav .shopby-link.active{color:#ffffff;background:rgba(255,255,255,.24)}
+  body .shopby-more{background:none;border:0;cursor:pointer;color:#ffffff;font-size:20px;font-weight:700;padding:6px 12px;line-height:1;border-radius:20px;font-family:inherit;transition:background .15s ease,color .15s ease}
+  body .shopby-more:hover{color:#ffffff;background:rgba(255,255,255,.16)}
+  body .shopby-divider{width:1px;height:24px;background:rgba(255,255,255,.25);margin-left:10px;flex:0 0 auto}
 }
 
   </style>
@@ -2756,8 +2878,29 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       </div>
 
       <!-- Header Actions -->
+      <!-- Laptop order: Events, Profile, Wishlist, Cart, Language (search bar sits before this group) -->
       <div class="header-icons ds-header-actions">
-        <!-- Desktop only icons -->
+        <!-- Events (desktop) -->
+        <a href="/events.html" class="ds-action-link ds-desktop-only" aria-label="Upcoming Events">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Events</span>
+        </a>
+
+        <!-- Profile / Account (desktop) -->
+        <div id="auth-link-container" class="ds-desktop-only">
+          <a href="/login.html" id="auth-header-btn" class="ds-action-link" aria-label="Login or Register">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
+              <circle cx="12" cy="12" r="9.25" />
+              <circle cx="12" cy="9.75" r="3.25" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.2 19.1a7.2 7.2 0 0 1 11.6 0" />
+            </svg>
+            <span>Login</span>
+          </a>
+        </div>
+
+        <!-- My Orders (desktop) -->
         <a href="#" class="ds-action-link ds-desktop-only" onclick="openOrderTracking(); return false;" aria-label="My Orders">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -2765,16 +2908,16 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
           <span>My Orders</span>
         </a>
 
-        <div id="auth-link-container" class="ds-desktop-only">
-          <a href="/login.html" id="auth-header-btn" class="ds-action-link" aria-label="Login or Register">
+        <!-- Wishlist (desktop) -->
+        <button type="button" id="wishlistHeaderBtn" class="ds-action-link ds-wishlist-btn ds-desktop-only" aria-label="Open wishlist">
+          <span class="ds-icon-wrap">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
-            <span>Login / Register</span>
-          </a>
-        </div>
-
-        <button class="lang-toggle ds-action-link ds-lang-btn ds-desktop-only" id="languageToggle" type="button" aria-label="Switch language" title="Switch language">हि</button>
+            <span class="wishlist-badge" id="wishlistHeaderBadge">0</span>
+          </span>
+          <span>Wishlist</span>
+        </button>
 
         <!-- Mobile only Profile icon -->
         <button class="ds-action-link ds-mobile-only" id="profileDrawerBtn" aria-label="Profile Menu" style="background:none; border:none; padding:0; color:var(--ink); display:flex; align-items:center; justify-content:center;">
@@ -2786,23 +2929,36 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
 
         <!-- Cart (Visible on both) -->
         <a href="#" class="cart-btn ds-cart-btn" aria-label="Open cart">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="20" height="20">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 2 3.5 6v13.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V6L18 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6h17M16 10a4 4 0 0 1-8 0"/>
-          </svg>
-          <span class="ds-desktop-only">Cart (0)</span>
-          <span class="ds-mobile-only ds-cart-count-mobile" style="display:none; font-size:12px; font-weight:600; margin-left:2px;">0</span>
+          <span class="ds-icon-wrap">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
+              <circle cx="9" cy="21" r="1"/>
+              <circle cx="20" cy="21" r="1"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <span class="icon-count-badge" id="cartHeaderBadge">0</span>
+          </span>
+          <span class="ds-desktop-only">Cart</span>
         </a>
 
-        <!-- Desktop only Events icon -->
-        <a href="/events.html" class="ds-action-link ds-desktop-only" aria-label="Upcoming Events">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span>Events</span>
-        </a>
+        <!-- Language (desktop) -->
+        <button class="lang-toggle ds-action-link ds-lang-btn ds-desktop-only" id="languageToggle" type="button" aria-label="Switch language" title="Switch language">हि</button>
       </div>
     </div>
   </header>
+
+  <!-- SHOP BY CATEGORY NAV (laptop view) — rendered from the API -->
+  <nav class="shopby-nav" id="shopbyNav" aria-label="Shop by category">
+    <div class="shopby-inner">
+      <button type="button" class="shopby-btn" id="shopByCategoryBtn" aria-haspopup="true" aria-expanded="false">
+        Shop by Category
+        <span class="shopby-caret" aria-hidden="true"></span>
+      </button>
+      <div class="shopby-dropdown" id="shopByCategoryDropdown"></div>
+      <div class="shopby-links" id="shopByLinks"></div>
+      <button type="button" class="shopby-more" id="shopByMoreBtn" aria-label="Show all categories">&#187;</button>
+      <span class="shopby-divider" aria-hidden="true"></span>
+    </div>
+  </nav>
 
   <!-- MOBILE NAV DRAWER (Categories) -->
   <div class="ds-mobile-drawer" id="mobileNavDrawer" aria-hidden="true">
@@ -2816,13 +2972,7 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
           </svg>
         </button>
       </div>
-      <div class="ds-mobile-drawer-links">
-        <a href="#" class="ds-mobile-nav-link active">Cosmetics</a>
-        <a href="#" class="ds-mobile-nav-link">Pooja Items</a>
-        <a href="#" class="ds-mobile-nav-link">Product</a>
-        <a href="#" class="ds-mobile-nav-link">Instant Breakfast Items</a>
-        <a href="#" class="ds-mobile-nav-link">Time Saving</a>
-      </div>
+      <div class="ds-mobile-drawer-links" id="mobileCategoryLinks"></div>
     </nav>
   </div>
 
@@ -2852,19 +3002,6 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       </div>
     </nav>
   </div>
-
-  <!-- DESKTOP NAV -->
-  <nav class="ds-nav" role="navigation" aria-label="Category navigation">
-    <div class="ds-nav-inner">
-      <a href="#" class="ds-nav-link active">Cosmetics</a>
-      <a href="#" class="ds-nav-link">Pooja Items</a>
-      <a href="#" class="ds-nav-link">Product</a>
-      <a href="#" class="ds-nav-link">Instant Breakfast Items</a>
-      <a href="#" class="ds-nav-link">Time Saving</a>
-      <a href="#" class="ds-nav-link">Pickle, Jam &amp; Chutney</a>
-      <a href="#" class="ds-nav-link">Home Care</a>
-    </div>
-  </nav>
 
   <!-- HERO -->
   <section class="hero">
@@ -3366,6 +3503,27 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
 
   </div>
 
+  <!-- WISHLIST DRAWER BACKDROP -->
+  <div class="drawer-backdrop" id="wishlistBackdrop"></div>
+
+  <!-- WISHLIST DRAWER -->
+  <div class="cart-drawer wishlist-drawer" id="wishlistDrawer">
+    <div style="padding:20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <h3 style="font-size:18px;font-weight:700;color:var(--brown-dark);">My Wishlist</h3>
+      <button id="closeWishlistBtn" aria-label="Close wishlist"
+        style="background:none;border:none;cursor:pointer;font-size:24px;color:var(--brown-dark);">&#x2715;</button>
+    </div>
+    <div id="wishlistItems" style="flex:1;overflow-y:auto;padding:16px;"></div>
+    <div id="wishlistEmpty"
+      style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted);text-align:center;gap:6px;padding:24px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#d8a7b1" stroke-width="1.5" width="58" height="58" aria-hidden="true">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
+      </svg>
+      <p>Your wishlist is empty</p>
+      <p style="font-size:12px;">Tap the heart on any product to save it here</p>
+    </div>
+  </div>
+
 
   <!-- FAQ SECTION -->
   <section class="faq-section" id="faqSection">
@@ -3664,17 +3822,14 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
         <div class="footer-col">
           <h4>Contact Us</h4>
           <div class="footer-contact-info">
-            <div class="footer-contact-item">
+            
+                        <div class="footer-contact-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>GROUND FLOOR, H NO 2-22-247/A, JAYA NAGAR, Jaya Nagar Road, Om Sai Sandhya Motor Driving School, Kukatpally, Hyderabad, Medchal Malkajgiri, Telangana, 500072</span>
+              <a href="https://maps.app.goo.gl/bscaQjHQBRWFMDmt9" target="_blank" rel="noopener noreferrer">Click here for location</a>
             </div>
             <div class="footer-contact-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
               <a href="tel:+919030036524">+91 9030036524</a>
-            </div>
-            <div class="footer-contact-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/></svg>
-              <a href="https://wa.me/919030036524?text=Hi" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
             </div>
           </div>
         </div>
@@ -3700,7 +3855,7 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
     }
     const customerUid = getCustomerUid();
     const CART_STORAGE_KEY = customerUid ? 'swadeshi_cart_' + customerUid : 'swadeshi_cart';
-    const PRODUCTS_STORAGE_KEY = 'swadeshi_products';
+    const WISHLIST_STORAGE_KEY = customerUid ? 'swadeshi_wishlist_' + customerUid : 'swadeshi_wishlist';
 
     function triggerGoogleLogin(e) {
       if (e) e.preventDefault();
@@ -3722,32 +3877,320 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
     let currentLanguage = localStorage.getItem(LANGUAGE_KEY) || 'en';
     let currentProductFilter = 'all';
     let cachedProducts = [];
+    // Categories are loaded from the API so the nav bar / drawer always mirror
+    // whatever the admin manages in the panel.
+    let cachedCategories = [];
+    let categorySlugs = new Set();
 
+    // Full-site Hindi dictionary. Keys are the exact English strings (whitespace
+    // is normalised before lookup) so every piece of text on the page can be
+    // translated, not just a few hand-picked elements.
     const translations = {
       hi: {
+        /* ── Announcement bar ─────────────────────────── */
         'Free delivery on orders above ₹499 | Use code NATURAL10 for 10% off your first order': '₹499 से ऊपर के ऑर्डर पर मुफ्त डिलीवरी | पहले ऑर्डर पर 10% छूट के लिए NATURAL10 कोड लगाएं',
-        'Login': 'लॉगिन', 'Cart': 'कार्ट', 'Search': 'खोजें', 'Search for products...': 'उत्पाद खोजें...',
-        'Cosmetics': 'कॉस्मेटिक्स', 'Pooja Items': 'पूजा सामग्री', 'Product': 'उत्पाद', 'Instant Breakfast Items': 'इंस्टेंट नाश्ता', 'Time Saving': 'समय बचत', 'Pickle, Jam & Chutney': 'अचार, जैम और चटनी', 'Home Care': 'होम केयर',
-        '100% Natural & Organic': '100% प्राकृतिक और ऑर्गेनिक', 'Feel better, live fully with organic wellness': 'ऑर्गेनिक वेलनेस के साथ बेहतर महसूस करें',
-        'Organic natural products carefully crafted to support your health, vitality and create lasting positive impact through nature.': 'आपके स्वास्थ्य और ऊर्जा के लिए प्रकृति से बने भरोसेमंद प्राकृतिक उत्पाद।',
-        'Shop Now': 'अभी खरीदें', 'Top Categories': 'मुख्य श्रेणियां', 'Featured Products': 'विशेष उत्पाद', 'Best Sellers': 'सबसे ज्यादा बिकने वाले',
-        'Resources': 'संसाधन', 'Insights for a Natural Life': 'प्राकृतिक जीवन के लिए अंतर्दृष्टि', 'Customer Reviews': 'ग्राहक समीक्षा', 'Frequently Asked Questions': 'अक्सर पूछे जाने वाले प्रश्न',
-        'Watch our latest videos on natural living, wellness, traditional wisdom and more.': 'प्राकृतिक जीवन, कल्याण, पारंपरिक ज्ञान और बहुत कुछ पर हमारे नवीनतम वीडियो देखें।',
-        'View All Blogs →': 'सभी ब्लॉग देखें →',
+
+        /* ── Header / navigation ──────────────────────── */
+        'Cart': 'कार्ट',
+        'Cart is empty': 'कार्ट खाली है',
+        'Add some products to your cart': 'अपने कार्ट में कुछ उत्पाद जोड़ें',
+        'Search': 'खोजें',
+        'Search for products...': 'उत्पाद खोजें...',
+        'Login': 'लॉगिन',
+        'Login / Register': 'लॉगिन / रजिस्टर',
+        'My Account': 'मेरा खाता',
+        'My Profile': 'मेरा प्रोफ़ाइल',
+        'My Orders': 'मेरे ऑर्डर',
+        'Logout': 'लॉगआउट',
+        'Account': 'खाता',
+        'Events': 'कार्यक्रम',
+        'Wishlist': 'विशलिस्ट',
+        'My Wishlist': 'मेरी विशलिस्ट',
+        'Your wishlist is empty': 'आपकी विशलिस्ट खाली है',
+        'Tap the heart on any product to save it here': 'किसी भी उत्पाद पर हृदय दबाकर उसे यहाँ सहेजें',
+        'Add to Wishlist': 'विशलिस्ट में जोड़ें',
+        'Remove from wishlist': 'विशलिस्ट से हटाएँ',
+        'Saved Items': 'सहेजे गए आइटम',
+        'Remove': 'हटाएँ',
+        'Move to Cart': 'कार्ट में ले जाएँ',
+        'Language translation': 'भाषा अनुवाद',
+        'Cosmetics': 'कॉस्मेटिक्स',
+        'Cosmetic': 'कॉस्मेटिक',
+        'Pooja Items': 'पूजा सामग्री',
+        'Product': 'उत्पाद',
+        'Instant Breakfast Items': 'इंस्टेंट नाश्ता',
+        'Time Saving': 'समय बचत',
+        'Pickle, Jam & Chutney': 'अचार, जैम और चटनी',
+        'Home Care': 'होम केयर',
+        'Ready to Eat': 'रेडी टू ईट',
+        'Medicine': 'औषधि',
+        'Pickle': 'अचार',
+
+        /* ── Hero ─────────────────────────────────────── */
+        '100% Natural & Organic': '100% प्राकृतिक और ऑर्गेनिक',
+        'Feel better, live fully with': 'इसके साथ बेहतर और पूर्ण जीवन जिएँ',
+        'organic wellness': 'ऑर्गेनिक वेलनेस',
+        'Organic natural products carefully crafted to support your health, vitality and create lasting positive impact through nature.': 'प्रकृति से बने, आपके स्वास्थ्य और ऊर्जा को सहारा देने के लिए सावधानीपूर्वक तैयार किए गए प्राकृतिक उत्पाद।',
+        'Shop Now': 'अभी खरीदें',
+
+        /* ── Section titles ───────────────────────────── */
+        'Top Categories': 'मुख्य श्रेणियाँ',
+        'Featured Products': 'विशेष उत्पाद',
+        'Best Sellers': 'सर्वाधिक बिकने वाले',
+        'Resources': 'संसाधन',
+        'Insights for a Natural Life': 'प्राकृतिक जीवन के लिए जानकारी',
+        'Customer Reviews': 'ग्राहक समीक्षाएँ',
+        'Frequently Asked Questions': 'अक्सर पूछे जाने वाले प्रश्न',
+
+        /* ── Product cards ────────────────────────────── */
+        'Add to Cart': 'कार्ट में जोड़ें',
+        'Added! ✓': 'जोड़ दिया! ✓',
+        'Out of Stock': 'स्टॉक में नहीं',
+        'View Cart': 'कार्ट देखें',
+        'View All →': 'सभी देखें →',
+
+        /* ── About strip ──────────────────────────────── */
+        'About Us': 'हमारे बारे में',
+        'A healthier, more conscious world': 'एक स्वस्थ, अधिक जागरूक दुनिया',
+        'We created Swadeshi because I wanted the best for my own family. What we serve on our table is what we proudly offer to yours — honest, natural products rooted in tradition.': 'हमने स्वदेशी बनाया क्योंकि मैं अपने परिवार के लिए सर्वश्रेष्ठ चाहता था। जो हम अपनी थाली में परोसते हैं, वही हम गर्व से आपके लिए प्रस्तुत करते हैं — परंपरा में निहित ईमानदार, प्राकृतिक उत्पाद।',
+        'Honest Ingredients': 'ईमानदार सामग्री',
+        'Promotes Holistic Wellness': 'समग्र स्वास्थ्य को बढ़ावा देता है',
+        'Supports Sustainable Practices and Communities': 'टिकाऊ पद्धतियों और समुदायों का समर्थन करता है',
+        'Read Complete Story': 'पूरी कहानी पढ़ें',
+
+        /* ── Wellness banner ──────────────────────────── */
+        'Support your wellbeing, one ritual at a time': 'एक बार में एक आदत से अपने स्वास्थ्य को सहारा दें',
+        'Join thousands of families who trust Swadeshi Natural Products for their daily wellness journey. Explore our full range of organic products.': 'हजारों परिवारों से जुड़ें जो अपनी दैनिक स्वास्थ्य यात्रा के लिए स्वदेशी नेचुरल प्रोडक्ट्स पर भरोसा करते हैं। हमारे संपूर्ण ऑर्गेनिक उत्पादों को देखें।',
+
+        /* ── Resources ────────────────────────────────── */
+        'Nature': 'प्रकृति',
+        'The Potency of Herbal Remedies: Incomparable Natural and Herbal Products': 'हर्बल उपचारों की शक्ति: बेजोड़ प्राकृतिक और हर्बल उत्पाद',
+        'The Herbs and Spices': 'जड़ी-बूटियाँ और मसाले',
+        'The Herbs and Types': 'जड़ी-बूटियाँ और उनके प्रकार',
+
+        /* ── Blogs ────────────────────────────────────── */
         'Blogs': 'ब्लॉग',
-        'Cosmetic': 'कॉस्मेटिक', 'Ready to Eat': 'रेडी टू ईट', 'Medicine': 'औषधि', 'Pickle': 'अचार', 'Add to Cart': 'कार्ट में जोड़ें', 'Added! ✓': 'जुड़ गया! ✓', 'Out of Stock': 'स्टॉक खत्म',
-        'View Cart': 'कार्ट देखें', 'Total Items:': 'कुल आइटम:', 'Cart is empty': 'कार्ट खाली है', 'Add some products to your cart': 'अपने कार्ट में कुछ उत्पाद जोड़ें', 'Subtotal': 'उप-योग', 'Proceed to Checkout →': 'चेकआउट करें →',
-        'Complete Your Order': 'अपना ऑर्डर पूरा करें', 'Order Summary': 'ऑर्डर सारांश', 'Contact Details': 'संपर्क विवरण', 'Full Name': 'पूरा नाम', 'Mobile Number': 'मोबाइल नंबर', 'Email': 'ईमेल', 'Delivery Address': 'डिलीवरी पता', 'Order Notes': 'ऑर्डर नोट्स', 'Back': 'वापस', 'Place Order →': 'ऑर्डर करें →', 'Order Placed Successfully!': 'ऑर्डर सफलतापूर्वक हो गया!', 'Continue Shopping': 'खरीदारी जारी रखें'
+        'View All Blogs →': 'सभी ब्लॉग देखें →',
+        'Watch our latest videos on natural living, wellness, traditional wisdom and more.': 'प्राकृतिक जीवनशैली, सेहत, पारंपरिक ज्ञान और बहुत कुछ पर हमारे नवीनतम वीडियो देखें।',
+        'A Proud Moment for Swadeshi': 'स्वदेशी के लिए गर्व का क्षण',
+        'Swadeshi Natural Store': 'स्वदेशी नेचुरल स्टोर',
+        'Swadeshi Natural Products | 100% Pure & Natural': 'स्वदेशी नेचुरल प्रोडक्ट्स | 100% शुद्ध और प्राकृतिक',
+        'Chemical-Free Attar (Perfume)': 'रसायन-मुक्त अत्तर (इत्र)',
+        'Natural Products': 'प्राकृतिक उत्पाद',
+        'Wellness': 'सेहत',
+        'Organic Living': 'ऑर्गेनिक जीवन',
+        'Traditional Wisdom': 'पारंपरिक ज्ञान',
+        '1.2K views': '1.2K व्यूज़',
+        '850 views': '850 व्यूज़',
+        '2.5K views': '2.5K व्यूज़',
+        '3.1K views': '3.1K व्यूज़',
+        '1 week ago': '1 सप्ताह पहले',
+        '2 weeks ago': '2 सप्ताह पहले',
+        '1 month ago': '1 महीने पहले',
+        '2 months ago': '2 महीने पहले',
+
+        /* ── Reviews ──────────────────────────────────── */
+        '"I honestly didn\'t expect millet noodles to taste this good! The texture is perfect and it doesn\'t feel heavy like regular noodles. I love that Swadeshi keeps it natural and simple. It\'s now my go-to quick meal without the guilt."': '"मैंने सच में नहीं सोचा था कि बाजरे के नूडल्स इतने स्वादिष्ट होंगे! इसकी बनावट एकदम सही है और यह आम नूडल्स की तरह भारी नहीं लगता। मुझे अच्छा लगता है कि स्वदेशी इसे प्राकृतिक और सरल रखता है। अब यह बिना किसी अपराध-बोध के मेरा भरोसेमंद जल्दी वाला भोजन है।"',
+        '"The sesame oil quality is absolutely unmatched. I\'ve tried many brands but Swadeshi\'s cold-pressed oil has a completely different aroma and taste. My family now uses it every day for cooking."': '"तिल के तेल की गुणवत्ता बिल्कुल बेजोड़ है। मैंने कई ब्रांड आज़माए हैं लेकिन स्वदेशी के कोल्ड-प्रेस्ड तेल की सुगंध और स्वाद पूरी तरह अलग है। मेरा परिवार अब इसे हर दिन खाना पकाने में उपयोग करता है।"',
+
+        /* ── Cart drawer ──────────────────────────────── */
+        'Your Cart': 'आपका कार्ट',
+        'Your cart is empty': 'आपका कार्ट खाली है',
+        'Add items to get started': 'शुरू करने के लिए आइटम जोड़ें',
+        'Total:': 'कुल:',
+        'Subtotal': 'उप-योग',
+        'Proceed to Delivery Details →': 'डिलीवरी विवरण पर जाएँ →',
+        '← Back to Cart': '← कार्ट पर वापस',
+        'Delivery Details': 'डिलीवरी विवरण',
+        'Full Name': 'पूरा नाम',
+        'Phone Number': 'फ़ोन नंबर',
+        'Mobile Number': 'मोबाइल नंबर',
+        'Email Address': 'ईमेल पता',
+        '(optional)': '(वैकल्पिक)',
+        'Complete Delivery Address': 'पूरा डिलीवरी पता',
+        'Special Instructions': 'विशेष निर्देश',
+        'Order Total:': 'ऑर्डर कुल:',
+        'Pay with Razorpay →': 'रेज़रपे से भुगतान करें →',
+        'Order Placed Successfully!': 'ऑर्डर सफलतापूर्वक हो गया!',
+        'Thank you for shopping with Swadeshi Natural Products.': 'स्वदेशी नेचुरल प्रोडक्ट्स से खरीदारी के लिए धन्यवाद।',
+        "We'll contact you shortly to confirm your order.": 'हम आपके ऑर्डर की पुष्टि के लिए शीघ्र ही संपर्क करेंगे।',
+        '📞 Office Timing: 9:00 AM – 8:00 PM': '📞 कार्यालय समय: सुबह 9:00 – शाम 8:00',
+        '🚚 Free delivery on orders above ₹499': '🚚 ₹499 से ऊपर के ऑर्डर पर मुफ्त डिलीवरी',
+        'Continue Shopping': 'खरीदारी जारी रखें',
+        'e.g. Rahul Sharma': 'जैसे राहुल शर्मा',
+        '10-digit mobile number': '10 अंकों का मोबाइल नंबर',
+        'House/Flat No., Street, Locality, City, PIN code': 'मकान/फ्लैट नं., गली, इलाका, शहर, पिन कोड',
+        'e.g. Near Community Hall, Leave at door': 'जैसे कम्युनिटी हॉल के पास, दरवाज़े पर छोड़ दें',
+        'Please enter your full name (at least 2 words).': 'कृपया अपना पूरा नाम दर्ज करें (कम से कम 2 शब्द)।',
+        'Please enter a valid 10-digit phone number.': 'कृपया एक मान्य 10 अंकों का फ़ोन नंबर दर्ज करें।',
+        'Please enter complete delivery address with PIN code.': 'कृपया पिन कोड के साथ पूरा डिलीवरी पता दर्ज करें।',
+
+        /* ── Order tracking ───────────────────────────── */
+        '📦 My Orders': '📦 मेरे ऑर्डर',
+        '🔍 Loading your orders...': '🔍 आपके ऑर्डर लोड हो रहे हैं...',
+        'Loading your orders...': 'आपके ऑर्डर लोड हो रहे हैं...',
+        "You don't have any orders yet.": 'आपके पास अभी तक कोई ऑर्डर नहीं है।',
+        'Your Orders': 'आपके ऑर्डर',
+        'Items:': 'आइटम:',
+        '❌ This order was cancelled.': '❌ यह ऑर्डर रद्द कर दिया गया।',
+        'Unable to load your orders.': 'आपके ऑर्डर लोड नहीं हो सके।',
+        'Please try again.': 'कृपया पुनः प्रयास करें।',
+        'Order Placed': 'ऑर्डर किया गया',
+        'Confirmed': 'पुष्ट',
+        'Shipped': 'भेज दिया गया',
+        'Delivered': 'डिलीवर किया गया',
+        'Pending': 'लंबित',
+        'Cancelled': 'रद्द',
+
+        /* ── Footer ───────────────────────────────────── */
+        "Bringing nature's best to your doorstep. Organic, honest, and made with love for your family's health.": 'प्रकृति का सर्वश्रेष्ठ आपके द्वार पर। आपके परिवार के स्वास्थ्य के लिए ऑर्गेनिक, ईमानदार और प्यार से बनाया गया।',
+        'Categories': 'श्रेणियाँ',
+        'Privacy Policy': 'गोपनीयता नीति',
+        'Connect': 'जुड़ें',
+        'Contact Us': 'संपर्क करें',
+        'Pickle & Jam': 'अचार और जैम',
+        'Terms of Service': 'सेवा की शर्तें',
+        'Return Policy': 'वापसी नीति',
+        'Shipping Info': 'शिपिंग जानकारी',
+        'Instagram': 'इंस्टाग्राम',
+        'Facebook': 'फेसबुक',
+        'YouTube': 'यूट्यूब',
+        'WhatsApp': 'व्हाट्सएप',
+        'Click here for location': 'स्थान के लिए यहाँ क्लिक करें',
+        '© 2024 Swadeshi Natural Products. All rights reserved.': '© 2024 स्वदेशी नेचुरल प्रोडक्ट्स। सर्वाधिकार सुरक्षित।',
+        'Made with 🌿 in India': 'भारत में 🌿 के साथ बनाया गया',
+
+        /* ── FAQ ──────────────────────────────────────── */
+        'What is Swadeshi Natural Products?': 'स्वदेशी नेचुरल प्रोडक्ट्स क्या है?',
+        'Swadeshi Natural Products is an Indian brand offering a wide range of food grains, millets, rice varieties, natural oils, cow ghee, traditional products, and other everyday essentials inspired by Indian traditions.': 'स्वदेशी नेचुरल प्रोडक्ट्स एक भारतीय ब्रांड है जो भारतीय परंपराओं से प्रेरित अनाज, बाजरा, चावल की किस्में, प्राकृतिक तेल, गाय का घी, पारंपरिक उत्पाद और अन्य दैनिक आवश्यक वस्तुएँ प्रदान करता है।',
+        'What products are available at Swadeshi Natural Products?': 'स्वदेशी नेचुरल प्रोडक्ट्स में कौन-से उत्पाद उपलब्ध हैं?',
+        'Our product range includes rice varieties, millets, cold-pressed oils, pure cow ghee, natural food products, traditional snacks, rock salt, and other natural and traditional products. Availability may vary by product and location.': 'हमारी उत्पाद श्रृंखला में चावल की किस्में, बाजरा, कोल्ड-प्रेस्ड तेल, शुद्ध गाय का घी, प्राकृतिक खाद्य उत्पाद, पारंपरिक स्नैक्स, सेंधा नमक और अन्य प्राकृतिक एवं पारंपरिक उत्पाद शामिल हैं। उपलब्धता उत्पाद और स्थान के अनुसार भिन्न हो सकती है।',
+        'Why should I choose Swadeshi Natural Products?': 'मुझे स्वदेशी नेचुरल प्रोडक्ट्स क्यों चुनना चाहिए?',
+        'We focus on product quality, careful sourcing, hygienic handling, reliable service, and customer satisfaction. Our goal is to make traditional Indian products accessible to more families.': 'हम उत्पाद की गुणवत्ता, सावधानीपूर्वक सोर्सिंग, स्वच्छ प्रबंधन, विश्वसनीय सेवा और ग्राहक संतुष्टि पर ध्यान देते हैं। हमारा लक्ष्य पारंपरिक भारतीय उत्पादों को अधिक परिवारों तक पहुँचाना है।',
+        'Are your products natural and chemical-free?': 'क्या आपके उत्पाद प्राकृतिक और रसायन-मुक्त हैं?',
+        'We focus on offering natural and traditionally inspired products. Product ingredients, processing methods, and certifications vary by item. Please check the individual product label or contact our team for specific details.': 'हम प्राकृतिक और पारंपरिक रूप से प्रेरित उत्पाद प्रदान करने पर ध्यान देते हैं। उत्पाद की सामग्री, प्रसंस्करण विधियाँ और प्रमाणपत्र वस्तु के अनुसार भिन्न होते हैं। कृपया व्यक्तिगत उत्पाद लेबल देखें या विशिष्ट विवरण के लिए हमारी टीम से संपर्क करें।',
+        'Do you offer cold-pressed oils?': 'क्या आप कोल्ड-प्रेस्ड तेल प्रदान करते हैं?',
+        'Yes, cold-pressed cooking oils are part of our product range. Please visit our product section or contact us to check the available oil varieties, sizes, and prices.': 'हाँ, कोल्ड-प्रेस्ड खाना पकाने के तेल हमारी उत्पाद श्रृंखला का हिस्सा हैं। उपलब्ध तेल किस्मों, आकारों और कीमतों की जानकारी के लिए कृपया हमारे उत्पाद अनुभाग पर जाएँ या हमसे संपर्क करें।',
+        'Do you sell pure desi cow ghee?': 'क्या आप शुद्ध देसी गाय का घी बेचते हैं?',
+        'Yes, our range includes cow ghee products. Please check the individual product description for the type of ghee, ingredients, packaging size, and other product details.': 'हाँ, हमारी श्रृंखला में गाय के घी के उत्पाद शामिल हैं। घी के प्रकार, सामग्री, पैकेजिंग आकार और अन्य उत्पाद विवरण के लिए कृपया व्यक्तिगत उत्पाद विवरण देखें।',
+        'Are your products suitable for everyday use?': 'क्या आपके उत्पाद रोज़ाना उपयोग के लिए उपयुक्त हैं?',
+        'Many of our food products are intended for regular household use. Please review the product ingredients, usage instructions, and storage recommendations before use.': 'हमारे अधिकांश खाद्य उत्पाद नियमित घरेलू उपयोग के लिए हैं। उपयोग से पहले कृपया उत्पाद की सामग्री, उपयोग निर्देश और भंडारण सिफारिशें देखें।',
+        'How can I place an order?': 'मैं ऑर्डर कैसे दे सकता हूँ?',
+        'You can explore the products listed on our website and contact our team to enquire about product availability, pricing, bulk orders, and purchasing options.': 'आप हमारी वेबसाइट पर सूचीबद्ध उत्पादों को देख सकते हैं और उत्पाद उपलब्धता, मूल्य निर्धारण, थोक ऑर्डर और खरीद विकल्पों के बारे में पूछताछ के लिए हमारी टीम से संपर्क कर सकते हैं।',
+        'Do you offer bulk orders and wholesale supplies?': 'क्या आप थोक ऑर्डर और होलसेल आपूर्ति प्रदान करते हैं?',
+        'Yes, you can contact our team to enquire about bulk purchases, wholesale requirements, product availability, and applicable pricing.': 'हाँ, आप थोक खरीद, होलसेल आवश्यकताओं, उत्पाद उपलब्धता और लागू मूल्य निर्धारण के बारे में पूछताछ के लिए हमारी टीम से संपर्क कर सकते हैं।',
+        'Do you deliver products across India?': 'क्या आप पूरे भारत में उत्पाद डिलीवर करते हैं?',
+        'Delivery availability depends on the product, order quantity, destination, and shipping arrangements. Please contact our team to confirm delivery options for your location.': 'डिलीवरी उपलब्धता उत्पाद, ऑर्डर मात्रा, गंतव्य और शिपिंग व्यवस्थाओं पर निर्भर करती है। अपने स्थान के लिए डिलीवरी विकल्पों की पुष्टि के लिए कृपया हमारी टीम से संपर्क करें।',
+        'What payment methods do you accept?': 'आप कौन-से भुगतान तरीके स्वीकार करते हैं?',
+        'We support business payment options such as bank transfers and other agreed payment methods. Please contact our team to confirm the available payment options for your order.': 'हम बैंक ट्रांसफर और अन्य सहमत भुगतान विधियों जैसे व्यावसायिक भुगतान विकल्पों का समर्थन करते हैं। अपने ऑर्डर के लिए उपलब्ध भुगतान विकल्पों की पुष्टि के लिए कृपया हमारी टीम से संपर्क करें।',
+        'How can I check product prices?': 'मैं उत्पाद की कीमतें कैसे देख सकता हूँ?',
+        'Product prices may vary depending on the product, packaging size, quantity, and order requirements. Contact our team for the latest pricing information.': 'उत्पाद की कीमतें उत्पाद, पैकेजिंग आकार, मात्रा और ऑर्डर आवश्यकताओं के आधार पर भिन्न हो सकती हैं। नवीनतम मूल्य जानकारी के लिए हमारी टीम से संपर्क करें।',
+        'How should I store Swadeshi Natural Products?': 'मुझे स्वदेशी नेचुरल प्रोडक्ट्स कैसे संग्रहित करने चाहिए?',
+        'Store each product according to the instructions on its label. Keep food products in clean, dry conditions and follow the recommended storage instructions to maintain freshness and quality.': 'प्रत्येक उत्पाद को उसके लेबल पर दिए निर्देशों के अनुसार संग्रहित करें। खाद्य उत्पादों को साफ़, सूखी जगह पर रखें और ताज़गी तथा गुणवत्ता बनाए रखने के लिए अनुशंसित भंडारण निर्देशों का पालन करें।',
+        'How can I contact customer support?': 'मैं ग्राहक सहायता से कैसे संपर्क कर सकता हूँ?',
+        'You can reach our team through the contact details and enquiry options provided on our official website. Our team can assist with product enquiries, availability, and business-related questions.': 'आप हमारी आधिकारिक वेबसाइट पर दिए गए संपर्क विवरण और पूछताछ विकल्पों के माध्यम से हमारी टीम तक पहुँच सकते हैं। हमारी टीम उत्पाद पूछताछ, उपलब्धता और व्यवसाय संबंधी प्रश्नों में सहायता कर सकती है।',
+        'Does Swadeshi Natural Products offer franchise opportunities?': 'क्या स्वदेशी नेचुरल प्रोडक्ट्स फ्रैंचाइज़ी अवसर प्रदान करता है?',
+        'If you are interested in starting a Swadeshi Natural Products store, contact our team to enquire about current franchise opportunities and expansion plans.': 'यदि आप स्वदेशी नेचुरल प्रोडक्ट्स स्टोर शुरू करने में रुचि रखते हैं, तो वर्तमान फ्रैंचाइज़ी अवसरों और विस्तार योजनाओं के बारे में पूछताछ के लिए हमारी टीम से संपर्क करें।',
+        'Who can apply for a Swadeshi Natural Products franchise?': 'स्वदेशी नेचुरल प्रोडक्ट्स फ्रैंचाइज़ी के लिए कौन आवेदन कर सकता है?',
+        'Entrepreneurs, aspiring business owners, retailers, and individuals interested in natural and traditional Indian products can contact our team to discuss franchise eligibility.': 'उद्यमी, इच्छुक व्यवसाय स्वामी, खुदरा विक्रेता और प्राकृतिक एवं पारंपरिक भारतीय उत्पादों में रुचि रखने वाले व्यक्ति फ्रैंचाइज़ी पात्रता पर चर्चा के लिए हमारी टीम से संपर्क कर सकते हैं।',
+        'What is the investment required to start a franchise?': 'फ्रैंचाइज़ी शुरू करने के लिए कितना निवेश आवश्यक है?',
+        'The investment depends on factors such as store size, location, setup requirements, inventory, and the applicable franchise model. Contact our team for the latest investment details.': 'निवेश स्टोर का आकार, स्थान, सेटअप आवश्यकताएँ, इन्वेंटरी और लागू फ्रैंचाइज़ी मॉडल जैसे कारकों पर निर्भर करता है। नवीनतम निवेश विवरण के लिए हमारी टीम से संपर्क करें।',
+        'Do you provide support to franchise partners?': 'क्या आप फ्रैंचाइज़ी भागीदारों को सहायता प्रदान करते हैं?',
+        'Please contact our franchise team to understand the support available for store setup, product supply, branding, marketing, training, and day-to-day operations.': 'स्टोर सेटअप, उत्पाद आपूर्ति, ब्रांडिंग, मार्केटिंग, प्रशिक्षण और दैनिक संचालन के लिए उपलब्ध सहायता को समझने के लिए कृपया हमारी फ्रैंचाइज़ी टीम से संपर्क करें।',
+        'How can I apply for a Swadeshi Natural Products franchise?': 'मैं स्वदेशी नेचुरल प्रोडक्ट्स फ्रैंचाइज़ी के लिए कैसे आवेदन कर सकता हूँ?',
+        'You can submit an enquiry through our official website or contact our team directly. Share your name, contact number, preferred location, and basic business details so our team can guide you through the next steps.': 'आप हमारी आधिकारिक वेबसाइट के माध्यम से पूछताछ जमा कर सकते हैं या सीधे हमारी टीम से संपर्क कर सकते हैं। अपना नाम, संपर्क नंबर, पसंदीदा स्थान और बुनियादी व्यवसाय विवरण साझा करें ताकि हमारी टीम आपको अगले चरणों में मार्गदर्शन कर सके।',
+        'Can I open a Swadeshi Natural Products store in my city or town?': 'क्या मैं अपने शहर या कस्बे में स्वदेशी नेचुरल प्रोडक्ट्स स्टोर खोल सकता हूँ?',
+        'Franchise availability depends on the location and the company\u2019s expansion plans. Contact our team to discuss the opportunity in your area.': 'फ्रैंचाइज़ी उपलब्धता स्थान और कंपनी की विस्तार योजनाओं पर निर्भर करती है। अपने क्षेत्र में अवसर पर चर्चा के लिए हमारी टीम से संपर्क करें।',
+        'How can I become a distributor or wholesale partner?': 'मैं वितरक या होलसेल भागीदार कैसे बन सकता हूँ?',
+        'Contact our team with your business details, preferred product categories, location, and estimated order requirements to discuss possible business opportunities.': 'संभावित व्यावसायिक अवसरों पर चर्चा के लिए अपने व्यवसाय विवरण, पसंदीदा उत्पाद श्रेणियाँ, स्थान और अनुमानित ऑर्डर आवश्यकताओं के साथ हमारी टीम से संपर्क करें।',
+        'How can I get more information about franchise opportunities?': 'मैं फ्रैंचाइज़ी अवसरों के बारे में अधिक जानकारी कैसे प्राप्त कर सकता हूँ?',
+        'Visit our official website at': 'हमारी आधिकारिक वेबसाइट पर जाएँ',
+        "or use the website's contact page to enquire about franchise and business opportunities.": 'या फ्रैंचाइज़ी और व्यावसायिक अवसरों के बारे में पूछताछ के लिए वेबसाइट के संपर्क पृष्ठ का उपयोग करें।'
       }
     };
 
-    function t(text) {
-      if (currentLanguage === 'en') return text;
-      return translations.hi[text] || text;
+    const HI = translations.hi;
+
+    function normalizeKey(text) {
+      return String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     }
 
-    function setText(selector, englishText) {
-      document.querySelectorAll(selector).forEach(el => { el.textContent = t(englishText); });
+    function t(text) {
+      if (currentLanguage === 'en') return text;
+      return HI[normalizeKey(text)] || text;
+    }
+
+    function lookupHi(text) {
+      return HI[normalizeKey(text)];
+    }
+
+    const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1 };
+    const I18N_ATTR_SELECTOR = '[placeholder], [title]';
+
+    // Remembers the original English text so we can switch back to English
+    // without losing content.
+    function translateTextNode(node) {
+      if (!node.__i18nEn) node.__i18nEn = node.nodeValue;
+      const en = node.__i18nEn;
+      const trimmed = en.trim();
+      if (!trimmed) return;
+      if (currentLanguage === 'hi') {
+        const hi = lookupHi(trimmed);
+        node.nodeValue = hi ? en.replace(trimmed, hi) : en;
+      } else {
+        node.nodeValue = en;
+      }
+    }
+
+    function translateAttributes(root) {
+      if (!root.querySelectorAll) return;
+      root.querySelectorAll(I18N_ATTR_SELECTOR).forEach(function (el) {
+        ['placeholder', 'title'].forEach(function (attr) {
+          if (!el.hasAttribute(attr)) return;
+          const store = 'i18n' + attr;
+          if (!el.dataset[store]) el.dataset[store] = el.getAttribute(attr);
+          const source = el.dataset[store];
+          const hi = currentLanguage === 'hi' ? lookupHi(source) : null;
+          el.setAttribute(attr, hi || source);
+        });
+      });
+    }
+
+    function translateDom(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const parent = n.parentElement;
+          if (!parent || SKIP_TAGS[parent.tagName]) return NodeFilter.FILTER_REJECT;
+          if (parent.closest('[data-no-translate]')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const nodes = [];
+      let current;
+      while ((current = walker.nextNode())) nodes.push(current);
+      nodes.forEach(translateTextNode);
+      translateAttributes(root);
+    }
+
+    let i18nObserver = null;
+
+    // Automatically translate content that is rendered later (products, cart
+    // drawer, order cards, etc.) so the whole site stays translated.
+    function initI18nObserver() {
+      if (i18nObserver || typeof MutationObserver === 'undefined') return;
+      i18nObserver = new MutationObserver(function (mutations) {
+        if (currentLanguage !== 'hi') return;
+        mutations.forEach(function (m) {
+          if (!m.addedNodes) return;
+          m.addedNodes.forEach(function (node) {
+            if (node.nodeType === 1) translateDom(node);
+            else if (node.nodeType === 3) translateTextNode(node);
+          });
+        });
+      });
+      i18nObserver.observe(document.body, { childList: true, subtree: true });
     }
 
     function applyLanguage() {
@@ -3757,37 +4200,9 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
         toggle.textContent = currentLanguage === 'hi' ? 'EN' : 'हि';
         toggle.title = currentLanguage === 'hi' ? 'Switch to English' : 'हिंदी में बदलें';
       }
-      setText('.topbar', 'Free delivery on orders above ₹499 | Use code NATURAL10 for 10% off your first order');
-      const searchInput = document.querySelector('.search-bar input');
-      if (searchInput) searchInput.placeholder = t('Search for products...');
-      setText('.search-bar button', 'Search');
-
+      translateDom(document.body);
       updateHeaderCartLabel();
-      const navLabels = ['Cosmetics', 'Pooja Items', 'Product', 'Instant Breakfast Items', 'Time Saving'];
-      document.querySelectorAll('.ds-nav-inner a, #mobileNavDrawer .ds-mobile-nav-link').forEach((el, i) => { 
-        if (navLabels[i]) el.textContent = t(navLabels[i]); 
-      });
-      setText('.hero-eyebrow', '100% Natural & Organic');
-      const h1 = document.querySelector('.hero h1');
-      if (h1) h1.innerHTML = currentLanguage === 'hi' ? 'ऑर्गेनिक वेलनेस के साथ <em>बेहतर महसूस करें</em>' : 'Feel better, live fully with <em>organic wellness</em>';
-      setText('.hero p', 'Organic natural products carefully crafted to support your health, vitality and create lasting positive impact through nature.');
-      document.querySelectorAll('.btn-cta, .btn-green').forEach(el => { el.textContent = t('Shop Now'); });
-      const sectionNames = ['Top Categories', 'Featured Products', 'Best Sellers', 'Resources', 'Insights for a Natural Life', 'Customer Reviews', 'Frequently Asked Questions'];
-      document.querySelectorAll('.section-title').forEach((el, i) => { if (sectionNames[i]) el.textContent = t(sectionNames[i]); });
-      setText('.blog-header p', 'Watch our latest videos on natural living, wellness, traditional wisdom and more.');
-      setText('.btn-view-all', 'View All Blogs →');
-      setText('.blog-eyebrow', 'Blogs');
-      document.querySelectorAll('.cat-label').forEach(el => { el.textContent = t(el.dataset.en || el.textContent.trim()); });
-      document.querySelectorAll('.add-cart').forEach(btn => {
-        if (btn.dataset.stockStatus === 'out') {
-          btn.textContent = t('Out of Stock');
-          return;
-        }
-        if (!btn.classList.contains('is-added')) btn.textContent = t('Add to Cart');
-      });
-      setText('#viewCartBtn', 'View Cart');
-      const emptyTitle = document.querySelector('#cartEmpty h3'); if (emptyTitle) emptyTitle.textContent = t('Cart is empty');
-      const emptyText = document.querySelector('#cartEmpty p'); if (emptyText) emptyText.textContent = t('Add some products to your cart');
+      updateHeaderWishlistLabel();
     }
 
     function updateHeaderCartLabel() {
@@ -3795,8 +4210,11 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       if (!cartBtn) return;
       const count = cartManager ? cartManager.getTotalItems() : 0;
       cartBtn.innerHTML = `
-      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2 3.5 6v13.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V6L18 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6h17M16 10a4 4 0 0 1-8 0"/></svg>
-      ${t('Cart')} (${count})
+      <span class="ds-icon-wrap">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path stroke-linecap="round" stroke-linejoin="round" d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="icon-count-badge${count > 0 ? ' is-visible' : ''}" id="cartHeaderBadge">${count}</span>
+      </span>
+      <span class="ds-desktop-only">${t('Cart')}</span>
     `;
     }
 
@@ -3814,6 +4232,8 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
 
     function productMatchesFilter(product, filter) {
       if (!filter || filter === 'all') return true;
+      // Categories that come from the admin panel match on the real slug.
+      if (categorySlugs.has(filter)) return String(product.cat) === filter;
       const haystack = [product.title, product.subtitle, product.category].join(' ').toLowerCase();
       if (filter === 'pickle') return /pickle|jam|chutney|mango|sambar/.test(haystack);
       if (filter === 'home') return /home|care|clean|wash/.test(haystack);
@@ -3832,6 +4252,120 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       document.querySelector('.featured-strip')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    // ===== DYNAMIC CATEGORY NAV (rendered from the API) =====
+    function escapeAttr(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ch]));
+    }
+
+    function renderCategoryNav() {
+      const linksEl = document.getElementById('shopByLinks');
+      const dropdownEl = document.getElementById('shopByCategoryDropdown');
+      const mobileEl = document.getElementById('mobileCategoryLinks');
+      const cats = cachedCategories;
+
+      if (linksEl) {
+        linksEl.innerHTML = cats.slice(0, 4).map(cat =>
+          `<a href="#" class="shopby-link" data-slug="${escapeAttr(cat.id)}">${escapeAttr(cat.label)}</a>`
+        ).join('');
+      }
+      if (dropdownEl) {
+        dropdownEl.innerHTML = cats.map(cat =>
+          `<a href="#" data-slug="${escapeAttr(cat.id)}">${escapeAttr(cat.label)}</a>`
+        ).join('');
+      }
+      if (mobileEl) {
+        mobileEl.innerHTML = cats.map(cat =>
+          `<a href="#" class="ds-mobile-nav-link" data-slug="${escapeAttr(cat.id)}">${escapeAttr(cat.label)}</a>`
+        ).join('');
+      }
+    }
+
+    async function loadCategories() {
+      try {
+        if (window.location.protocol === 'file:') throw new Error('API unavailable from file view');
+        const response = await fetch(API_BASE + '/api/categories?_=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Failed to load categories');
+        const list = await response.json();
+        cachedCategories = (Array.isArray(list) ? list : [])
+          .filter(cat => cat && cat.active !== false)
+          .map(cat => ({ id: String(cat.id), label: String(cat.label || cat.id) }));
+        categorySlugs = new Set(cachedCategories.map(cat => cat.id));
+        renderCategoryNav();
+      } catch (error) {
+        console.warn('Could not load categories:', error.message || error);
+      }
+    }
+
+    function closeCategoryDropdown() {
+      if (categoryHideTimer) clearTimeout(categoryHideTimer);
+      document.getElementById('shopByCategoryDropdown')?.classList.remove('open');
+      document.getElementById('shopByCategoryBtn')?.classList.remove('open');
+      document.getElementById('shopByCategoryBtn')?.setAttribute('aria-expanded', 'false');
+    }
+    function setCategoryDropdown(open) {
+      const dropdown = document.getElementById('shopByCategoryDropdown');
+      const btn = document.getElementById('shopByCategoryBtn');
+      if (!dropdown) return;
+      dropdown.classList.toggle('open', open);
+      btn?.classList.toggle('open', open);
+      btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    let categoryHideTimer = null;
+    function scheduleHideCategoryDropdown() {
+      if (categoryHideTimer) clearTimeout(categoryHideTimer);
+      categoryHideTimer = setTimeout(() => setCategoryDropdown(false), 180);
+    }
+
+    function applyCategorySlug(slug) {
+      if (!slug) return;
+      applyProductFilter(slug);
+    }
+
+    function wireCategoryNav() {
+      const btn = document.getElementById('shopByCategoryBtn');
+      const more = document.getElementById('shopByMoreBtn');
+      const dropdown = document.getElementById('shopByCategoryDropdown');
+
+      if (btn) {
+        btn.addEventListener('click', event => {
+          event.stopPropagation();
+          setCategoryDropdown(!dropdown?.classList.contains('open'));
+        });
+        btn.addEventListener('mouseenter', () => { if (categoryHideTimer) clearTimeout(categoryHideTimer); setCategoryDropdown(true); });
+        btn.addEventListener('mouseleave', scheduleHideCategoryDropdown);
+      }
+      if (dropdown) {
+        dropdown.addEventListener('mouseenter', () => { if (categoryHideTimer) clearTimeout(categoryHideTimer); });
+        dropdown.addEventListener('mouseleave', scheduleHideCategoryDropdown);
+      }
+      if (more) {
+        more.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          setCategoryDropdown(!dropdown?.classList.contains('open'));
+        });
+      }
+      document.addEventListener('click', event => {
+        if (!event.target.closest('#shopbyNav')) closeCategoryDropdown();
+      });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCategoryDropdown(); });
+
+      // One delegated handler covers the desktop links, the dropdown and the
+      // mobile drawer categories, however many the admin has created.
+      document.addEventListener('click', event => {
+        const link = event.target.closest('#shopByLinks [data-slug], #shopByCategoryDropdown [data-slug], #mobileCategoryLinks [data-slug]');
+        if (!link) return;
+        event.preventDefault();
+        const slug = link.getAttribute('data-slug');
+        document.querySelectorAll('#shopByLinks a, #shopByCategoryDropdown a, #mobileCategoryLinks a').forEach(a => a.classList.remove('active'));
+        link.classList.add('active');
+        closeCategoryDropdown();
+        const drawer = document.getElementById('mobileNavDrawer');
+        if (drawer) { drawer.classList.remove('open'); document.body.style.overflow = ''; }
+        applyCategorySlug(slug);
+      });
+    }
+
     function initPageInteractions() {
       document.querySelectorAll('.cat-label').forEach(el => { el.dataset.en = el.textContent.trim(); });
       document.getElementById('languageToggle')?.addEventListener('click', () => {
@@ -3842,16 +4376,9 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       });
       document.querySelector('.search-bar button')?.addEventListener('click', () => applyProductFilter('all', document.querySelector('.search-bar input')?.value || ''));
       document.querySelector('.search-bar input')?.addEventListener('keydown', event => { if (event.key === 'Enter') applyProductFilter('all', event.currentTarget.value); });
-      document.querySelectorAll('.ds-nav-inner a, #mobileNavDrawer .ds-mobile-nav-link').forEach(link => {
-        link.addEventListener('click', event => {
-          event.preventDefault();
-          document.querySelectorAll('.ds-nav-inner a, #mobileNavDrawer .ds-mobile-nav-link').forEach(item => item.classList.remove('active'));
-          link.classList.add('active');
-          const label = link.textContent.trim();
-          if (label === t('Product')) return document.querySelector('.section')?.scrollIntoView({ behavior: 'smooth' });
-          applyProductFilter(categoryKey(label));
-        });
-      });
+      // Category nav links (desktop bar, dropdown, mobile drawer) are handled in
+      // wireCategoryNav() via delegation because they are rendered dynamically.
+      wireCategoryNav();
       document.querySelectorAll('.cat-item').forEach(item => item.addEventListener('click', () => applyProductFilter(categoryKey(item.querySelector('.cat-label')?.dataset.en || item.textContent))));
       document.querySelectorAll('.btn-cta, .btn-green').forEach(btn => btn.addEventListener('click', event => { event.preventDefault(); document.querySelector('.featured-strip')?.scrollIntoView({ behavior: 'smooth' }); }));
       const rail = document.querySelector('.featured-rail');
@@ -4108,6 +4635,165 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       }
     }
 
+    // ===== WISHLIST MANAGEMENT =====
+    function wishlistHeartSvg() {
+      return `<svg class="heart-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg><svg class="heart-filled" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    }
+
+    function updateHeaderWishlistLabel(countArg) {
+      const badge = document.getElementById('wishlistHeaderBadge');
+      if (!badge) return;
+      const count = (typeof countArg === 'number') ? countArg : (wishlistManager ? wishlistManager.getCount() : 0);
+      badge.textContent = String(count);
+      badge.classList.toggle('is-visible', count > 0);
+    }
+
+    class WishlistManager {
+      constructor() {
+        this.items = this.load();
+        this.init();
+      }
+
+      load() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(WISHLIST_STORAGE_KEY));
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      save() {
+        localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(this.items));
+        this.renderUI();
+      }
+
+      has(id) { return !!this.items[id]; }
+      getItems() { return Object.values(this.items); }
+      getCount() { return this.getItems().length; }
+
+      toggle(product) {
+        if (!product || !product.id) return;
+        if (this.items[product.id]) delete this.items[product.id];
+        else this.items[product.id] = product;
+        this.save();
+      }
+
+      remove(id) { delete this.items[id]; this.save(); }
+
+      addToCart(id) {
+        const product = this.items[id];
+        if (!product || !cartManager) return;
+        cartManager.addItem({
+          id: product.id,
+          title: product.title,
+          price: Number(product.price || 0),
+          image: product.image || '',
+          subtitle: product.subtitle || '',
+          stock: Number(product.stock || 0)
+        });
+      }
+
+      init() { this.setupEventListeners(); this.renderUI(); }
+
+      renderUI() { this.updateHeader(); this.updateDrawer(); this.syncCards(); }
+
+      updateHeader() { updateHeaderWishlistLabel(this.getCount()); }
+
+      updateDrawer() {
+        const container = document.getElementById('wishlistItems');
+        if (!container) return;
+        const empty = document.getElementById('wishlistEmpty');
+        const items = this.getItems();
+        if (!items.length) {
+          container.innerHTML = '';
+          if (empty) empty.style.display = 'flex';
+          return;
+        }
+        if (empty) empty.style.display = 'none';
+        container.innerHTML = items.map(item => `
+          <div class="drawer-item-row" style="display:flex;gap:12px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" style="width:80px;height:80px;object-fit:cover;border-radius:6px;flex-shrink:0;background:var(--cream);" />
+            <div style="flex:1;display:flex;flex-direction:column;">
+              <div style="font-size:13px;font-weight:600;color:var(--brown-dark);margin-bottom:4px;">${escapeHtml(item.title)}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">₹${Number(item.price || 0).toFixed(2)}</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:auto;">
+                <button data-wish-action="cart" data-wish-id="${escapeHtml(item.id)}" style="background:var(--green-cta,#2d6a4f);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">${t('Add to Cart')}</button>
+                <button data-wish-action="remove" data-wish-id="${escapeHtml(item.id)}" aria-label="${t('Remove from wishlist')}" style="margin-left:auto;background:none;border:none;color:#e0445b;cursor:pointer;font-size:18px;line-height:1;">&#x2715;</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      syncCards() {
+        document.querySelectorAll('.prod-card').forEach(card => {
+          const imgWrap = card.querySelector('.prod-img');
+          if (!imgWrap) return;
+          const addBtn = card.querySelector('.add-cart');
+          const title = addBtn?.dataset.productTitle || card.querySelector('.prod-name')?.textContent?.trim() || 'Product';
+          const id = addBtn?.dataset.productId || title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          if (!id) return;
+
+          let heart = imgWrap.querySelector('.wishlist-btn');
+          if (!heart) {
+            heart = document.createElement('button');
+            heart.type = 'button';
+            heart.className = 'wishlist-btn';
+            heart.innerHTML = wishlistHeartSvg();
+            heart.addEventListener('click', (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              this.toggleFromCard(card, id, title);
+            });
+            imgWrap.appendChild(heart);
+          }
+          const active = this.has(id);
+          heart.classList.toggle('is-active', active);
+          heart.setAttribute('aria-label', t(active ? 'Remove from wishlist' : 'Add to Wishlist'));
+        });
+      }
+
+      toggleFromCard(card, id, title) {
+        const price = parseFloat((card.querySelector('.price-new')?.textContent || '0').replace(/[^\d.]/g, '')) || 0;
+        const image = card.querySelector('.prod-img img')?.src || '';
+        const subtitle = card.querySelector('.prod-sub')?.textContent || '';
+        this.toggle({ id: id, title: title, price: price, image: image, subtitle: subtitle });
+      }
+
+      openDrawer() {
+        const drawer = document.getElementById('wishlistDrawer');
+        const backdrop = document.getElementById('wishlistBackdrop');
+        if (!drawer) return;
+        drawer.classList.add('open');
+        backdrop?.classList.add('active');
+      }
+
+      closeDrawer() {
+        const drawer = document.getElementById('wishlistDrawer');
+        const backdrop = document.getElementById('wishlistBackdrop');
+        if (!drawer) return;
+        drawer.classList.remove('open');
+        backdrop?.classList.remove('active');
+      }
+
+      setupEventListeners() {
+        document.getElementById('wishlistHeaderBtn')?.addEventListener('click', (event) => {
+          event.preventDefault();
+          this.openDrawer();
+        });
+        document.getElementById('closeWishlistBtn')?.addEventListener('click', () => this.closeDrawer());
+        document.getElementById('wishlistBackdrop')?.addEventListener('click', () => this.closeDrawer());
+        document.getElementById('wishlistItems')?.addEventListener('click', (event) => {
+          const btn = event.target.closest('[data-wish-action]');
+          if (!btn) return;
+          const id = btn.dataset.wishId;
+          if (btn.dataset.wishAction === 'remove') this.remove(id);
+          else if (btn.dataset.wishAction === 'cart') this.addToCart(id);
+        });
+      }
+    }
+
     // ===== UTILITY FUNCTIONS =====
     function normalizeImages(value) {
       if (Array.isArray(value)) {
@@ -4136,8 +4822,9 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       return {
         id: product.id || title,
         title,
-        subtitle: product.subtitle || product.telugu || product.category || product.catLabel || 'Natural product',
-        category: product.category || product.catLabel || 'Natural products',
+        cat: product.cat || '',
+        subtitle: product.subtitle || product.telugu || product.catLabel || product.category || 'Natural product',
+        category: product.catLabel || product.category || 'Natural products',
         price: Number(product.price || 0),
         oldPrice: Number(product.old_price || product.oldPrice || 0),
         discount: Number(product.discount || 0),
@@ -4155,7 +4842,6 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
     function productCardHtml(product) {
       const oldPrice = product.oldPrice > product.price ? `<span class="price-old">₹${product.oldPrice}</span>` : '';
       const discount = product.discount > 0 ? `<span class="price-old" style="text-decoration:none;color:#7a5030;">${product.discount}% off</span>` : '';
-      const delivery = product.delivery ? `<div class="prod-sub" style="margin-top:6px;">${escapeHtml(product.delivery)}</div>` : '';
       const outOfStock = Number(product.stock || 0) <= 0;
       return `
       <div class="prod-card">
@@ -4165,7 +4851,6 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
           <div class="prod-sub">${escapeHtml(product.subtitle)}</div>
           <div class="stars">${starString(product.rating)}</div>
           <div class="prod-price"><span class="price-new">₹${product.price.toFixed(2)}</span>${oldPrice}${discount}</div>
-          ${delivery}
           <button class="add-cart" data-stock-status="${outOfStock ? 'out' : 'in'}" data-product-stock="${Number(product.stock || 0)}" data-product-id="${escapeHtml(product.id)}" data-product-title="${escapeHtml(product.title)}" ${outOfStock ? 'disabled' : ''}>${t(outOfStock ? 'Out of Stock' : 'Add to Cart')}</button>
         </div>
       </div>
@@ -4204,74 +4889,72 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
     // Initialize cart manager
     let cartManager;
 
-    function loadStoredProducts() {
-      try {
-        const stored = JSON.parse(localStorage.getItem(PRODUCTS_STORAGE_KEY) || '[]');
-        return Array.isArray(stored) ? stored.map(normalizeProduct) : [];
-      } catch (error) {
-        console.warn('Stored products unavailable:', error);
-        return [];
-      }
-    }
+    // Initialize wishlist manager
+    let wishlistManager;
 
     async function loadProducts() {
-      const sources = [
-        async () => {
-          if (window.location.protocol === 'file:') throw new Error('API unavailable from file view');
-          const response = await fetch(API_BASE + '/api/products', { cache: 'no-store' });
-          if (!response.ok) throw new Error('Failed to load API products');
-          return await response.json();
-        },
-        async () => {
-          const response = await fetch('data/db.json', { cache: 'no-store' });
-          if (!response.ok) throw new Error('Failed to load local product data');
-          const data = await response.json();
-          return data.products || [];
-        },
-        async () => loadStoredProducts()
-      ];
-
-      for (const source of sources) {
-        try {
-          const products = (await source()).map(normalizeProduct).filter(product => product.active !== false);
-          if (products.length) {
-            cachedProducts = products;
-            renderProducts(cachedProducts);
-            return;
-          }
-        } catch (error) {
-          console.warn('Product source unavailable:', error.message || error);
-        }
+      // The database (via the API) is the single source of truth for products.
+      try {
+        if (window.location.protocol === 'file:') throw new Error('API unavailable from file view');
+        const response = await fetch(API_BASE + '/api/products', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Failed to load products');
+        const products = (await response.json())
+          .map(normalizeProduct)
+          .filter(product => product.active !== false);
+        cachedProducts = products;
+        renderProducts(cachedProducts);
+      } catch (error) {
+        console.warn('Could not load products:', error.message || error);
+        cachedProducts = [];
+        renderProducts(cachedProducts);
       }
-
-      // Keep the hand-coded cards visible if every dynamic source fails.
-      cachedProducts = [];
     }
 
     function renderProducts(products) {
       const activeProducts = products.filter(product => product.active !== false);
       const featuredProducts = activeProducts.filter(product => product.featured).slice(0, 8);
       const bestSellerProducts = activeProducts;
+      const emptyState = '<div style="padding:32px;text-align:center;color:#888;font-size:14px;">No products available right now.</div>';
 
       const featuredRow = document.querySelector('.featured-row');
       if (featuredRow) {
-        featuredRow.innerHTML = (featuredProducts.length ? featuredProducts : activeProducts.slice(0, 4)).map(productCardHtml).join('');
+        featuredRow.innerHTML = featuredProducts.length
+          ? featuredProducts.map(productCardHtml).join('')
+          : (activeProducts.length ? activeProducts.slice(0, 4).map(productCardHtml).join('') : emptyState);
       }
 
       const bestSellersGrid = document.querySelector('.prod-grid');
       if (bestSellersGrid) {
-        bestSellersGrid.innerHTML = (bestSellerProducts.length ? bestSellerProducts : activeProducts.slice(0, 6)).map(productCardHtml).join('');
+        bestSellersGrid.innerHTML = bestSellerProducts.length
+          ? bestSellerProducts.map(productCardHtml).join('')
+          : emptyState;
       }
-      
+
       if (typeof cartManager !== 'undefined' && cartManager) {
         cartManager.syncProductCards();
+      }
+      if (typeof wishlistManager !== 'undefined' && wishlistManager) {
+        wishlistManager.syncCards();
       }
     }
 
     window.addEventListener('DOMContentLoaded', function () {
       cartManager = new CartManager();
+      wishlistManager = new WishlistManager();
       initPageInteractions();
       loadProducts();
+      loadCategories();
+      initI18nObserver();
+
+      // Keep the storefront in sync with admin edits without a manual reload:
+      // refetch whenever the customer returns to this tab/window.
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') { loadProducts(); loadCategories(); }
+      });
+      window.addEventListener('focus', function () {
+        loadProducts();
+        loadCategories();
+      });
 
       // Add to cart button click handler
       document.addEventListener('click', function (event) {
@@ -4353,15 +5036,16 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
 
           if (container) {
             container.innerHTML = `
-              <div class="user-auth-menu" style="display:flex;align-items:center;gap:8px;">
-                <a href="/profile.html" style="display:flex;align-items:center;gap:4px;color:var(--text-dark);font-weight:600;font-size:13px;text-decoration:none;" title="My Account">
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="18" height="18">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              <div class="user-auth-menu" style="display:flex;align-items:center;gap:16px;">
+                <a href="/profile.html" class="ds-action-link" title="My Account">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
+                    <circle cx="12" cy="12" r="9.25" />
+                    <circle cx="12" cy="9.75" r="3.25" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.2 19.1a7.2 7.2 0 0 1 11.6 0" />
                   </svg>
-                  My Account
+                  <span>My Account</span>
                 </a>
-                <span style="color:var(--text-muted);">|</span>
-                <button type="button" onclick="handleCustomerLogout()" style="background:none;border:none;color:var(--rust,#a4392b);font-weight:600;font-size:13px;cursor:pointer;padding:0;">
+                <button type="button" onclick="handleCustomerLogout()" style="background:none;border:none;color:var(--rust,#a4392b);font-weight:500;font-size:14px;cursor:pointer;padding:0;">
                   Logout
                 </button>
               </div>
@@ -4376,11 +5060,13 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
       localStorage.removeItem('swadeshi_last_uid');
       if (container) {
         container.innerHTML = `
-          <a href="/login.html" id="auth-header-btn" style="display:flex;align-items:center;gap:4px;color:var(--text-dark);font-weight:600;font-size:13px;text-decoration:none;">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="18" height="18">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+          <a href="/login.html" id="auth-header-btn" class="ds-action-link" aria-label="Login or Register">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" width="22" height="22">
+              <circle cx="12" cy="12" r="9.25" />
+              <circle cx="12" cy="9.75" r="3.25" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.2 19.1a7.2 7.2 0 0 1 11.6 0" />
             </svg>
-            Login / Register
+            <span>Login</span>
           </a>
         `;
       }
@@ -5155,10 +5841,11 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
         <a href="/profile.html" class="ds-action-link">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"
                stroke-width="1.8" width="22" height="22">
+            <circle cx="12" cy="12" r="9.25" />
+            <circle cx="12" cy="9.75" r="3.25" />
             <path stroke-linecap="round"
                   stroke-linejoin="round"
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0z
-                     M12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  d="M6.2 19.1a7.2 7.2 0 0 1 11.6 0" />
           </svg>
           <span>My Profile</span>
         </a>
