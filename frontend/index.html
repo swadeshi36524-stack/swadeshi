@@ -8,6 +8,19 @@
   <!-- Global App Configuration (must load before page scripts) -->
   <script src="/app-config.js"></script>
 
+  <!-- "All Items" catalog view. The catalog lives at /all-items and reuses this
+       exact page (same header, nav, cart, wishlist and checkout logic) instead of
+       duplicating it. The flag is set on <html> before the body paints so the
+       home-only sections never flash. -->
+  <script>
+    (function () {
+      var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+      var isCatalog = path === '/all-items' || path === '/all-items.html' ||
+        /(?:^|[?&])view=all(?:&|$)/.test(location.search);
+      if (isCatalog) document.documentElement.classList.add('catalog-mode');
+    })();
+  </script>
+
   <link
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
     rel="stylesheet">
@@ -677,6 +690,38 @@
       background: #a9a9a9;
       color: #ffffff;
       cursor: not-allowed;
+    }
+
+    /* ===== PACK-SIZE VARIANT CHIPS (display-only) ===== */
+    .variant-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .variant-chip {
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text-mid);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.2;
+    }
+
+    .variant-chip:hover {
+      border-color: var(--green-cta);
+      color: var(--green-cta);
+    }
+
+    .variant-chip.selected {
+      background: var(--green-cta);
+      border-color: var(--green-cta);
+      color: #ffffff;
     }
 
     /* ===== WISHLIST ===== */
@@ -2818,25 +2863,51 @@ body footer .footer-bottom{border-top:1px solid rgba(20,56,42,.12);margin-top:8p
 body .shopby-nav{display:none}
 @media(min-width:900px){
   body .shopby-nav{display:block;background:#1d4d34;border-bottom:1px solid rgba(255,255,255,.10);box-shadow:0 1px 3px rgba(30,51,32,.10);position:relative;z-index:70}
-  body .shopby-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px 20px;position:relative}
+  body .shopby-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;position:relative}
+  body .shopby-cat-wrap{position:relative;flex:0 0 auto}
   body .shopby-btn{display:inline-flex;align-items:center;gap:10px;background:#4f8a1e;color:#fff;font-weight:700;font-size:14px;line-height:1;padding:12px 18px;border:0;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
   body .shopby-btn:hover{background:#5a9b23;box-shadow:0 4px 12px rgba(0,0,0,.24)}
   body .shopby-btn:active{transform:translateY(1px)}
   body .shopby-btn .shopby-caret{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #fff;transition:transform .2s}
   body .shopby-btn.open .shopby-caret{transform:rotate(180deg)}
-  body .shopby-dropdown{position:absolute;top:calc(100% + 8px);left:20px;width:262px;max-height:440px;overflow-y:auto;background:#fff;border:1px solid #e7e2d4;border-radius:12px;box-shadow:0 14px 34px rgba(30,51,32,.16);padding:8px;display:none;z-index:80}
+  body .shopby-dropdown{position:absolute;top:calc(100% + 8px);left:0;width:262px;max-height:440px;overflow-y:auto;background:#fff;border:1px solid #e7e2d4;border-radius:12px;box-shadow:0 14px 34px rgba(30,51,32,.16);padding:8px;display:none;z-index:80}
   body .shopby-dropdown.open{display:block;animation:shopbyDrop .16s ease}
   @keyframes shopbyDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
   body #shopbyNav .shopby-dropdown a{display:block;color:#3b3b33;font-size:14px;font-weight:500;padding:11px 14px;border-radius:8px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:normal;transition:background .15s ease,color .15s ease}
   body #shopbyNav .shopby-dropdown a:hover,body #shopbyNav .shopby-dropdown a:focus{background:#f1f6e6;color:#4f8a1e;outline:none}
-  body .shopby-links{display:flex;align-items:center;flex:1 1 auto;min-width:0;overflow:hidden;margin-left:12px;gap:2px}
+  body .shopby-links{display:flex;align-items:center;flex:0 1 auto;min-width:0;overflow:hidden;margin-left:12px;gap:2px}
   body #shopbyNav .shopby-link{color:#ffffff;font-size:13.5px;font-weight:600;padding:9px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;text-decoration:none;border-radius:20px;transition:background .15s ease,color .15s ease}
   body #shopbyNav .shopby-link:hover,body #shopbyNav .shopby-link:focus{color:#ffffff;background:rgba(255,255,255,.16);outline:none}
   body #shopbyNav .shopby-link.active{color:#ffffff;background:rgba(255,255,255,.24)}
-  body .shopby-more{background:none;border:0;cursor:pointer;color:#ffffff;font-size:20px;font-weight:700;padding:6px 12px;line-height:1;border-radius:20px;font-family:inherit;transition:background .15s ease,color .15s ease}
-  body .shopby-more:hover{color:#ffffff;background:rgba(255,255,255,.16)}
-  body .shopby-divider{width:1px;height:24px;background:rgba(255,255,255,.25);margin-left:10px;flex:0 0 auto}
+  body #shopbyNav .shopby-link-all{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+  body #shopbyNav .shopby-link-all:hover,body #shopbyNav .shopby-link-all:focus{background:rgba(255,255,255,.28)}
 }
+
+/* ===== ALL ITEMS CATALOG VIEW (/all-items) ===== */
+/* The catalog reuses this very page. Home sections carry .home-only and are
+   hidden when <html> has .catalog-mode; the catalog section is only shown then. */
+body .catalog-section{display:none}
+html.catalog-mode body .home-only{display:none !important}
+html.catalog-mode body .catalog-section{display:block}
+/* The "Shop by Category" nav is redundant on the catalogue page itself. */
+html.catalog-mode body #shopbyNav{display:none !important}
+
+body .catalog-hero{background:linear-gradient(135deg,#1d4d34,#2f6b45);color:#fff;padding:34px 20px}
+body .catalog-hero-inner{max-width:1200px;margin:0 auto}
+body .catalog-eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#cfe4d0;margin-bottom:8px}
+body .catalog-hero h1{font-size:30px;font-weight:700;margin:0 0 6px;color:#fff}
+body .catalog-hero p{margin:0;font-size:14px;color:rgba(255,255,255,.82)}
+
+body .catalog-filters-wrap{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 1px 3px rgba(30,51,32,.06)}
+body .catalog-filters{max-width:1200px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:14px 20px;scrollbar-width:thin}
+body .catalog-filters::-webkit-scrollbar{height:5px}
+body .catalog-filters::-webkit-scrollbar-thumb{background:#d8d2c4;border-radius:999px}
+body .catalog-chip{flex:0 0 auto;border:1px solid var(--border);background:#fff;color:var(--text-mid);font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background .15s ease,color .15s ease,border-color .15s ease}
+body .catalog-chip:hover{border-color:var(--green-cta);color:var(--green-cta)}
+body .catalog-chip.is-active{background:var(--green-cta);border-color:var(--green-cta);color:#fff}
+body .catalog-body{max-width:1200px;margin:0 auto;padding:26px 20px 60px}
+body .catalog-count{font-size:13px;color:var(--text-muted);margin-bottom:18px}
+body .catalog-empty{grid-column:1 / -1;padding:60px 20px;text-align:center;color:var(--text-muted);font-size:14px}
 
   </style>
 </head>
@@ -2949,14 +3020,14 @@ body .shopby-nav{display:none}
   <!-- SHOP BY CATEGORY NAV (laptop view) — rendered from the API -->
   <nav class="shopby-nav" id="shopbyNav" aria-label="Shop by category">
     <div class="shopby-inner">
-      <button type="button" class="shopby-btn" id="shopByCategoryBtn" aria-haspopup="true" aria-expanded="false">
-        Shop by Category
-        <span class="shopby-caret" aria-hidden="true"></span>
-      </button>
-      <div class="shopby-dropdown" id="shopByCategoryDropdown"></div>
+      <div class="shopby-cat-wrap">
+        <button type="button" class="shopby-btn" id="shopByCategoryBtn" aria-haspopup="true" aria-expanded="false">
+          Shop by Category
+          <span class="shopby-caret" aria-hidden="true"></span>
+        </button>
+        <div class="shopby-dropdown" id="shopByCategoryDropdown"></div>
+      </div>
       <div class="shopby-links" id="shopByLinks"></div>
-      <button type="button" class="shopby-more" id="shopByMoreBtn" aria-label="Show all categories">&#187;</button>
-      <span class="shopby-divider" aria-hidden="true"></span>
     </div>
   </nav>
 
@@ -3004,7 +3075,7 @@ body .shopby-nav{display:none}
   </div>
 
   <!-- HERO -->
-  <section class="hero">
+  <section class="hero home-only">
     <div class="hero-content">
       <div class="hero-eyebrow">100% Natural & Organic</div>
       <h1>Feel better, live fully with <em>organic wellness</em></h1>
@@ -3015,7 +3086,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- TOP CATEGORIES -->
-  <section class="section">
+  <section class="section home-only">
     <div class="container">
       <h2 class="section-title">Top Categories</h2>
       <div class="cat-grid">
@@ -3048,7 +3119,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- FEATURED PRODUCTS -->
-  <section class="featured-strip">
+  <section class="featured-strip home-only">
     <div class="featured-head">
       <h2 class="section-title">Featured Products</h2>
       <div class="featured-controls">
@@ -3103,7 +3174,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- ABOUT STRIP -->
-  <section class="about-strip">
+  <section class="about-strip home-only">
     <div class="about-inner">
       <div class="about-img-placeholder">
         <img src="images/image-9.png" alt="About Swadeshi Natural Products" />
@@ -3133,7 +3204,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- BEST SELLERS -->
-  <section class="section section-alt">
+  <section class="section section-alt home-only">
     <div class="container">
       <h2 class="section-title">Best Sellers</h2>
       <div class="prod-grid">
@@ -3202,7 +3273,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- WELLNESS BANNER -->
-  <section class="wellness-banner">
+  <section class="wellness-banner home-only">
     <div class="wellness-inner">
       <h2>Support your wellbeing, one ritual at a time</h2>
       <p>Join thousands of families who trust Swadeshi Natural Products for their daily wellness journey. Explore our
@@ -3212,7 +3283,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- RESOURCES -->
-  <section class="section section-alt">
+  <section class="section section-alt home-only">
     <div class="container">
       <h2 class="section-title">Resources</h2>
       <div class="resources-grid">
@@ -3253,7 +3324,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- BLOGS SECTION -->
-  <section class="blog-section">
+  <section class="blog-section home-only">
     <div class="container">
       <div class="blog-header">
         <div class="blog-leaf-icon">
@@ -3365,7 +3436,7 @@ body .shopby-nav{display:none}
   </section>
 
   <!-- CUSTOMER REVIEWS -->
-  <section class="reviews-section">
+  <section class="reviews-section home-only">
     <div class="container">
       <h2 class="section-title">Customer Reviews</h2>
       <div class="reviews-grid">
@@ -3394,6 +3465,24 @@ body .shopby-nav{display:none}
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ALL ITEMS CATALOG (hidden on the homepage; shown at /all-items) -->
+  <section class="catalog-section" id="catalogSection" aria-label="All items">
+    <div class="catalog-hero">
+      <div class="catalog-hero-inner">
+        <div class="catalog-eyebrow">Shop everything</div>
+        <h1>All Items</h1>
+        <p>Browse our complete range and filter by category to find exactly what you need.</p>
+      </div>
+    </div>
+    <div class="catalog-filters-wrap">
+      <div class="catalog-filters" id="catalogFilters" aria-label="Filter by category"></div>
+    </div>
+    <div class="catalog-body">
+      <div class="catalog-count" id="catalogCount"></div>
+      <div class="prod-grid" id="allItemsGrid"></div>
     </div>
   </section>
 
@@ -3447,7 +3536,7 @@ body .shopby-nav{display:none}
       </div>
       <div style="flex:1;overflow-y:auto;padding:20px;">
         <h3 style="font-size:17px;font-weight:700;color:var(--brown-dark);margin-bottom:16px;">Delivery Details</h3>
-        <form id="delivery-address-form" onsubmit="event.preventDefault(); initiateRazorpayPayment();" style="display:grid;gap:14px;">
+        <form id="delivery-address-form" onsubmit="event.preventDefault(); submitCheckoutOrder();" style="display:grid;gap:14px;">
           <div>
             <label style="display:block;font-size:12px;font-weight:700;color:var(--text-dark,#2b2a22);margin-bottom:4px;text-transform:uppercase;">Full Name <span style="color:#a4392b;">*</span></label>
             <input id="checkout-name" type="text" required placeholder="e.g. Rahul Sharma" style="width:100%;padding:10px 12px;border:1px solid var(--border,#e7e2d4);border-radius:6px;font-family:inherit;font-size:14px;box-sizing:border-box;">
@@ -3470,6 +3559,19 @@ body .shopby-nav{display:none}
           <div>
             <label style="display:block;font-size:12px;font-weight:700;color:var(--text-dark,#2b2a22);margin-bottom:4px;text-transform:uppercase;">Special Instructions <span style="font-size:11px;font-weight:normal;color:#888;">(optional)</span></label>
             <input id="checkout-notes" type="text" placeholder="e.g. Near Community Hall, Leave at door" style="width:100%;padding:10px 12px;border:1px solid var(--border,#e7e2d4);border-radius:6px;font-family:inherit;font-size:14px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:var(--text-dark,#2b2a22);margin-bottom:4px;text-transform:uppercase;">Payment Method <span style="color:#a4392b;">*</span></label>
+            <div style="display:grid;gap:8px;margin-top:4px;">
+              <label style="display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid var(--border,#e7e2d4);border-radius:6px;cursor:pointer;font-size:13px;">
+                <input type="radio" name="payment-method" value="Razorpay" checked onchange="updatePaymentMethodUI()">
+                <span><strong>Pay Online (Razorpay)</strong> &mdash; UPI, cards, netbanking</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid var(--border,#e7e2d4);border-radius:6px;cursor:pointer;font-size:13px;">
+                <input type="radio" name="payment-method" value="COD" onchange="updatePaymentMethodUI()">
+                <span><strong>Cash on Delivery (COD)</strong> &mdash; pay when your order arrives</span>
+              </label>
+            </div>
           </div>
           <div style="background:#f5f0e8;padding:12px;border-radius:6px;margin-top:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;">
             <span>Order Total:</span>
@@ -3526,7 +3628,7 @@ body .shopby-nav{display:none}
 
 
   <!-- FAQ SECTION -->
-  <section class="faq-section" id="faqSection">
+  <section class="faq-section home-only" id="faqSection">
     <div class="container">
       <h2 class="section-title">Frequently Asked Questions</h2>
       <div class="faq-list">
@@ -3882,6 +3984,12 @@ body .shopby-nav{display:none}
     let cachedCategories = [];
     let categorySlugs = new Set();
 
+    // The "All Items" catalogue (/all-items) reuses this same page. The flag is
+    // set on <html> in <head> before paint (see catalog-mode detector above).
+    const CATALOG_MODE = document.documentElement.classList.contains('catalog-mode');
+    let catalogFilter = 'all';
+    let catalogSearch = '';
+
     // Full-site Hindi dictionary. Keys are the exact English strings (whitespace
     // is normalised before lookup) so every piece of text on the page can be
     // translated, not just a few hand-picked elements.
@@ -4041,6 +4149,13 @@ body .shopby-nav{display:none}
         'Delivered': 'डिलीवर किया गया',
         'Pending': 'लंबित',
         'Cancelled': 'रद्द',
+        'Placed': 'ऑर्डर किया गया',
+        'Processing': 'प्रक्रिया में',
+        'Ready for Dispatch': 'भेजने के लिए तैयार',
+        'Out for Delivery': 'डिलीवरी के लिए निकला',
+        'Paid': 'भुगतान किया गया',
+        'COD': 'कैश ऑन डिलीवरी',
+        'Dispatched': 'भेज दिया गया',
 
         /* ── Footer ───────────────────────────────────── */
         "Bringing nature's best to your doorstep. Organic, honest, and made with love for your family's health.": 'प्रकृति का सर्वश्रेष्ठ आपके द्वार पर। आपके परिवार के स्वास्थ्य के लिए ऑर्गेनिक, ईमानदार और प्यार से बनाया गया।',
@@ -4246,6 +4361,15 @@ body .shopby-nav{display:none}
       currentProductFilter = filter || 'all';
       const term = searchTerm.trim().toLowerCase();
       const source = cachedProducts.length ? cachedProducts : [];
+      // On /all-items the same category/search filter drives the catalogue grid
+      // instead of the homepage strips.
+      if (CATALOG_MODE) {
+        catalogFilter = currentProductFilter;
+        catalogSearch = term;
+        renderCatalogFilters();
+        renderCatalog();
+        return;
+      }
       const filtered = source.filter(product => productMatchesFilter(product, currentProductFilter))
         .filter(product => !term || [product.title, product.subtitle, product.category, product.description].join(' ').toLowerCase().includes(term));
       if (source.length) renderProducts(filtered.length ? filtered : source);
@@ -4257,6 +4381,10 @@ body .shopby-nav{display:none}
       return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ch]));
     }
 
+    // The laptop nav shows a fixed set of categories in a fixed order. Labels are
+    // resolved from the API so renames made in the admin panel still flow through.
+    const PINNED_NAV_SLUGS = ['desi-rice', 'oils', 'cereal-pulses', 'dryfruits', 'hair-care'];
+
     function renderCategoryNav() {
       const linksEl = document.getElementById('shopByLinks');
       const dropdownEl = document.getElementById('shopByCategoryDropdown');
@@ -4264,9 +4392,14 @@ body .shopby-nav{display:none}
       const cats = cachedCategories;
 
       if (linksEl) {
-        linksEl.innerHTML = cats.slice(0, 4).map(cat =>
-          `<a href="#" class="shopby-link" data-slug="${escapeAttr(cat.id)}">${escapeAttr(cat.label)}</a>`
-        ).join('');
+        const pinned = PINNED_NAV_SLUGS.map(slug => {
+          const cat = cats.find(item => item.id === slug);
+          if (!cat) return '';
+          return `<a href="#" class="shopby-link" data-slug="${escapeAttr(cat.id)}">${escapeAttr(cat.label)}</a>`;
+        }).join('');
+        // "All Items" opens the full catalogue (/all-items) after the pinned categories.
+        linksEl.innerHTML = pinned +
+          `<a href="/all-items" class="shopby-link shopby-link-all">All Items</a>`;
       }
       if (dropdownEl) {
         dropdownEl.innerHTML = cats.map(cat =>
@@ -4274,9 +4407,12 @@ body .shopby-nav{display:none}
         ).join('');
       }
       if (mobileEl) {
-        mobileEl.innerHTML = cats.map(cat =>
-          `<a href="#" class="ds-mobile-nav-link" data-slug="${escapeAttr(cat.id)}">${escapeAttr(cat.label)}</a>`
-        ).join('');
+        // "All Items" is pinned to the very top of the mobile drawer.
+        mobileEl.innerHTML =
+          `<a href="/all-items" class="ds-mobile-nav-link">All Items</a>` +
+          cats.map(cat =>
+            `<a href="#" class="ds-mobile-nav-link" data-slug="${escapeAttr(cat.id)}">${escapeAttr(cat.label)}</a>`
+          ).join('');
       }
     }
 
@@ -4291,6 +4427,7 @@ body .shopby-nav{display:none}
           .map(cat => ({ id: String(cat.id), label: String(cat.label || cat.id) }));
         categorySlugs = new Set(cachedCategories.map(cat => cat.id));
         renderCategoryNav();
+        if (CATALOG_MODE) renderCatalogFilters();
       } catch (error) {
         console.warn('Could not load categories:', error.message || error);
       }
@@ -4323,7 +4460,6 @@ body .shopby-nav{display:none}
 
     function wireCategoryNav() {
       const btn = document.getElementById('shopByCategoryBtn');
-      const more = document.getElementById('shopByMoreBtn');
       const dropdown = document.getElementById('shopByCategoryDropdown');
 
       if (btn) {
@@ -4337,13 +4473,6 @@ body .shopby-nav{display:none}
       if (dropdown) {
         dropdown.addEventListener('mouseenter', () => { if (categoryHideTimer) clearTimeout(categoryHideTimer); });
         dropdown.addEventListener('mouseleave', scheduleHideCategoryDropdown);
-      }
-      if (more) {
-        more.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          setCategoryDropdown(!dropdown?.classList.contains('open'));
-        });
       }
       document.addEventListener('click', event => {
         if (!event.target.closest('#shopbyNav')) closeCategoryDropdown();
@@ -4835,7 +4964,21 @@ body .shopby-nav{display:none}
         stock: Number(product.stock || 0),
         rating: Number(product.rating || 4.5),
         featured: product.featured !== false,
-        active: product.active !== false
+        active: product.active !== false,
+        // Pack-size variants surfaced from the admin (display-only on the storefront;
+        // cart/checkout still price from the product row).
+        variants: Array.isArray(product.variants)
+          ? product.variants
+              .map(v => ({
+                id: v.id,
+                packSize: String(v.packSize || '').trim(),
+                price: Number(v.price || 0),
+                mrp: v.mrp == null ? null : Number(v.mrp),
+                stock: Number(v.stock || 0),
+                isDefault: v.isDefault === true
+              }))
+              .filter(v => v.packSize)
+          : []
       };
     }
 
@@ -4843,12 +4986,21 @@ body .shopby-nav{display:none}
       const oldPrice = product.oldPrice > product.price ? `<span class="price-old">₹${product.oldPrice}</span>` : '';
       const discount = product.discount > 0 ? `<span class="price-old" style="text-decoration:none;color:#7a5030;">${product.discount}% off</span>` : '';
       const outOfStock = Number(product.stock || 0) <= 0;
+      const variants = Array.isArray(product.variants) ? product.variants : [];
+      const variantChips = variants.length
+        ? `<div class="variant-chips">${variants.map((v, i) => {
+            const stockNote = v.stock <= 0 ? ' — out of stock' : '';
+            const priceNote = v.price > 0 ? ` · ₹${v.price.toFixed(2)}` : '';
+            return `<button type="button" class="variant-chip${i === 0 ? ' selected' : ''}" data-pack="${escapeHtml(v.packSize)}" title="${escapeHtml(v.packSize)}${priceNote}${stockNote}">${escapeHtml(v.packSize)}</button>`;
+          }).join('')}</div>`
+        : '';
       return `
       <div class="prod-card">
         <div class="prod-img"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.title)}" /></div>
         <div class="prod-info">
           <div class="prod-name">${escapeHtml(product.title)}</div>
           <div class="prod-sub">${escapeHtml(product.subtitle)}</div>
+          ${variantChips}
           <div class="stars">${starString(product.rating)}</div>
           <div class="prod-price"><span class="price-new">₹${product.price.toFixed(2)}</span>${oldPrice}${discount}</div>
           <button class="add-cart" data-stock-status="${outOfStock ? 'out' : 'in'}" data-product-stock="${Number(product.stock || 0)}" data-product-id="${escapeHtml(product.id)}" data-product-title="${escapeHtml(product.title)}" ${outOfStock ? 'disabled' : ''}>${t(outOfStock ? 'Out of Stock' : 'Add to Cart')}</button>
@@ -4936,6 +5088,35 @@ body .shopby-nav{display:none}
       if (typeof wishlistManager !== 'undefined' && wishlistManager) {
         wishlistManager.syncCards();
       }
+
+      // On /all-items keep the catalogue grid in sync with the product data.
+      if (CATALOG_MODE) renderCatalog();
+    }
+
+    // ===== ALL ITEMS CATALOG (rendered at /all-items) =====
+    function renderCatalogFilters() {
+      const el = document.getElementById('catalogFilters');
+      if (!el) return;
+      const allChip = `<button type="button" class="catalog-chip${catalogFilter === 'all' ? ' is-active' : ''}" data-cat="all">All Items</button>`;
+      const chips = cachedCategories.map(cat =>
+        `<button type="button" class="catalog-chip${catalogFilter === cat.id ? ' is-active' : ''}" data-cat="${escapeAttr(cat.id)}">${escapeHtml(cat.label)}</button>`
+      ).join('');
+      el.innerHTML = allChip + chips;
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('allItemsGrid');
+      if (!grid) return;
+      const list = cachedProducts
+        .filter(product => productMatchesFilter(product, catalogFilter))
+        .filter(product => !catalogSearch || [product.title, product.subtitle, product.category, product.description].join(' ').toLowerCase().includes(catalogSearch));
+      grid.innerHTML = list.length
+        ? list.map(productCardHtml).join('')
+        : '<div class="catalog-empty">No items found in this category yet.</div>';
+      const countEl = document.getElementById('catalogCount');
+      if (countEl) countEl.textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
+      if (typeof cartManager !== 'undefined' && cartManager) cartManager.syncProductCards();
+      if (typeof wishlistManager !== 'undefined' && wishlistManager) wishlistManager.syncCards();
     }
 
     window.addEventListener('DOMContentLoaded', function () {
@@ -4995,6 +5176,28 @@ body .shopby-nav{display:none}
           button.style.background = '';
         }, 1500);
       });
+
+      // Pack-size variant chips — visual selection only. The cart and checkout
+      // stay product-level, so this just lets the customer highlight a pack size.
+      document.addEventListener('click', function (event) {
+        const chip = event.target.closest('.variant-chip');
+        if (!chip) return;
+        const group = chip.closest('.variant-chips');
+        if (!group) return;
+        group.querySelectorAll('.variant-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+      });
+
+      // All Items catalogue: category chips filter the grid in place, reusing the
+      // same product data + rendering pipeline as the homepage.
+      document.addEventListener('click', function (event) {
+        const chip = event.target.closest('#catalogFilters .catalog-chip');
+        if (!chip) return;
+        catalogFilter = chip.dataset.cat || 'all';
+        currentProductFilter = catalogFilter;
+        renderCatalogFilters();
+        renderCatalog();
+      });
     });
   </script>
 
@@ -5028,7 +5231,6 @@ body .shopby-nav{display:none}
             if (window.cartManager) {
               cartManager.cart = {};
               cartManager.saveCart();
-              cartManager.updateUI();
             }
           }
           localStorage.setItem('swadeshi_last_uid', currentUid);
@@ -5088,7 +5290,6 @@ body .shopby-nav{display:none}
       if (window.cartManager) {
         cartManager.cart = {};
         cartManager.saveCart();
-        cartManager.updateUI();
       }
       await checkCustomerAuth();
     }
@@ -5149,6 +5350,12 @@ body .shopby-nav{display:none}
       if (step1) step1.style.display = 'none';
       if (step2) step2.style.display = 'flex';
       if (step3) step3.style.display = 'none';
+
+      // Reset the submit button (it may have been left disabled by a
+      // previous attempt) and match it to the currently selected method.
+      const submitBtn = document.getElementById('btn-submit-payment');
+      if (submitBtn) submitBtn.disabled = false;
+      updatePaymentMethodUI();
     }
 
     function validateCheckoutForm() {
@@ -5188,6 +5395,117 @@ body .shopby-nav{display:none}
 
     function closeCheckout() {
       goToCartStep();
+    }
+
+    // ── Payment method selection (Razorpay / COD) ──
+    function getSelectedPaymentMethod() {
+      const el = document.querySelector('input[name="payment-method"]:checked');
+      return el ? el.value : 'Razorpay';
+    }
+
+    function updatePaymentMethodUI() {
+      const btn = document.getElementById('btn-submit-payment');
+      if (!btn || btn.disabled) return;
+      btn.textContent = getSelectedPaymentMethod() === 'COD' ? 'Place Order (COD) →' : 'Pay with Razorpay →';
+    }
+
+    function submitCheckoutOrder() {
+      if (getSelectedPaymentMethod() === 'COD') {
+        placeCodOrder();
+      } else {
+        initiateRazorpayPayment();
+      }
+    }
+
+    // Place an order with Cash on Delivery — skips the Razorpay gateway and
+    // saves the order with payment left pending until delivery.
+    async function placeCodOrder() {
+      if (!validateCheckoutForm()) {
+        return;
+      }
+      if (!currentCustomer) {
+        alert("Please log in or register to place your order.");
+        window.location.href = "/login.html";
+        return;
+      }
+
+      const name = document.getElementById('checkout-name').value.trim();
+      const phone = document.getElementById('checkout-phone').value.trim();
+      const email = document.getElementById('checkout-email').value.trim();
+      const address = document.getElementById('checkout-address').value.trim();
+      const notes = document.getElementById('checkout-notes').value.trim();
+
+      const items = cartManager.getCartItems();
+      const total = cartManager.getTotal();
+      if (!items.length) {
+        alert("Your cart is empty.");
+        goToCartStep();
+        return;
+      }
+
+      const availability = await validateCartAvailability();
+      if (!availability.ok) {
+        const names = availability.unavailable.map(item => item.title).join(', ');
+        alert(`Some items are out of stock or have limited stock: ${names}. Please update your cart.`);
+        goToCartStep();
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-payment');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Placing Order...';
+      }
+
+      try {
+        const apiBase = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || '';
+        const orderRes = await fetch(apiBase + '/api/orders', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer: name,
+            customerPhone: phone,
+            customerEmail: email,
+            address: address,
+            notes: notes,
+            paymentMethod: 'COD',
+            itemDetails: items.map(item => ({ id: item.id, quantity: item.quantity })),
+            amount: total
+          })
+        });
+
+        const orderData = await orderRes.json();
+        if (!orderRes.ok || !orderData.ok) {
+          if (orderRes.status === 401) {
+            alert("Session expired. Please log in again.");
+            window.location.href = "/login.html";
+            return;
+          }
+          throw new Error(orderData.error || 'Could not place your order. Please try again.');
+        }
+
+        const orderId = orderData.order && orderData.order.id ? orderData.order.id : '';
+        document.getElementById('successOrderId').textContent = orderId ? `Order ID: ${orderId}` : 'Order placed successfully.';
+
+        const step1 = document.getElementById('drawerStep1');
+        const step2 = document.getElementById('drawerStep2');
+        const step3 = document.getElementById('checkoutSuccess');
+        if (step1) step1.style.display = 'none';
+        if (step2) step2.style.display = 'none';
+        if (step3) step3.style.display = 'block';
+
+        // Reset cart
+        cartManager.cart = {};
+        cartManager.saveCart();
+      } catch (err) {
+        console.error('COD order error:', err);
+        alert(err.message || 'Could not place your order. Please try again.');
+        if (btn) {
+          btn.disabled = false;
+          updatePaymentMethodUI();
+        }
+      }
     }
 
     // Preload Razorpay on page load
@@ -5328,7 +5646,6 @@ body .shopby-nav{display:none}
               // Reset cart
               cartManager.cart = {};
               cartManager.saveCart();
-              cartManager.updateUI();
             } catch (saveErr) {
               console.error('Order save error:', saveErr);
               alert(saveErr.message || 'Payment succeeded but saving your order failed. Please contact support with payment ID: ' + response.razorpay_payment_id);
@@ -5722,7 +6039,13 @@ body .shopby-nav{display:none}
         { label: 'Shipped', icon: '🚚' },
         { label: 'Delivered', icon: '🎉' },
       ];
-      const statusMap = { 'Pending': 1, 'Confirmed': 2, 'Shipped': 3, 'Delivered': 4, 'Cancelled': 0 };
+      const statusMap = {
+        // current lifecycle (admin panel)
+        'Placed': 1, 'Confirmed': 2, 'Processing': 2, 'Ready for Dispatch': 2,
+        'Shipped': 3, 'Out for Delivery': 3, 'Delivered': 4, 'Cancelled': 0,
+        // legacy statuses kept for older orders
+        'Pending': 1, 'Paid': 2, 'COD': 2, 'Dispatched': 3
+      };
       const currentStep = statusMap[status] ?? 1;
       return steps.map((s, i) => {
         const n = i + 1;
@@ -5735,9 +6058,19 @@ body .shopby-nav{display:none}
     }
 
     function statusBadgeHtml(status) {
-      const c = { 'Pending': 'pending', 'Confirmed': 'shipped', 'Shipped': 'shipped', 'Delivered': 'delivered', 'Cancelled': 'cancelled' };
-      const ic = { 'Pending': '⏳', 'Confirmed': '✅', 'Shipped': '🚚', 'Delivered': '🎉', 'Cancelled': '❌' };
-      return `<span class="ot-status ${c[status] || 'pending'}">${ic[status] || '📦'} ${status}</span>`;
+      const c = {
+        'Placed': 'pending', 'Pending': 'pending', 'COD': 'pending',
+        'Confirmed': 'shipped', 'Processing': 'shipped', 'Ready for Dispatch': 'shipped',
+        'Paid': 'shipped', 'Shipped': 'shipped', 'Out for Delivery': 'shipped', 'Dispatched': 'shipped',
+        'Delivered': 'delivered', 'Cancelled': 'cancelled'
+      };
+      const ic = {
+        'Placed': '🛒', 'Pending': '⏳', 'COD': '⏳',
+        'Confirmed': '✅', 'Processing': '⚙️', 'Ready for Dispatch': '📦',
+        'Paid': '✅', 'Shipped': '🚚', 'Out for Delivery': '🚚', 'Dispatched': '🚚',
+        'Delivered': '🎉', 'Cancelled': '❌'
+      };
+      return `<span class="ot-status ${c[status] || 'pending'}">${ic[status] || '📦'} ${t(status)}</span>`;
     }
 
     function renderOrderCard(order) {

@@ -762,6 +762,37 @@
       cursor: pointer;
     }
 
+    button.row-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink-faint);
+      cursor: pointer;
+      transition: color .12s, border-color .12s, background .12s;
+    }
+
+    button.row-del:hover {
+      border-color: var(--rust);
+      color: var(--rust);
+      background: var(--rust-bg);
+    }
+
+    button.row-del svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    button.row-del:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
     /* ---------- low stock list ---------- */
     .stock-item {
       display: flex;
@@ -1287,6 +1318,153 @@
         justify-content: center;
       }
     }
+    /* ---------- dashboard analytics (Phase 1) ---------- */
+    .dash-range { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .dash-custom-dates { display: inline-flex; gap: 6px; align-items: center; }
+    .dash-custom-dates input[type=date] {
+      font-family: inherit; font-size: 12px; padding: 5px 8px;
+      border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink);
+    }
+    .dash-analytics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .chart-card { border: 1px solid var(--line-soft); border-radius: 10px; padding: 14px 16px; background: #fff; }
+    .chart-title { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; letter-spacing: .02em; }
+    .chart-holder { min-height: 150px; }
+    .chart-holder svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-empty { font-size: 12px; color: var(--ink-faint); padding: 40px 0; text-align: center; }
+    .insight-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line-soft); font-size: 12.5px; }
+    .insight-row:last-child { border-bottom: 0; }
+    .insight-row .k { color: var(--ink-faint); }
+    .insight-row .v { font-weight: 600; color: var(--ink); text-align: right; }
+    .inv-alerts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .inv-alert {
+      border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer;
+      background: #fff; transition: border-color .15s, box-shadow .15s; text-align: left; font-family: inherit;
+    }
+    .inv-alert:hover { border-color: var(--olive); box-shadow: var(--shadow); }
+    .inv-alert .n { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .inv-alert .l { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+    .inv-alert.warn .n { color: var(--turmeric); }
+    .inv-alert.bad .n { color: var(--rust); }
+
+    /* ---------- order detail drawer ---------- */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(30, 51, 32, .42); z-index: 60;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .order-drawer {
+      position: fixed; top: 0; right: 0; height: 100%; width: min(640px, 96vw);
+      background: var(--parchment); z-index: 61; transform: translateX(102%);
+      transition: transform .25s ease; overflow-y: auto; box-shadow: -8px 0 30px rgba(30, 51, 32, .2);
+    }
+    .order-drawer.open { transform: translateX(0); }
+    .drawer-head {
+      position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--line);
+      padding: 18px 22px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 2;
+    }
+    .drawer-head h2 { font-family: 'Playfair Display', serif; font-size: 21px; color: var(--ink); }
+    .drawer-head .sub { font-size: 12px; color: var(--ink-faint); margin-top: 3px; }
+    .drawer-body { padding: 20px 22px 60px; display: flex; flex-direction: column; gap: 16px; }
+    .drawer-section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+    .drawer-section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); margin-bottom: 12px; }
+    .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 13px; }
+    .kv .k { color: var(--ink-faint); }
+    .kv .v { color: var(--ink); word-break: break-word; }
+    .drawer-items { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .drawer-items th { text-align: left; color: var(--ink-faint); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    .drawer-items td { padding: 7px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+    .drawer-items td.right, .drawer-items th.right { text-align: right; }
+    .timeline { position: relative; padding-left: 22px; }
+    .timeline::before { content: ''; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
+    .tl-item { position: relative; padding: 0 0 16px; }
+    .tl-item::before { content: ''; position: absolute; left: -21px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--olive); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--olive); }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-status { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .tl-meta { font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }
+    .drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status-flow { display: flex; flex-wrap: wrap; gap: 6px; }
+    .status-flow .chip { cursor: pointer; }
+    .status-flow .chip[disabled] { opacity: .4; cursor: not-allowed; }
+
+    /* ---------- variant editor (product modal) ---------- */
+    .variant-editor { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .variant-editor-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .variant-editor-head h3 { font-size: 15px; }
+    .variant-editor-head p { font-size: 11.5px; max-width: 460px; margin-top: 2px; }
+    .variant-rows { display: flex; flex-direction: column; gap: 8px; }
+    .variant-row { display: grid; grid-template-columns: 1.4fr 1.2fr 0.9fr 0.9fr 0.7fr auto auto; gap: 8px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fdfcf8; }
+    .variant-row input[type="text"], .variant-row input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 12.5px; background: #fff; }
+    .variant-row input[readonly] { background: #f3f1e8; color: var(--ink-faint); }
+    .variant-row .vr-default { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+    .variant-empty, .variant-note { font-size: 12px; padding: 10px 0; }
+    .variant-rows-head { display: grid; grid-template-columns: 1.4fr 1.2fr 0.9fr 0.9fr 0.7fr auto auto; gap: 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); padding: 0 8px 4px; }
+
+    /* ---------- inventory page ---------- */
+    .inv-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .inv-table td.num, .inv-table th.num { text-align: right; }
+    .inv-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .inv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fff; }
+    .inv-stat .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+    .inv-stat .val { font-size: 20px; font-weight: 600; margin-top: 4px; }
+    .inv-stat .val.low { color: var(--turmeric); }
+    .inv-stat .val.out { color: var(--rust); }
+    .move-qty.neg { color: var(--rust); font-weight: 600; }
+    .move-qty.pos { color: var(--sage-text); font-weight: 600; }
+    .adjust-modal { max-width: 440px; }
+
+    /* ---------- Phase 2: CRM & finance ---------- */
+    .crm-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .crm-toolbar input,
+    .crm-toolbar select {
+      font-family: inherit; font-size: 12.5px; padding: 6px 10px;
+      border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink);
+    }
+    .crm-toolbar input:focus, .crm-toolbar select:focus { border-color: var(--olive); outline: none; }
+    .seg-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--line-soft); }
+    .seg-chip { display: inline-flex; align-items: center; gap: 7px; }
+    .seg-chip .count { font-size: 10.5px; font-weight: 700; opacity: .72; }
+    .seg-tag { font-size: 9.5px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--sage-bg); color: var(--sage-text); display: inline-block; margin: 1px 2px 1px 0; }
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .metric-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 15px 18px; }
+    .metric-card .l { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); margin-bottom: 6px; }
+    .metric-card .v { font-family: 'Playfair Display', 'Noto Sans Telugu', serif; font-size: 22px; font-weight: 600; color: var(--ink); }
+    .metric-card .n { font-size: 11.5px; color: var(--ink-faint); margin-top: 3px; }
+    .metric-card.warn .v { color: var(--turmeric); }
+    .metric-card.bad .v { color: var(--rust); }
+    .pager { display: flex; justify-content: space-between; align-items: center; padding: 11px 20px; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--ink-faint); gap: 10px; flex-wrap: wrap; }
+    .pager .pg { display: inline-flex; gap: 6px; }
+    .status-pill.pill-successful, .status-pill.pill-processed { background: var(--sage-bg); color: var(--sage-text); }
+    .status-pill.pill-failed { background: var(--rust-bg); color: var(--rust); }
+    .status-pill.pill-manual { background: #e6eef7; color: #2f5d8a; }
+    .status-pill.pill-blocked { background: var(--rust-bg); color: var(--rust); }
+    .status-pill.pill-active { background: var(--sage-bg); color: var(--sage-text); }
+    .modal { width: min(560px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 80px rgba(30, 51, 32, .25); }
+
+    /* ---------- events ---------- */
+    .event-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .event-admin-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+    .event-admin-card .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--parchment); }
+    .event-admin-card .thumb-empty { width: 100%; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; color: var(--ink-faint); font-size: 12px; background: var(--parchment); }
+    .event-admin-card .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .event-admin-card h3 { font-size: 15.5px; color: var(--pine); line-height: 1.3; }
+    .event-admin-card .meta { font-size: 12px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 3px; }
+    .event-admin-card .desc { font-size: 12px; color: var(--ink-faint); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .event-admin-card .foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+    .event-admin-card .counts { font-size: 11px; color: var(--ink-faint); margin-right: auto; }
+    .pill-upcoming { background: var(--sage-bg); color: var(--sage-text); }
+    .pill-past { background: #ece7dc; color: var(--ink-soft); }
+    .pill-draft { background: var(--turmeric-bg); color: var(--turmeric); }
+    .poster-edit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .poster-edit-item { position: relative; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; aspect-ratio: 1 / 1; background: var(--parchment); }
+    .poster-edit-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-edit-item button { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(30, 51, 32, .8); color: #fff; font-size: 12px; line-height: 1; cursor: pointer; font-family: inherit; }
+    .poster-add { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; border: 1px dashed var(--line); border-radius: 9px; aspect-ratio: 1 / 1; cursor: pointer; color: var(--ink-faint); font-size: 12px; background: var(--parchment); }
+    .poster-add:hover { border-color: var(--olive); color: var(--olive-dark); }
+    .poster-hint { font-size: 11px; color: var(--ink-faint); margin-top: 6px; }
+    .form-msg { font-size: 12.5px; margin-top: 12px; display: none; }
+    .form-msg.show { display: block; }
+    .form-msg.err { color: var(--rust); }
+    .form-msg.ok { color: var(--sage-text); }
   </style>
 </head>
 
@@ -1348,6 +1526,14 @@
 
       <div class="nav-group">
         <div class="nav-label">Operations</div>
+        <button class="nav-item" data-page="inventory">
+          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M2.5 6.5L10 2.5l7.5 4v7L10 17.5l-7.5-4z" />
+            <path d="M2.5 6.5L10 10.5l7.5-4M10 10.5v7" />
+          </svg>
+          Inventory
+          <span class="nav-count" id="nav-inventory-count">0</span>
+        </button>
         <button class="nav-item" data-page="zones">
           <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
             <path d="M3 10c1.2-3.6 4-5.7 7-5.7s5.8 2.1 7 5.7c-1.2 3.6-4 5.7-7 5.7S4.2 13.6 3 10z" />
@@ -1367,6 +1553,14 @@
             <path d="M3 5.5h14M3 10h14M3 14.5h9" />
           </svg>
           Reports
+        </button>
+        <button class="nav-item" data-page="events">
+          <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2.5" y="4" width="15" height="13.5" rx="1.5" />
+            <path d="M2.5 8h15M6.5 2.5V5M13.5 2.5V5" />
+            <path d="M6.5 11.5h2v2h-2z" />
+          </svg>
+          Events
         </button>
         <button class="nav-item" data-page="settings">
           <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -1449,68 +1643,93 @@
 
           <div class="ledger">
             <div class="ledger-head">
-              <h2>Today's register</h2>
-              <span class="sub">Auto-tallied at close of business, 8:00 PM IST</span>
+              <h2>Business register</h2>
+              <div class="dash-range" id="dash-range">
+                <button class="chip" data-range="today">Today</button>
+                <button class="chip" data-range="yesterday">Yesterday</button>
+                <button class="chip active" data-range="7d">Last 7 days</button>
+                <button class="chip" data-range="30d">Last 30 days</button>
+                <button class="chip" data-range="this_month">This month</button>
+                <button class="chip" data-range="last_month">Last month</button>
+                <button class="chip" data-range="custom">Custom…</button>
+                <span class="dash-custom-dates" id="dash-custom-dates" style="display:none;">
+                  <input type="date" id="dash-from"> <input type="date" id="dash-to">
+                  <button class="chip" id="dash-apply-custom">Apply</button>
+                </span>
+              </div>
             </div>
             <div class="ledger-row">
               <div class="ledger-cell">
-                <div class="ledger-label">Orders today</div>
-                <div class="ledger-value">38 <span class="ledger-delta delta-up">↑ 12%</span></div>
-                <div class="ledger-note">vs. 34 yesterday</div>
+                <div class="ledger-label">Orders</div>
+                <div class="ledger-value" id="m-orders">—</div>
+                <div class="ledger-note" id="m-orders-note">vs previous period</div>
               </div>
               <div class="ledger-cell">
-                <div class="ledger-label">Revenue today</div>
-                <div class="ledger-value">₹46,280</div>
-                <div class="ledger-note">avg. order ₹1,218</div>
+                <div class="ledger-label">Gross sales</div>
+                <div class="ledger-value" id="m-gross">—</div>
+                <div class="ledger-note" id="m-gross-note">avg. order —</div>
               </div>
               <div class="ledger-cell">
-                <div class="ledger-label">Free delivery orders</div>
-                <div class="ledger-value">22 <span class="ledger-delta"
-                    style="color:var(--ink-faint); font-weight:500;">of 38</span></div>
-                <div class="ledger-note">Hyderabad &amp; Secunderabad</div>
+                <div class="ledger-label">Collected</div>
+                <div class="ledger-value" id="m-collected">—</div>
+                <div class="ledger-note" id="m-collected-note">payments captured</div>
               </div>
               <div class="ledger-cell">
-                <div class="ledger-label">Pending dispatch</div>
-                <div class="ledger-value" style="color:var(--turmeric);">9</div>
-                <div class="ledger-note">3 awaiting courier pickup</div>
+                <div class="ledger-label">Net revenue</div>
+                <div class="ledger-value" id="m-net">—</div>
+                <div class="ledger-note" id="m-net-note">after refunds</div>
               </div>
               <div class="ledger-cell">
-                <div class="ledger-label">Low stock items</div>
-                <div class="ledger-value" style="color:var(--rust);">5</div>
-                <div class="ledger-note">restock within 3 days</div>
+                <div class="ledger-label">Refunds</div>
+                <div class="ledger-value" id="m-refunds" style="color:var(--rust);">—</div>
+                <div class="ledger-note" id="m-refunds-note">—</div>
+              </div>
+              <div class="ledger-cell">
+                <div class="ledger-label">Pending payments</div>
+                <div class="ledger-value" id="m-pending" style="color:var(--turmeric);">—</div>
+                <div class="ledger-note" id="m-pending-note">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h2>Sales analytics</h2>
+              <span class="sub" id="dash-analytics-range">Last 7 days</span>
+            </div>
+            <div class="panel-body dash-analytics-grid">
+              <div class="chart-card">
+                <div class="chart-title">Revenue trend</div>
+                <div class="chart-holder" id="chart-revenue"><div class="chart-empty">Loading…</div></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Orders trend</div>
+                <div class="chart-holder" id="chart-orders"><div class="chart-empty">Loading…</div></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Payment methods</div>
+                <div class="chart-holder" id="chart-payments"><div class="chart-empty">Loading…</div></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Top products by revenue</div>
+                <div class="chart-holder" id="chart-top-products"><div class="chart-empty">Loading…</div></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Category revenue</div>
+                <div class="chart-holder" id="chart-categories"><div class="chart-empty">Loading…</div></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Inventory alerts</div>
+                <div class="chart-holder" id="dash-inv-alerts"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Business insights</div>
+                <div class="chart-holder" id="dash-insights"></div>
               </div>
             </div>
           </div>
 
           <div class="row">
-            <div class="col-main">
-              <div class="panel">
-                <div class="panel-head">
-                  <h2>Hand pounded pulses — చేతితో విసిరిన పప్పులు</h2>
-                  <button class="link" data-goto-page="products" data-goto-cat="pulses">View all 18 →</button>
-                </div>
-                <div class="panel-body">
-                  <table id="dash-pulses-table">
-                    <thead>
-                      <tr>
-                        <th>Product</th>
-                        <th>SKU</th>
-                        <th class="right">Price</th>
-                        <th class="right">Stock</th>
-                        <th>Status</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody><!-- populated by JS from shared product data --></tbody>
-                  </table>
-                </div>
-                <div class="panel-foot-note">
-                  <span>Prices shown per pack unless noted. Last synced with storefront 6 minutes ago.</span>
-                  <button class="link" id="refresh-sync">Refresh</button>
-                </div>
-              </div>
-            </div>
-
             <div class="col-side">
               <div class="panel">
                 <div class="panel-head">
@@ -1542,10 +1761,11 @@
               <h2>All orders</h2>
               <div class="panel-filters" id="order-filters">
                 <button class="chip active" data-status="all">All</button>
-                <button class="chip" data-status="Paid">Paid</button>
-                <button class="chip" data-status="Pending">Pending</button>
-                <button class="chip" data-status="COD">COD</button>
-                <button class="chip" data-status="Dispatched">Dispatched</button>
+                <button class="chip" data-status="Placed">Placed</button>
+                <button class="chip" data-status="Confirmed">Confirmed</button>
+                <button class="chip" data-status="Shipped">Shipped</button>
+                <button class="chip" data-status="Delivered">Delivered</button>
+                <button class="chip" data-status="Cancelled">Cancelled</button>
               </div>
             </div>
             <div class="panel-body">
@@ -1558,13 +1778,14 @@
                     <th data-sort="items">Items</th>
                     <th class="right" data-sort="amount">Amount <span class="sort-arrow">↕</span></th>
                     <th>Status</th>
+                    <th class="right">Actions</th>
                   </tr>
                 </thead>
                 <tbody><!-- populated by JS --></tbody>
               </table>
             </div>
             <div class="panel-foot-note">
-              <span id="orders-count-note">Showing 38 of 38 orders</span>
+              <span id="orders-count-note">Loading orders…</span>
               <span>Click a column heading to sort</span>
             </div>
           </div>
@@ -1577,11 +1798,49 @@
           <div class="panel">
             <div class="panel-head">
               <h2>Customers</h2>
-              <span class="muted" style="font-size:12px;">26 total · 9 repeat buyers</span>
+              <div class="crm-toolbar">
+                <input id="crm-search" type="text" placeholder="Search name, phone, email, city…">
+                <select id="crm-status">
+                  <option value="">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="blocked">Blocked</option>
+                </select>
+                <select id="crm-sort">
+                  <option value="spend">Sort: Lifetime spend</option>
+                  <option value="orders">Sort: Orders</option>
+                  <option value="last">Sort: Last order</option>
+                  <option value="since">Sort: Newest</option>
+                  <option value="name">Sort: Name</option>
+                </select>
+              </div>
             </div>
-            <div class="panel-body pad">
-              <div class="cust-grid" id="customers-grid"><!-- populated by JS --></div>
+            <div class="seg-bar" id="crm-segments"><!-- populated by JS --></div>
+            <div class="panel-body">
+              <table id="crm-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Location</th>
+                    <th class="right">Orders</th>
+                    <th class="right">Lifetime spend</th>
+                    <th>Last order</th>
+                    <th>Segments</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody><!-- populated by JS --></tbody>
+              </table>
+              <div class="empty-state" id="crm-empty" style="display:none;">
+                <svg width="34" height="34" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <circle cx="8.5" cy="8.5" r="6" />
+                  <path d="M17 17l-4-4" />
+                </svg>
+                <div class="t">No customers match</div>
+                <div class="s">Try a different search term or segment</div>
+              </div>
             </div>
+            <div class="pager" id="crm-pager"></div>
           </div>
         </section>
 
@@ -1633,24 +1892,123 @@
         </section>
 
         <section class="page" id="page-payments">
+          <div class="metric-grid" id="txn-metrics"></div>
           <div class="panel">
             <div class="panel-head">
-              <h2>Storefront Payments</h2>
-              <span class="muted" id="payments-count-note" style="font-size:12px;">0 payments tracked</span>
+              <h2>Transactions</h2>
+              <div class="crm-toolbar">
+                <input id="txn-search" type="text" placeholder="Search order / customer / payment id">
+                <select id="txn-status">
+                  <option value="all">All statuses</option>
+                  <option value="successful">Successful</option>
+                  <option value="pending">Pending</option>
+                  <option value="failed">Failed</option>
+                </select>
+                <select id="txn-method">
+                  <option value="all">All channels</option>
+                  <option value="online">Online (Razorpay)</option>
+                  <option value="cod">Cash on delivery</option>
+                </select>
+                <div class="panel-filters" id="txn-range">
+                  <button class="chip" data-range="today">Today</button>
+                  <button class="chip" data-range="7d">7 days</button>
+                  <button class="chip active" data-range="30d">30 days</button>
+                  <button class="chip" data-range="all">All</button>
+                </div>
+              </div>
             </div>
             <div class="panel-body">
-              <table id="payments-table">
+              <table id="txn-table">
                 <thead>
                   <tr>
-                    <th>Order ID</th>
-                    <th class="right">Amount</th>
+                    <th>Transaction</th>
+                    <th>Order</th>
                     <th>Customer</th>
                     <th>Date</th>
+                    <th class="right">Amount</th>
+                    <th>Method</th>
                     <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody><!-- populated by JS --></tbody>
+              </table>
+              <div class="empty-state" id="txn-empty" style="display:none;">
+                <div class="t">No transactions</div>
+                <div class="s">Adjust the filters above</div>
+              </div>
+            </div>
+            <div class="pager" id="txn-pager"></div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+           PAGE: INVENTORY
+      ======================================================== -->
+        <section class="page" id="page-inventory">
+          <div class="inv-summary" id="inv-summary"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Stock levels</h2>
+              <div class="inv-toolbar">
+                <div class="panel-filters" id="inv-filters">
+                  <button class="chip active" data-inv-filter="all">All</button>
+                  <button class="chip" data-inv-filter="ok">In stock</button>
+                  <button class="chip" data-inv-filter="low">Low stock</button>
+                  <button class="chip" data-inv-filter="out">Out of stock</button>
+                </div>
+                <button class="btn btn-secondary" id="inv-refresh-btn" type="button">Refresh</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <table class="inv-table" id="inv-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th class="num">Cost</th>
+                    <th class="num">Stock</th>
+                    <th class="num">Min</th>
+                    <th class="num">Value</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody><!-- populated by JS --></tbody>
+              </table>
+              <div class="empty-state" id="inv-empty" style="display:none;">
+                <div class="t">No products match</div>
+                <div class="s">Try a different filter</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-head">
+              <h2>Stock movement history</h2>
+              <span class="muted" style="font-size:12px;" id="inv-movements-note">Recent changes</span>
+            </div>
+            <div class="panel-body">
+              <table id="inv-movements-table">
+                <thead>
+                  <tr>
+                    <th>When</th>
+                    <th>Product</th>
+                    <th class="num">Change</th>
+                    <th class="num">Before → After</th>
+                    <th>Type</th>
+                    <th>Reason</th>
+                    <th>By</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
               </table>
+              <div class="empty-state" id="inv-movements-empty" style="display:none;">
+                <div class="t">No stock movements recorded yet</div>
+                <div class="s">Adjust a product's stock to create the first entry</div>
+              </div>
             </div>
           </div>
         </section>
@@ -1718,15 +2076,53 @@
         <section class="page" id="page-reports">
           <div class="panel">
             <div class="panel-head">
-              <h2>Reports</h2>
+              <h2>Financial summary</h2>
+              <div class="panel-filters" id="fin-range">
+                <button class="chip" data-range="today">Today</button>
+                <button class="chip" data-range="7d">7 days</button>
+                <button class="chip active" data-range="30d">30 days</button>
+                <button class="chip" data-range="this_month">This month</button>
+                <button class="chip" data-range="all">All time</button>
+              </div>
+            </div>
+            <div class="panel-body pad">
+              <div class="metric-grid" id="fin-metrics"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+                <div class="chart-card">
+                  <div class="chart-title">Collected by channel</div>
+                  <div id="fin-channels"></div>
+                </div>
+                <div class="chart-card">
+                  <div class="chart-title">Not tracked in the current order schema</div>
+                  <div id="fin-notracked"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Refund ledger</h2>
+              <span class="muted" id="fin-refunds-note" style="font-size:12px;">—</span>
             </div>
             <div class="panel-body">
-              <div class="empty-state">
-                <svg width="34" height="34" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-                  <path d="M3 5.5h14M3 10h14M3 14.5h9" />
-                </svg>
-                <div class="t">Reports are generated weekly</div>
-                <div class="s">Next report builds Monday, 22 June 2026</div>
+              <table id="fin-refunds-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th class="right">Amount</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody><!-- populated by JS --></tbody>
+              </table>
+              <div class="empty-state" id="fin-refunds-empty" style="display:none;">
+                <div class="t">No refunds recorded</div>
+                <div class="s">Refunds you issue from a transaction will appear here</div>
               </div>
             </div>
           </div>
@@ -1761,6 +2157,45 @@
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+           PAGE: EVENTS
+      ======================================================== -->
+        <section class="page" id="page-events">
+          <div class="metric-grid" id="ev-metrics"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Upcoming events</h2>
+              <button class="btn btn-primary" id="ev-add-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 4v12M4 10h12" />
+                </svg>
+                Add event
+              </button>
+            </div>
+            <div class="panel-body pad">
+              <div class="event-admin-grid" id="ev-upcoming"></div>
+              <div class="empty-state" id="ev-upcoming-empty" style="display:none;">
+                <div class="t">No upcoming events</div>
+                <div class="s">Add an event to show it on the customer storefront</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-head">
+              <h2>Past events</h2>
+            </div>
+            <div class="panel-body pad">
+              <div class="event-admin-grid" id="ev-past"></div>
+              <div class="empty-state" id="ev-past-empty" style="display:none;">
+                <div class="t">No past events yet</div>
+                <div class="s">Events move here automatically once their date has passed</div>
+              </div>
             </div>
           </div>
         </section>
@@ -1805,6 +2240,30 @@
                 placeholder="Swadeshi Natural Products"></div>
             <div class="field full"><label>Pack detail / subtitle</label><input name="telugu"
                 placeholder="1 kg · Organic · Cold pressed"></div>
+
+            <!-- ---- Phase 1: catalogue, pricing & inventory metadata ---- -->
+            <div class="field"><label>Barcode</label><input name="barcode" placeholder="EAN / UPC"></div>
+            <div class="field"><label>Subcategory</label><input name="subcategory"
+                placeholder="e.g. Cold pressed oils"></div>
+            <div class="field"><label>Cost price (₹)</label><input id="cost" name="cost" type="number" min="0"
+                step="0.01" placeholder="Purchase cost"></div>
+            <div class="field"><label>Min stock alert</label><input name="minStock" type="number" min="0" step="1"
+                placeholder="5"></div>
+            <div class="field"><label>Default pack size</label><input name="packSize"
+                placeholder="500 g · 1 kg"></div>
+            <div class="field"><label>Weight (g)</label><input name="weight" type="number" min="0" step="0.001"
+                placeholder="e.g. 500"></div>
+            <div class="field full"><label>URL slug (SEO)</label><input name="slug"
+                placeholder="auto-generated from product name"></div>
+            <div class="field full"><label>Video URL</label><input name="videoUrl"
+                placeholder="https://... (optional product video)"></div>
+            <div class="field full"><label>Short description</label><input name="shortDescription"
+                placeholder="One-line summary shown in listings"></div>
+            <div class="field"><label>SEO title</label><input name="seoTitle" placeholder="Meta title"></div>
+            <div class="field"><label>SEO description</label><input name="seoDescription"
+                placeholder="Meta description"></div>
+            <div class="field full"><label>Available from</label><input name="availableFrom" type="datetime-local"></div>
+
             <div class="field full"><label>Product images</label><textarea name="images"
                 placeholder="images/image-10.png&#10;images/image-11.png&#10;Add one URL per line or separate multiple URLs with commas"></textarea>
             </div>
@@ -1816,8 +2275,30 @@
               <div class="image-preview" id="product-image-preview"></div>
             </div>
             <div class="field full check-row"><label><input type="checkbox" name="featured"> Featured
-                product</label><label><input type="checkbox" name="active"> Show product in catalogue</label></div>
+                product</label><label><input type="checkbox" name="active"> Show product in catalogue</label>
+              <label><input type="checkbox" name="bestseller"> Bestseller</label>
+              <label><input type="checkbox" name="newArrival"> New arrival</label>
+              <label><input type="checkbox" name="purchaseDisabled"> Disable purchase (view only)</label>
+            </div>
           </div>
+
+          <!-- ---- Phase 1: pack-size variants ---- -->
+          <div class="variant-editor" id="variant-editor">
+            <div class="variant-editor-head">
+              <div>
+                <h3>Pack sizes &amp; variants</h3>
+                <p class="muted" id="variant-editor-hint">Each variant is a purchasable pack size with its own price and
+                  stock. The product price/stock above stay as the aggregate shown in listings.</p>
+              </div>
+              <button class="btn btn-secondary" type="button" id="variant-add-btn">+ Add variant</button>
+            </div>
+            <div id="variant-rows" class="variant-rows"></div>
+            <div class="variant-empty" id="variant-empty" style="display:none;">No variants yet. Add a pack size to
+              start selling this product.</div>
+            <div class="variant-note muted" id="variant-new-note" style="display:none;">Save the product first, then add
+              variants.</div>
+          </div>
+
           <div class="modal-actions">
             <button class="btn btn-danger" id="delete-product-btn" type="button">Delete product</button>
             <div class="modal-actions-right">
@@ -1830,6 +2311,45 @@
       </div>
     </div>
   </div>
+
+  <!-- Stock adjustment modal (inventory) -->
+  <div class="modal-backdrop" id="adjust-modal" aria-hidden="true">
+    <div class="product-modal adjust-modal" role="dialog" aria-modal="true" aria-labelledby="adjust-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="adjust-modal-title">Adjust stock</h2>
+          <p id="adjust-modal-sub">Update on-hand quantity and record the reason.</p>
+        </div>
+        <button class="icon-btn" id="close-adjust-modal" type="button" aria-label="Close">x</button>
+      </div>
+      <div class="modal-body">
+        <form id="adjust-form">
+          <input type="hidden" name="productId">
+          <div class="form-grid">
+            <div class="field full">
+              <label>Mode</label>
+              <select name="mode">
+                <option value="increase">Add stock (increase)</option>
+                <option value="decrease">Remove stock (decrease)</option>
+                <option value="set">Set exact stock</option>
+              </select>
+            </div>
+            <div class="field full"><label>Quantity</label><input name="quantity" type="number" min="0" step="1"
+                required></div>
+            <div class="field full"><label>Reason / reference</label><input name="reason"
+                placeholder="e.g. New supplier batch, damaged goods, stock count"></div>
+          </div>
+          <div class="modal-actions">
+            <div class="modal-actions-right">
+              <button class="btn" id="cancel-adjust-btn" type="button">Cancel</button>
+              <button class="btn btn-primary" type="submit">Save adjustment</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Global App Configuration (must load before page scripts) -->
   <script src="/app-config.js"></script>
 
@@ -1968,7 +2488,6 @@
           await loadCategories();
           if (Array.isArray(data.products)) { products = data.products.map(normalizeProduct); }
           if (Array.isArray(data.orders) && data.orders.length) { orders = data.orders.map(normalizeOrder); }
-          if (Array.isArray(data.customers) && data.customers.length) { customers = data.customers.map(normalizeCustomer); }
           refreshCategoryUI();
         } catch (err) {
           console.warn('Using local fallback data:', err.message || err);
@@ -2014,7 +2533,23 @@
           rating: Number(p.rating || 4.5),
           seller: p.seller || '',
           featured: !!p.featured,
-          active: p.active !== false
+          active: p.active !== false,
+          sku: p.sku || p.id,
+          barcode: p.barcode || '',
+          subcategory: p.subcategory || '',
+          slug: p.slug || '',
+          short_description: p.shortDescription || '',
+          cost: Number(p.cost || 0),
+          min_stock: p.minStock == null ? 5 : Number(p.minStock),
+          weight: p.weight === '' || p.weight == null ? null : Number(p.weight),
+          pack_size: p.packSize || '',
+          video_url: p.videoUrl || '',
+          seo_title: p.seoTitle || '',
+          seo_description: p.seoDescription || '',
+          purchase_disabled: !!p.purchaseDisabled,
+          bestseller: !!p.bestseller,
+          new_arrival: p.newArrival !== false,
+          available_from: p.availableFrom || null
         };
       }
       function normalizeImages(value) {
@@ -2047,32 +2582,52 @@
         return p;
       }
       products = products.map(normalizeProduct);
-      var orders = [
-        { id: 'SWD-2206', customer: 'Lakshmi Narayana', locality: 'Kukatpally', items: 3, amount: 1840, status: 'Paid' },
-        { id: 'SWD-2205', customer: 'Venkat Rao', locality: 'Secunderabad', items: 1, amount: 620, status: 'COD' },
-        { id: 'SWD-2204', customer: 'Anitha Reddy', locality: 'Madhapur', items: 4, amount: 2150, status: 'Paid' },
-        { id: 'SWD-2203', customer: 'Suresh Babu', locality: 'Dilsukhnagar', items: 1, amount: 430, status: 'Pending' },
-        { id: 'SWD-2202', customer: 'Padma Priya', locality: 'Banjara Hills', items: 2, amount: 990, status: 'Paid' },
-        { id: 'SWD-2201', customer: 'Krishna Murthy', locality: 'Uppal', items: 2, amount: 560, status: 'Dispatched' },
-        { id: 'SWD-2200', customer: 'Sandhya Rani', locality: 'Jubilee Hills', items: 5, amount: 2780, status: 'Paid' },
-        { id: 'SWD-2199', customer: 'Mahesh Kumar', locality: 'LB Nagar', items: 1, amount: 250, status: 'COD' },
-        { id: 'SWD-2198', customer: 'Vijaya Lakshmi', locality: 'Trimulgherry', items: 3, amount: 1340, status: 'Dispatched' },
-        { id: 'SWD-2197', customer: 'Ramesh Chandra', locality: 'Bowenpally', items: 2, amount: 710, status: 'Pending' },
-        { id: 'SWD-2196', customer: 'Sunitha Devi', locality: 'Kukatpally', items: 6, amount: 3120, status: 'Paid' },
-        { id: 'SWD-2195', customer: 'Anil Kumar Reddy', locality: 'Madhapur', items: 1, amount: 380, status: 'COD' }
-      ];
+      // Orders are served live from the database via /api/bootstrap (and
+      // /api/orders). The admin keeps no local/mock order data — if the
+      // database has no orders, the table is simply empty.
+      var orders = [];
 
-      var customers = [
-        { name: 'Lakshmi Narayana', loc: 'Kukatpally, Hyderabad', orders: 6, spend: 9840, since: 'Feb 2025' },
-        { name: 'Venkat Rao', loc: 'Secunderabad', orders: 2, spend: 1240, since: 'May 2026' },
-        { name: 'Anitha Reddy', loc: 'Madhapur, Hyderabad', orders: 9, spend: 15620, since: 'Nov 2024' },
-        { name: 'Suresh Babu', loc: 'Dilsukhnagar', orders: 1, spend: 430, since: 'Jun 2026' },
-        { name: 'Padma Priya', loc: 'Banjara Hills', orders: 4, spend: 4120, since: 'Jan 2026' },
-        { name: 'Krishna Murthy', loc: 'Uppal, Hyderabad', orders: 3, spend: 1860, since: 'Mar 2026' },
-        { name: 'Sandhya Rani', loc: 'Jubilee Hills', orders: 11, spend: 21340, since: 'Aug 2024' },
-        { name: 'Mahesh Kumar', loc: 'LB Nagar', orders: 1, spend: 250, since: 'Jun 2026' },
-        { name: 'Vijaya Lakshmi', loc: 'Trimulgherry', orders: 5, spend: 6230, since: 'Sep 2025' }
-      ];
+      // Map a database order row (snake_case) into the shape the orders table,
+      // dashboard and CSV export expect. Status is canonicalised to the same
+      // lifecycle the backend and the order drawer use.
+      var ORDER_STATUS_ALIASES = {
+        'cod': 'Placed', 'pending': 'Placed', 'placed': 'Placed', 'paid': 'Confirmed', 'confirmed': 'Confirmed',
+        'processing': 'Processing', 'ready for dispatch': 'Ready for Dispatch', 'ready_to_dispatch': 'Ready for Dispatch',
+        'dispatched': 'Shipped', 'shipped': 'Shipped', 'out for delivery': 'Out for Delivery',
+        'delivered': 'Delivered', 'cancelled': 'Cancelled', 'canceled': 'Cancelled'
+      };
+      function canonicalOrderStatus(value) {
+        var raw = String(value || '').trim();
+        return ORDER_STATUS_ALIASES[raw.toLowerCase()] || raw || 'Placed';
+      }
+      function normalizeOrder(o) {
+        o = o || {};
+        var itemDetails = Array.isArray(o.item_details) ? o.item_details
+          : (Array.isArray(o.itemDetails) ? o.itemDetails : []);
+        var itemsCount = o.items != null
+          ? Number(o.items)
+          : itemDetails.reduce(function (sum, it) { return sum + Number(it.quantity || 0); }, 0);
+        var created = o.created_at || o.createdAt || o.date || '';
+        return {
+          id: String(o.id || ''),
+          customer: o.customer || o.customer_name || o.name || 'Guest',
+          phone: o.customer_phone || o.phone || '',
+          email: o.customer_email || o.email || '',
+          locality: o.locality || o.loc || '',
+          address: o.address || '',
+          items: itemsCount || 0,
+          itemDetails: itemDetails,
+          amount: Number(o.amount || 0),
+          status: canonicalOrderStatus(o.status),
+          paymentMethod: o.payment_method || o.paymentMethod || '',
+          paymentStatus: o.payment_status || '',
+          createdAt: created,
+          date: created
+        };
+      }
+
+      // Customer records are served live from /api/crm/customers by the Phase 2
+      // CRM module below — the admin no longer keeps a local customer list.
 
       function stockStatus(stock) {
         if (stock <= 0) return 'out';
@@ -2088,12 +2643,12 @@
       function fmtMoney(n) { return '₹' + Number(n).toLocaleString('en-IN') + (Number.isInteger(n) ? '' : ''); }
       function fmtMoney2(n) { return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
       function statusPillClass(status) {
-        if (status === 'Paid') return 'pill-paid';
-        if (status === 'Pending') return 'pill-pending';
-        if (status === 'COD') return 'pill-cod';
-        if (status === 'Dispatched') return 'pill-dispatched';
-        if (status === 'Cancelled') return 'pill-cancelled';
-        return 'pill-cod';
+        var s = String(status || '');
+        if (s === 'Cancelled') return 'pill-cancelled';
+        if (s === 'Delivered' || s === 'Paid') return 'pill-paid';
+        if (s === 'Shipped' || s === 'Out for Delivery' || s === 'Ready for Dispatch' || s === 'Dispatched') return 'pill-dispatched';
+        if (s === 'Placed' || s === 'COD') return 'pill-cod';
+        return 'pill-pending';
       }
       function initialsOf(name) {
         var parts = name.split(' ');
@@ -2153,7 +2708,6 @@
 
         // Update pageMeta subtitles to reflect real counts
         pageMeta.orders.sub = orders.length + ' orders on record';
-        pageMeta.customers.sub = customers.length + ' customers on record';
         pageMeta.products.sub = products.length + ' products across ' + Object.keys(categoryNameMap).length + ' categories';
 
         // Update current page subtitle if it's one of these
@@ -2172,6 +2726,128 @@
         renderDashboard();
         renderProducts();
       }
+      async function reloadProductsFromServer() {
+        try {
+          var data = await fetchJson('/api/products?_=' + Date.now());
+          if (Array.isArray(data)) { products = data.map(normalizeProduct); }
+        } catch (err) { console.warn('Could not reload products:', err.message || err); }
+      }
+
+      /* ===================== PRODUCT VARIANT EDITOR ===================== */
+      var variantState = { productId: null, rows: [] };
+
+      function setVariantEditorForProduct(productId) {
+        variantState.productId = productId || null;
+        var newNote = document.getElementById('variant-new-note');
+        var addBtn = document.getElementById('variant-add-btn');
+        var empty = document.getElementById('variant-empty');
+        if (!productId) {
+          variantState.rows = [];
+          document.getElementById('variant-rows').innerHTML = '';
+          empty.style.display = 'none';
+          newNote.style.display = 'block';
+          addBtn.disabled = true;
+          return;
+        }
+        newNote.style.display = 'none';
+        addBtn.disabled = false;
+        loadVariants(productId);
+      }
+
+      async function loadVariants(productId) {
+        try {
+          var data = await fetchJson('/api/variants?productId=' + encodeURIComponent(productId));
+          variantState.rows = (data && data.variants) || [];
+        } catch (err) {
+          console.warn('Could not load variants:', err.message || err);
+          variantState.rows = [];
+        }
+        renderVariantRows();
+      }
+
+      function variantRowHtml(v) {
+        var id = v ? v.id : '';
+        return '<div class="variant-row" data-variant-id="' + id + '">' +
+          '<input type="text" data-f="packSize" value="' + escapeHtml(v ? v.packSize : '') + '" placeholder="Pack size">' +
+          '<input type="text" data-f="sku" value="' + escapeHtml(v ? v.sku : '') + '" placeholder="SKU">' +
+          '<input type="number" data-f="price" min="0" step="0.01" value="' + (v ? v.price : '') + '" placeholder="Price">' +
+          '<input type="number" data-f="mrp" min="0" step="0.01" value="' + (v ? v.mrp : '') + '" placeholder="MRP">' +
+          '<input type="number" data-f="stock" min="0" step="1" value="' + (v ? v.stock : '') + '" placeholder="Stock">' +
+          '<label class="vr-default"><input type="checkbox" data-f="active"' + (!v || v.active ? ' checked' : '') + '> Active</label>' +
+          '<div style="display:flex;gap:6px;justify-content:flex-end;">' +
+          '<button type="button" class="btn btn-primary" data-variant-save style="padding:5px 10px;font-size:12px;">Save</button>' +
+          (v ? '<button type="button" class="icon-btn" data-variant-delete="' + id + '" title="Delete variant">x</button>' : '') +
+          '</div>' +
+          '</div>';
+      }
+
+      function renderVariantRows() {
+        var rowsEl = document.getElementById('variant-rows');
+        var empty = document.getElementById('variant-empty');
+        if (!variantState.productId) { rowsEl.innerHTML = ''; empty.style.display = 'none'; return; }
+        empty.style.display = variantState.rows.length ? 'none' : 'block';
+        rowsEl.innerHTML = variantState.rows.map(variantRowHtml).join('');
+      }
+
+      function addVariantRow() {
+        if (!variantState.productId) return;
+        var rowsEl = document.getElementById('variant-rows');
+        document.getElementById('variant-empty').style.display = 'none';
+        rowsEl.insertAdjacentHTML('beforeend', variantRowHtml(null));
+      }
+
+      async function saveVariantRow(rowEl) {
+        var id = rowEl.getAttribute('data-variant-id');
+        var payload = {
+          productId: variantState.productId,
+          packSize: rowEl.querySelector('[data-f="packSize"]').value.trim(),
+          sku: rowEl.querySelector('[data-f="sku"]').value.trim(),
+          price: Number(rowEl.querySelector('[data-f="price"]').value || 0),
+          mrp: Number(rowEl.querySelector('[data-f="mrp"]').value || 0),
+          stock: Number(rowEl.querySelector('[data-f="stock"]').value || 0),
+          active: rowEl.querySelector('[data-f="active"]').checked
+        };
+        var btns = rowEl.querySelectorAll('button');
+        btns.forEach(function (b) { b.disabled = true; });
+        try {
+          if (id) {
+            await fetchJson('/api/variants/' + encodeURIComponent(id), {
+              method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+          } else {
+            await fetchJson('/api/variants', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+          }
+          await loadVariants(variantState.productId);
+          await reloadProductsFromServer();
+          refreshProductViews();
+        } catch (err) {
+          btns.forEach(function (b) { b.disabled = false; });
+          alert('Could not save variant: ' + (err.message || err));
+        }
+      }
+
+      async function deleteVariant(id) {
+        if (!confirm('Delete this pack size?')) return;
+        try {
+          await fetchJson('/api/variants/' + encodeURIComponent(id), { method: 'DELETE' });
+          await loadVariants(variantState.productId);
+          await reloadProductsFromServer();
+          refreshProductViews();
+        } catch (err) {
+          alert('Could not delete variant: ' + (err.message || err));
+        }
+      }
+
+      document.getElementById('variant-add-btn').addEventListener('click', addVariantRow);
+      document.getElementById('variant-rows').addEventListener('click', function (e) {
+        var row = e.target.closest('.variant-row');
+        if (!row) return;
+        if (e.target.closest('[data-variant-save]')) saveVariantRow(row);
+        var del = e.target.closest('[data-variant-delete]');
+        if (del) deleteVariant(del.getAttribute('data-variant-delete'));
+      });
       function openProductModal(productId) {
         var modal = document.getElementById('product-modal');
         var form = document.getElementById('product-form');
@@ -2184,16 +2860,26 @@
         document.getElementById('delete-product-btn').style.display = product ? 'inline-flex' : 'none';
         var p = product || {
           id: 'SWD-' + Date.now().toString().slice(-6), name: '', cat: (currentCategory === 'all' ? 'cosmetic' : currentCategory), price: 0, oldPrice: 0, discount: 0, stock: 1,
-          rating: 4.5, seller: 'Swadeshi Natural Products', telugu: '', images: [], image: '', delivery: 'Delivery in 2-4 days', description: '', active: true, featured: false
+          rating: 4.5, seller: 'Swadeshi Natural Products', telugu: '', images: [], image: '', delivery: 'Delivery in 2-4 days', description: '', active: true, featured: false,
+          sku: '', barcode: '', subcategory: '', slug: '', shortDescription: '', cost: 0, minStock: 5, weight: '', packSize: '',
+          videoUrl: '', seoTitle: '', seoDescription: '', purchaseDisabled: false, bestseller: false, newArrival: true, availableFrom: ''
         };
-        ['id', 'name', 'cat', 'price', 'oldPrice', 'discount', 'stock', 'rating', 'seller', 'telugu', 'delivery', 'description'].forEach(function (key) {
-          if (form.elements[key]) form.elements[key].value = p[key] == null ? '' : p[key];
-        });
+        ['id', 'name', 'cat', 'price', 'oldPrice', 'discount', 'stock', 'rating', 'seller', 'telugu', 'delivery', 'description',
+          'barcode', 'subcategory', 'cost', 'minStock', 'packSize', 'weight', 'slug', 'videoUrl', 'shortDescription',
+          'seoTitle', 'seoDescription'].forEach(function (key) {
+            if (form.elements[key]) form.elements[key].value = p[key] == null ? '' : p[key];
+          });
         form.elements.images.value = (p.images && p.images.length ? p.images : (p.image ? [p.image] : [])).join('\n');
         form.elements.featured.checked = !!p.featured;
         form.elements.active.checked = p.active !== false;
+        form.elements.bestseller.checked = !!p.bestseller;
+        form.elements.newArrival.checked = p.newArrival !== false;
+        form.elements.purchaseDisabled.checked = !!p.purchaseDisabled;
+        form.elements.availableFrom.value = p.availableFrom ? String(p.availableFrom).slice(0, 16) : '';
         renderProductImagePreview(form.elements.images.value);
         updateSellingPrice();
+        // Variants need a persisted product id — only available when editing.
+        setVariantEditorForProduct(product ? product.id : null);
         modal.classList.add('open');
         modal.setAttribute('aria-hidden', 'false');
         setTimeout(function () { form.elements.name.focus(); }, 0);
@@ -2225,7 +2911,22 @@
           color: '#8a9a52',
           initials: initialsOf(name || 'Product'),
           featured: form.elements.featured.checked,
-          active: form.elements.active.checked
+          active: form.elements.active.checked,
+          barcode: form.elements.barcode.value.trim(),
+          subcategory: form.elements.subcategory.value.trim(),
+          cost: Number(form.elements.cost.value || 0),
+          minStock: Number(form.elements.minStock.value || 0),
+          packSize: form.elements.packSize.value.trim(),
+          weight: form.elements.weight.value === '' ? null : Number(form.elements.weight.value),
+          slug: form.elements.slug.value.trim(),
+          videoUrl: form.elements.videoUrl.value.trim(),
+          shortDescription: form.elements.shortDescription.value.trim(),
+          seoTitle: form.elements.seoTitle.value.trim(),
+          seoDescription: form.elements.seoDescription.value.trim(),
+          bestseller: form.elements.bestseller.checked,
+          newArrival: form.elements.newArrival.checked,
+          purchaseDisabled: form.elements.purchaseDisabled.checked,
+          availableFrom: form.elements.availableFrom.value ? new Date(form.elements.availableFrom.value).toISOString() : null
         }, products.length);
       }
       /* ===================== NAVIGATION ===================== */
@@ -2236,11 +2937,12 @@
 
       var pageMeta = {
         dashboard: { title: 'Dashboard', sub: "Saturday, 20 June 2026 · Hyderabad warehouse" },
-        orders: { title: 'Orders', sub: '38 orders this month' },
-        customers: { title: 'Customers', sub: '26 customers on record' },
+        orders: { title: 'Orders', sub: 'Live order records' },
+        customers: { title: 'Customers', sub: 'Customer records and segmentation' },
         products: { title: 'All products', sub: '142 products across 7 categories' },
         zones: { title: 'Delivery zones', sub: 'Coverage and delivery terms' },
         reports: { title: 'Reports', sub: 'Weekly performance summaries' },
+        events: { title: 'Events', sub: 'Publish storefront events and view registrations' },
         settings: { title: 'Store settings', sub: 'General configuration' }
       };
 
@@ -2274,10 +2976,20 @@
             pendingProductFilter = opts.filter;
           }
           renderProducts();
-        } else if (page === 'payments') {
-          renderPayments();
-          pageTitleEl.textContent = 'Payments';
-          pageSubtitleEl.textContent = 'Customer storefront transactions';
+        } else if (page === 'customers' || page === 'payments' || page === 'reports') {
+          var titles = { customers: 'Customers', payments: 'Payments', reports: 'Reports' };
+          pageTitleEl.textContent = titles[page];
+          pageSubtitleEl.textContent = pageMeta[page].sub;
+          // Phase 2 module owns these three pages (live CRM + finance data).
+          if (window.SWPhase2 && window.SWPhase2.enter) window.SWPhase2.enter(page);
+        } else if (page === 'inventory') {
+          loadInventoryPage();
+          pageTitleEl.textContent = 'Inventory';
+          pageSubtitleEl.textContent = 'Stock levels, valuation and movement history';
+        } else if (page === 'events') {
+          pageTitleEl.textContent = pageMeta.events.title;
+          pageSubtitleEl.textContent = pageMeta.events.sub;
+          if (window.SWEvents && window.SWEvents.enter) window.SWEvents.enter('events');
         } else {
           var meta = pageMeta[page] || { title: page, sub: '' };
           pageTitleEl.textContent = meta.title;
@@ -2307,22 +3019,6 @@
       /* ===================== DASHBOARD RENDER ===================== */
 
       function renderDashboard() {
-        var tbody = document.querySelector('#dash-pulses-table tbody');
-        var pulses = products.filter(function (p) { return p.cat === 'pulses'; });
-        tbody.innerHTML = pulses.map(function (p) {
-          return '<tr>' +
-            '<td>' + productTitleHtml(p, false) + '</td>' +
-            '<td class="muted num">' + escapeHtml(p.id) + '</td>' +
-            '<td class="right num">' + productPriceHtml(p) + '</td>' +
-            '<td class="right num">' + p.stock + '</td>' +
-            '<td>' + stockTag(p.stock) + '</td>' +
-            '<td><div class="row-actions">' +
-            '<button class="icon-btn" data-edit-product="' + escapeHtml(p.id) + '" aria-label="Edit product"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4 9.5-9.5z"/></svg></button>' +
-            '<button class="icon-btn" data-delete-product="' + escapeHtml(p.id) + '" aria-label="Delete product"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h12M8 5V3.5h4V5M6 7l.7 9h6.6L14 7"/></svg></button>' +
-            '</div></td>' +
-            '</tr>';
-        }).join('');
-
         var ordersEl = document.getElementById('dash-recent-orders');
         ordersEl.innerHTML = orders.slice(0, 5).map(function (o) {
           return '<div class="order-item" data-goto-order="' + o.id + '">' +
@@ -2368,13 +3064,14 @@
 
         var tbody = document.querySelector('#orders-table tbody');
         tbody.innerHTML = rows.map(function (o) {
-          return '<tr>' +
+          return '<tr data-order-id="' + escapeHtml(o.id) + '" style="cursor:pointer;">' +
             '<td class="muted num">#' + o.id + '</td>' +
             '<td><div class="prod-name">' + o.customer + '</div></td>' +
             '<td class="muted">' + o.locality + '</td>' +
             '<td class="num">' + o.items + ' item' + (o.items > 1 ? 's' : '') + '</td>' +
             '<td class="right num">' + fmtMoney(o.amount) + '</td>' +
             '<td>' + statusSelectHtml(o.id, o.status) + '</td>' +
+            '<td class="right">' + deleteOrderBtnHtml(o.id) + '</td>' +
             '</tr>';
         }).join('');
 
@@ -2421,42 +3118,68 @@
   });
 });
 
+        tbody.querySelectorAll('[data-del-order]').forEach(function (btn) {
+          btn.addEventListener('click', async function (e) {
+            e.stopPropagation();
+            var orderId = btn.getAttribute('data-del-order');
+            var ord = orders.find(function (o) { return o.id === orderId; });
+            var label = ord ? (ord.customer + ' · #' + orderId) : ('#' + orderId);
+            if (!window.confirm('Delete order ' + label + '?\n\nThis permanently removes the order from the database.')) return;
+            btn.disabled = true;
+            try {
+              await api('/api/orders/' + encodeURIComponent(orderId), { method: 'DELETE' });
+              orders = orders.filter(function (o) { return o.id !== orderId; });
+              renderOrders();
+              renderDashboard();
+              updateSidebarCounts();
+            } catch (err) {
+              btn.disabled = false;
+              window.alert(err.message || 'Could not delete the order.');
+            }
+          });
+        });
+
         document.getElementById('orders-count-note').textContent = 'Showing ' + rows.length + ' of ' + orders.length + ' orders';
       }
 
+      // Canonical order lifecycle shared with the backend. The status select
+      // offers the current status plus any forward step, and Cancelled.
+      var ORDER_STATUS_FLOW = ['Placed', 'Confirmed', 'Processing', 'Ready for Dispatch', 'Shipped', 'Out for Delivery', 'Delivered'];
+
       function statusSelectHtml(orderId, status) {
-  var statusRank = {
-    'COD': 0,
-    'Paid': 1,
-    'Pending': 2,
-    'Dispatched': 3
-  };
+        var current = String(status || 'Placed');
 
-  var current = status || 'Pending';
+        // Cancelled is terminal.
+        if (current === 'Cancelled') {
+          return '<select class="status-select" data-order-id="' + orderId + '">' +
+            '<option value="Cancelled" selected>Cancelled</option>' +
+            '</select>';
+        }
 
-  // Cancelled is terminal.
-  if (current === 'Cancelled') {
-    return '<select class="status-select" data-order-id="' + orderId + '">' +
-      '<option value="Cancelled" selected>Cancelled</option>' +
-      '</select>';
-  }
+        var idx = ORDER_STATUS_FLOW.indexOf(current);
+        if (idx < 0) idx = 0;
+        var options = ORDER_STATUS_FLOW.slice(idx).concat(['Cancelled']);
 
-  var options = ['COD', 'Paid', 'Pending', 'Dispatched'];
+        return '<select class="status-select" data-order-id="' + orderId + '">' +
+          options.map(function (opt) {
+            return '<option value="' + opt + '"' +
+              (opt === current ? ' selected' : '') +
+              '>' + opt + '</option>';
+          }).join('') +
+          '</select>';
+      }
 
-  var currentRank = statusRank[current];
-
-  options = options.filter(function (opt) {
-    return statusRank[opt] >= currentRank;
-  });
-
-  return '<select class="status-select" data-order-id="' + orderId + '">' +
-    options.map(function (opt) {
-      return '<option value="' + opt + '"' +
-        (opt === current ? ' selected' : '') +
-        '>' + opt + '</option>';
-    }).join('') +
-    '</select>';
-}
+      // Admin-only per-row delete control. Deletes the order (and its cascaded
+      // status history / refunds) from the database via DELETE /api/orders/:id.
+      function deleteOrderBtnHtml(orderId) {
+        return '<button type="button" class="row-del" data-del-order="' + escapeHtml(orderId) + '" title="Delete order" aria-label="Delete order">' +
+          '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M3.6 5.6h12.8"/>' +
+          '<path d="M8.2 5.6V4.4A1.2 1.2 0 0 1 9.4 3.2h1.2a1.2 1.2 0 0 1 1.2 1.2v1.2"/>' +
+          '<path d="M5.6 5.6l.8 9.4a1.5 1.5 0 0 0 1.5 1.4h4.2a1.5 1.5 0 0 0 1.5-1.4l.8-9.4"/>' +
+          '<path d="M8.6 8.6v5"/><path d="M11.4 8.6v5"/>' +
+          '</svg></button>';
+      }
 
       document.getElementById('order-filters').addEventListener('click', function (e) {
         var chip = e.target.closest('.chip');
@@ -2556,42 +3279,6 @@
         });
       });
 
-      async function renderPayments() {
-        try {
-          var data = await fetchJson('/api/payments');
-          var tbody = document.querySelector('#payments-table tbody');
-          tbody.innerHTML = data.map(function (p) {
-            return '<tr>' +
-              '<td class="muted num">' + (p.razorpay_order_id || 'N/A') + '</td>' +
-              '<td class="right num">' + fmtMoney(p.amount_paise / 100) + '</td>' +
-              '<td class="muted">' + (p.customer_id || 'Guest') + '</td>' +
-              '<td class="muted">' + new Date(p.created_at).toLocaleDateString() + '</td>' +
-              '<td><span class="status-pill ' + (p.used ? 'pill-paid' : 'pill-pending') + '">' + (p.used ? 'Processed' : 'Pending') + '</span></td>' +
-              '</tr>';
-          }).join('');
-          document.getElementById('payments-count-note').textContent = data.length + ' payments tracked';
-        } catch (err) {
-          console.error('Failed to load payments:', err);
-        }
-      }
-
-      /* ===================== CUSTOMERS PAGE ===================== */
-
-      function renderCustomers() {
-        var grid = document.getElementById('customers-grid');
-        grid.innerHTML = customers.map(function (c) {
-          return '<div class="cust-card">' +
-            '<div class="cust-top"><div class="cust-avatar">' + initialsOf(c.name) + '</div>' +
-            '<div><div class="cust-name">' + c.name + '</div><div class="cust-loc">' + c.loc + '</div></div></div>' +
-            '<div class="cust-stats">' +
-            '<div class="cust-stat"><div class="v">' + c.orders + '</div><div class="l">Orders</div></div>' +
-            '<div class="cust-stat"><div class="v">' + fmtMoney(c.spend) + '</div><div class="l">Total spend</div></div>' +
-            '<div class="cust-stat"><div class="v">' + c.since + '</div><div class="l">Since</div></div>' +
-            '</div>' +
-            '</div>';
-        }).join('');
-      }
-
       /* ===================== GLOBAL SEARCH ===================== */
 
       document.getElementById('global-search').addEventListener('input', function (e) {
@@ -2680,15 +3367,156 @@
           }
         }
       });
-      /* ===================== TOP ACTIONS ===================== */
 
-      document.getElementById('refresh-sync').addEventListener('click', function () {
-        var note = this.previousElementSibling || this.parentElement.querySelector('span');
-        this.textContent = 'Synced';
-        var btn = this;
-        setTimeout(function () { btn.textContent = 'Refresh'; }, 1500);
-        renderDashboard();
+      /* ===================== INVENTORY ===================== */
+      var invState = { filter: 'all', items: [], totals: null, movements: [] };
+
+      async function loadInventoryPage() {
+        try {
+          var overview = await fetchJson('/api/inventory/overview?_=' + Date.now());
+          invState.items = (overview && overview.items) || [];
+          invState.totals = (overview && overview.totals) || null;
+        } catch (err) {
+          console.warn('Could not load inventory:', err.message || err);
+          invState.items = [];
+          invState.totals = null;
+        }
+        renderInventorySummary();
+        renderInventoryTable();
+        loadMovements();
+      }
+
+      async function loadMovements() {
+        try {
+          var data = await fetchJson('/api/stock-movements?limit=50&_=' + Date.now());
+          invState.movements = (data && data.movements) || [];
+        } catch (err) {
+          invState.movements = [];
+        }
+        renderMovements();
+      }
+
+      function renderInventorySummary() {
+        var t = invState.totals;
+        var host = document.getElementById('inv-summary');
+        if (!host) return;
+        if (!t) { host.innerHTML = ''; return; }
+        host.innerHTML =
+          '<div class="inv-stat"><div class="lbl">Products</div><div class="val">' + (t.totalProducts || 0) + '</div></div>' +
+          '<div class="inv-stat"><div class="lbl">Units on hand</div><div class="val">' + (t.totalStock || 0) + '</div></div>' +
+          '<div class="inv-stat"><div class="lbl">Inventory value</div><div class="val">' + fmtMoney2(t.inventoryValue || 0) + '</div></div>' +
+          '<div class="inv-stat"><div class="lbl">Low stock</div><div class="val low">' + (t.lowStock || 0) + '</div></div>' +
+          '<div class="inv-stat"><div class="lbl">Out of stock</div><div class="val out">' + (t.outOfStock || 0) + '</div></div>';
+        var countEl = document.getElementById('nav-inventory-count');
+        if (countEl) countEl.textContent = (Number(t.lowStock || 0) + Number(t.outOfStock || 0));
+      }
+
+      function renderInventoryTable() {
+        var tbody = document.querySelector('#inv-table tbody');
+        if (!tbody) return;
+        var rows = invState.items.filter(function (it) {
+          return invState.filter === 'all' || it.status === invState.filter;
+        });
+        document.getElementById('inv-empty').style.display = rows.length ? 'none' : 'block';
+        tbody.innerHTML = rows.map(function (it) {
+          return '<tr data-inv-id="' + escapeHtml(it.id) + '">' +
+            '<td><div class="prod-name">' + escapeHtml(it.name) + '</div></td>' +
+            '<td class="muted">' + escapeHtml(it.id) + '</td>' +
+            '<td class="muted">' + escapeHtml(it.catLabel || it.cat) + '</td>' +
+            '<td class="num">' + fmtMoney2(it.cost) + '</td>' +
+            '<td class="num">' + it.stock + '</td>' +
+            '<td class="num muted">' + it.minStock + '</td>' +
+            '<td class="num">' + fmtMoney2(it.value) + '</td>' +
+            '<td>' + inventoryStatusTag(it.status) + '</td>' +
+            '<td><button class="btn btn-secondary" type="button" data-adjust-stock="' + escapeHtml(it.id) + '" style="padding:4px 10px;font-size:12px;">Adjust</button></td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function inventoryStatusTag(status) {
+        if (status === 'out') return '<span class="tag tag-out"><span class="tag-dot"></span>Out of stock</span>';
+        if (status === 'low') return '<span class="tag tag-low"><span class="tag-dot"></span>Low stock</span>';
+        return '<span class="tag tag-ok"><span class="tag-dot"></span>In stock</span>';
+      }
+
+      function renderMovements() {
+        var tbody = document.querySelector('#inv-movements-table tbody');
+        if (!tbody) return;
+        var list = invState.movements;
+        var empty = document.getElementById('inv-movements-empty');
+        if (empty) empty.style.display = list.length ? 'none' : 'block';
+        document.getElementById('inv-movements-note').textContent = list.length ? ('Showing latest ' + list.length) : 'Recent changes';
+        tbody.innerHTML = list.map(function (m) {
+          var pos = Number(m.changeQty) >= 0;
+          return '<tr>' +
+            '<td class="muted">' + escapeHtml(new Date(m.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) + '</td>' +
+            '<td>' + escapeHtml(m.productName || m.productId) + '</td>' +
+            '<td class="num"><span class="move-qty ' + (pos ? 'pos' : 'neg') + '">' + (pos ? '+' : '') + m.changeQty + '</span></td>' +
+            '<td class="num muted">' + (m.prevQty == null ? '—' : m.prevQty) + ' → ' + (m.newQty == null ? '—' : m.newQty) + '</td>' +
+            '<td class="muted">' + escapeHtml(m.type || '') + '</td>' +
+            '<td class="muted">' + escapeHtml(m.reason || '—') + '</td>' +
+            '<td class="muted">' + escapeHtml(m.admin || '—') + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function openAdjustModal(productId) {
+        var modal = document.getElementById('adjust-modal');
+        var form = document.getElementById('adjust-form');
+        var item = invState.items.find(function (it) { return it.id === productId; });
+        form.reset();
+        form.elements.productId.value = productId;
+        form.elements.mode.value = 'increase';
+        form.elements.quantity.value = '';
+        form.elements.reason.value = '';
+        document.getElementById('adjust-modal-sub').textContent =
+          (item ? item.name + ' · ' : '') + 'Current stock: ' + (item ? item.stock : '—') + ' units';
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(function () { form.elements.quantity.focus(); }, 0);
+      }
+
+      function closeAdjustModal() {
+        var modal = document.getElementById('adjust-modal');
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('inv-filters').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-inv-filter]');
+        if (!chip) return;
+        invState.filter = chip.getAttribute('data-inv-filter');
+        this.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
+        renderInventoryTable();
       });
+      document.getElementById('inv-refresh-btn').addEventListener('click', loadInventoryPage);
+      document.addEventListener('click', function (e) {
+        var adj = e.target.closest('[data-adjust-stock]');
+        if (adj) openAdjustModal(adj.getAttribute('data-adjust-stock'));
+      });
+      document.getElementById('close-adjust-modal').addEventListener('click', closeAdjustModal);
+      document.getElementById('cancel-adjust-btn').addEventListener('click', closeAdjustModal);
+      document.getElementById('adjust-modal').addEventListener('click', function (e) { if (e.target.id === 'adjust-modal') closeAdjustModal(); });
+      document.getElementById('adjust-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var form = e.target;
+        var body = {
+          productId: form.elements.productId.value,
+          mode: form.elements.mode.value,
+          quantity: Number(form.elements.quantity.value || 0),
+          reason: form.elements.reason.value.trim()
+        };
+        fetchJson('/api/inventory/adjust', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        }).then(function () {
+          closeAdjustModal();
+          loadInventoryPage();
+          reloadProductsFromServer().then(function () { refreshProductViews(); });
+        }).catch(function (err) {
+          alert('Could not adjust stock: ' + (err.message || err));
+        });
+      });
+      /* ===================== TOP ACTIONS ===================== */
 
       document.getElementById('export-btn').addEventListener('click', function () {
         function csvCell(value) {
@@ -2863,7 +3691,6 @@
         renderDashboard();
         renderOrders();
         renderProducts();
-        renderCustomers();
       })();
 
       // Self-heal stale views: if this page was left open (or loaded before a
@@ -2876,6 +3703,1497 @@
         loadBootstrapData().then(updateSidebarCounts);
       });
 
+    })();
+  </script>
+
+  <!-- ============================================================
+       Phase 1 — live dashboard + order management (admin only).
+       Self-contained module. Talks only to the admin APIs guarded
+       by the admin session cookie. Additive: it does not modify or
+       replace any existing admin behaviour.
+       ============================================================ -->
+  <div class="drawer-backdrop" id="order-drawer-backdrop"></div>
+  <aside class="order-drawer" id="order-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2 id="od-title">Order</h2>
+        <div class="sub" id="od-sub">—</div>
+      </div>
+      <button class="chip" id="od-close" aria-label="Close">Close ✕</button>
+    </div>
+    <div class="drawer-body" id="od-body"></div>
+  </aside>
+
+  <!-- ============================================================
+       Phase 2 — customer profile drawer + refund modal.
+       ============================================================ -->
+  <div class="drawer-backdrop" id="crm-drawer-backdrop"></div>
+  <aside class="order-drawer" id="crm-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2 id="cd-title">Customer</h2>
+        <div class="sub" id="cd-sub">—</div>
+      </div>
+      <button class="chip" id="cd-close" aria-label="Close">Close ✕</button>
+    </div>
+    <div class="drawer-body" id="cd-body"></div>
+  </aside>
+
+  <div class="modal-backdrop" id="refund-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="refund-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="refund-modal-title">Issue refund</h2>
+          <p id="refund-sub">—</p>
+        </div>
+        <button class="icon-btn" id="refund-close" type="button" aria-label="Close">x</button>
+      </div>
+      <div class="modal-body" id="refund-body"></div>
+      <div class="modal-actions" style="padding:0 22px 22px;">
+        <span></span>
+        <div class="modal-actions-right">
+          <button class="btn btn-secondary" id="refund-cancel" type="button">Cancel</button>
+          <button class="btn btn-danger" id="refund-submit" type="button">Issue refund</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event editor modal -->
+  <div class="modal-backdrop" id="event-modal" aria-hidden="true">
+    <div class="product-modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="event-modal-title">Add event</h2>
+          <p>Publish an event to the customer storefront. Poster images are shown as a carousel.</p>
+        </div>
+        <button class="icon-btn" id="ev-modal-close" type="button" aria-label="Close">x</button>
+      </div>
+      <div class="modal-body">
+        <form id="event-form">
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <div class="field two"><label>Event title</label><input name="title" required
+                placeholder="e.g. Swadeshi Goshala Vanabhojana"></div>
+            <div class="field"><label>Category</label>
+              <select name="category">
+                <option value="community">Community</option>
+                <option value="workshop">Workshops</option>
+                <option value="yoga">Yoga &amp; Wellness</option>
+                <option value="natural">Natural Living</option>
+              </select>
+            </div>
+            <div class="field"><label>Date</label><input type="date" name="date" required></div>
+            <div class="field"><label>Start time</label><input type="time" name="startTime"></div>
+            <div class="field"><label>End time</label><input type="time" name="endTime"></div>
+            <div class="field full"><label>Venue</label><input name="venue"
+                placeholder="e.g. Deshi Goshala, Jameel Pur, Kishan Gutta, Hyderabad"></div>
+            <div class="field full"><label>Description</label><textarea name="description"
+                placeholder="What customers can expect at this event"></textarea></div>
+            <div class="field full"><label>Event drive link (photos &amp; videos)</label><input name="link" type="url"
+                placeholder="https://drive.google.com/... (optional)">
+              <div class="poster-hint">Optional. Paste a Google Drive (or any) link to the event's photos and videos.
+                For past events, a "Photos &amp; Videos" button appears on the storefront card once a link is saved.</div>
+            </div>
+            <div class="field full"><label>Posters</label>
+              <div class="poster-edit-grid" id="ev-posters"></div>
+              <div class="poster-hint">Upload one or more poster images (JPG, PNG, WEBP, GIF, up to 8 MB each). They
+                appear as a carousel on the storefront.</div>
+            </div>
+            <div class="field full check-row"><label><input type="checkbox" name="published" checked> Published
+                (visible on the storefront)</label></div>
+          </div>
+          <div class="form-msg" id="ev-form-msg"></div>
+        </form>
+      </div>
+      <div class="modal-actions" style="padding:0 22px 22px;">
+        <span></span>
+        <div class="modal-actions-right">
+          <button class="btn btn-secondary" id="ev-modal-cancel" type="button">Cancel</button>
+          <button class="btn btn-primary" id="ev-save-btn" type="button">Save event</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event registrations modal -->
+  <div class="modal-backdrop" id="event-regs-modal" aria-hidden="true">
+    <div class="product-modal" role="dialog" aria-modal="true" aria-labelledby="event-regs-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="event-regs-title">Registrations</h2>
+          <p id="event-regs-sub">—</p>
+        </div>
+        <button class="icon-btn" id="ev-regs-close" type="button" aria-label="Close">x</button>
+      </div>
+      <div class="modal-body" id="ev-regs-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var INPUT_STYLE = 'width:100%;font-family:inherit;font-size:12.5px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);';
+
+      var esc = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      };
+      var money = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+      var num = function (n) { return Number(n || 0).toLocaleString('en-IN'); };
+      var dt = function (v) {
+        if (!v) return '—';
+        try { return new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); }
+        catch (e) { return String(v); }
+      };
+
+      function api(path, opts) {
+        return fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opts || {}))
+          .then(function (res) {
+            var type = res.headers.get('content-type') || '';
+            if (type.indexOf('application/json') === -1) throw new Error('Unexpected response (' + res.status + ')');
+            return res.json().then(function (data) {
+              if (!res.ok) throw new Error((data && data.error) || ('Request failed (' + res.status + ')'));
+              return data;
+            });
+          });
+      }
+
+      function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
+      function setHtml(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
+      function row(k, v) { return '<div class="k">' + k + '</div><div class="v">' + (v == null || v === '' ? '—' : v) + '</div>'; }
+
+      /* ==================== DASHBOARD ==================== */
+      var dashRange = '7d';
+      var rangeLabels = {
+        today: 'Today', yesterday: 'Yesterday', '7d': 'Last 7 days', '30d': 'Last 30 days',
+        this_month: 'This month', last_month: 'Last month', custom: 'Custom range', all: 'All time'
+      };
+
+      function deltaHtml(pct) {
+        if (pct == null) return '';
+        var up = pct >= 0;
+        return '<span class="ledger-delta ' + (up ? 'delta-up' : '') + '" style="' + (up ? '' : 'color:var(--rust);') + '">' +
+          (up ? '↑' : '↓') + ' ' + Math.abs(pct) + '%</span> ';
+      }
+
+      function renderLineChart(points, id) {
+        var host = document.getElementById(id);
+        if (!host) return;
+        if (!points || !points.length) { host.innerHTML = '<div class="chart-empty">No data in this range</div>'; return; }
+        var W = 340, H = 150, PL = 34, PR = 12, PT = 12, PB = 24;
+        var vals = points.map(function (p) { return p.value; });
+        var max = Math.max.apply(null, vals.concat([1]));
+        var n = points.length;
+        var stepX = n > 1 ? (W - PL - PR) / (n - 1) : 0;
+        var coords = points.map(function (p, i) {
+          var x = PL + i * stepX;
+          var y = H - PB - (p.value / max) * (H - PT - PB);
+          return [x, y];
+        });
+        var line = coords.map(function (c, i) { return (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }).join(' ');
+        var area = line + ' L ' + coords[coords.length - 1][0].toFixed(1) + ' ' + (H - PB) +
+          ' L ' + coords[0][0].toFixed(1) + ' ' + (H - PB) + ' Z';
+        var dots = coords.map(function (c) { return '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="2.4" fill="#6e7d3e"/>'; }).join('');
+        var gridLines = '';
+        for (var g = 0; g <= 3; g++) {
+          var gy = PT + (H - PT - PB) * (g / 3);
+          gridLines += '<line x1="' + PL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + gy.toFixed(1) + '" stroke="#efebdf" stroke-width="1"/>';
+        }
+        var first = points[0].label, last = points[points.length - 1].label;
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img">' +
+          gridLines +
+          '<path d="' + area + '" fill="rgba(138,154,82,0.16)" stroke="none"/>' +
+          '<path d="' + line + '" fill="none" stroke="#6e7d3e" stroke-width="2"/>' +
+          dots +
+          '<text x="' + PL + '" y="' + (H - 7) + '" font-size="9" fill="#94917f">' + esc(first) + '</text>' +
+          '<text x="' + (W - PR) + '" y="' + (H - 7) + '" font-size="9" fill="#94917f" text-anchor="end">' + esc(last) + '</text>' +
+          '<text x="4" y="' + (PT + 4) + '" font-size="9" fill="#94917f">' + money(max) + '</text>' +
+          '</svg>';
+        host.innerHTML = svg;
+      }
+
+      function renderBars(items, id, isMoney) {
+        var host = document.getElementById(id);
+        if (!host) return;
+        if (!items || !items.length) { host.innerHTML = '<div class="chart-empty">No data in this range</div>'; return; }
+        var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
+        host.innerHTML = items.map(function (it) {
+          var pct = Math.max(2, Math.round((it.value / max) * 100));
+          return '<div style="margin-bottom:9px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;gap:8px;">' +
+            '<span style="color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(it.label) + '</span>' +
+            '<span style="color:var(--ink);font-weight:600;white-space:nowrap;">' + (isMoney ? money(it.value) : num(it.value)) + '</span>' +
+            '</div>' +
+            '<div style="height:7px;background:var(--sage-bg);border-radius:4px;overflow:hidden;">' +
+            '<div style="height:100%;width:' + pct + '%;background:var(--olive);border-radius:4px;"></div>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      function renderInventoryAlerts(inv) {
+        var host = document.getElementById('dash-inv-alerts');
+        if (!host || !inv) return;
+        var cards = [
+          { n: num(inv.lowStock), l: 'Low stock', cls: 'warn' },
+          { n: num(inv.outOfStock), l: 'Out of stock', cls: 'bad' },
+          { n: num(inv.totalProducts), l: 'Active products', cls: '' },
+          { n: money(inv.inventoryValue), l: 'Stock value (at cost)', cls: '' }
+        ];
+        host.innerHTML = '<div class="inv-alerts">' + cards.map(function (c) {
+          return '<button class="inv-alert ' + c.cls + '" data-goto="products"><div class="n">' + c.n + '</div><div class="l">' + c.l + '</div></button>';
+        }).join('') + '</div>';
+        host.querySelectorAll('[data-goto]').forEach(function (b) {
+          b.addEventListener('click', function () { goToNav('products'); });
+        });
+      }
+
+      function renderInsights(ins, customers) {
+        var host = document.getElementById('dash-insights');
+        if (!host) return;
+        var rows = [];
+        if (ins.bestSellingProduct) rows.push(['Best seller (this month)', esc(ins.bestSellingProduct.name) + ' · ' + num(ins.bestSellingProduct.qty) + ' units']);
+        if (ins.topCategory) rows.push(['Top category (this month)', esc(ins.topCategory.category)]);
+        if (ins.topCustomer) rows.push(['Top customer', esc(ins.topCustomer.name) + ' · ' + num(ins.topCustomer.orders) + ' orders']);
+        if (ins.topLocality) rows.push(['Top locality', esc(ins.topLocality.locality) + ' · ' + num(ins.topLocality.orders)]);
+        if (customers) rows.push(['New customers', num(customers.new)]);
+        if (customers) rows.push(['Returning customers', num(customers.returning)]);
+        host.innerHTML = rows.length
+          ? rows.map(function (r) { return '<div class="insight-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join('')
+          : '<div class="chart-empty">No insights yet</div>';
+      }
+
+      function goToNav(page) {
+        var nav = document.querySelector('.nav-item[data-page="' + page + '"]');
+        if (nav) nav.click();
+      }
+
+      function loadDashboard() {
+        var label = rangeLabels[dashRange] || dashRange;
+        set('dash-analytics-range', label);
+        var q = '?range=' + encodeURIComponent(dashRange);
+        if (dashRange === 'custom') {
+          var from = document.getElementById('dash-from'), to = document.getElementById('dash-to');
+          q += '&from=' + encodeURIComponent((from && from.value) || '') + '&to=' + encodeURIComponent((to && to.value) || '');
+        }
+        Promise.all([
+          api('/api/dashboard/summary' + q),
+          api('/api/dashboard/analytics' + q),
+          api('/api/dashboard/insights')
+        ]).then(function (results) {
+          var summary = results[0], analytics = results[1], insights = results[2];
+          var c = summary.current;
+
+          setHtml('m-orders', num(c.orderCount) + ' ' + deltaHtml(summary.deltas ? summary.deltas.orderCount : null));
+          set('m-orders-note', 'vs previous period · ' + num(c.cancelledCount) + ' cancelled');
+          setHtml('m-gross', money(c.grossSales) + ' ' + deltaHtml(summary.deltas ? summary.deltas.grossSales : null));
+          set('m-gross-note', 'avg. order ' + money(c.avgOrderValue));
+          set('m-collected', money(c.collected));
+          set('m-collected-note', c.pendingPayments ? num(c.pendingPayments) + ' payment(s) pending' : 'all payments captured');
+          set('m-net', money(c.netRevenue));
+          set('m-net-note', 'lifetime ' + money(summary.lifetime.grossSales));
+          set('m-refunds', money(c.refunds));
+          set('m-refunds-note', c.refunds ? 'on this period' : 'no refunds this period');
+          set('m-pending', num(c.pendingPayments));
+          set('m-pending-note', num(summary.pendingDispatch) + ' orders awaiting dispatch');
+
+          renderLineChart(analytics.series.map(function (s) { return { label: s.date.slice(5), value: s.revenue }; }), 'chart-revenue');
+          renderBars(analytics.series.map(function (s) { return { label: s.date.slice(5), value: s.orders }; }), 'chart-orders', false);
+          renderBars(analytics.paymentMix.map(function (p) { return { label: p.method, value: p.revenue }; }), 'chart-payments', true);
+          renderBars(analytics.topProducts.map(function (p) { return { label: p.name, value: p.revenue }; }), 'chart-top-products', true);
+          renderBars(analytics.categoryRevenue.map(function (p) { return { label: p.category, value: p.revenue }; }), 'chart-categories', true);
+          renderInventoryAlerts(summary.inventory);
+          renderInsights(insights, analytics.customers);
+        }).catch(function (e) {
+          console.warn('Dashboard load failed:', e.message);
+        });
+      }
+
+      function wireDashboard() {
+        var rangeEl = document.getElementById('dash-range');
+        if (!rangeEl) return;
+        rangeEl.querySelectorAll('.chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            var r = chip.getAttribute('data-range');
+            if (!r) return;
+            var custom = document.getElementById('dash-custom-dates');
+            if (custom) custom.style.display = (r === 'custom') ? 'inline-flex' : 'none';
+            dashRange = r;
+            rangeEl.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            if (r !== 'custom') loadDashboard();
+          });
+        });
+        var apply = document.getElementById('dash-apply-custom');
+        if (apply) apply.addEventListener('click', function () {
+          dashRange = 'custom';
+          rangeEl.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+          var customChip = rangeEl.querySelector('[data-range="custom"]');
+          if (customChip) customChip.classList.add('active');
+          loadDashboard();
+        });
+      }
+
+      /* ==================== ORDER DRAWER ==================== */
+      var STATUS_FLOW = ['Confirmed', 'Processing', 'Ready for Dispatch', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'];
+      var RANK = {
+        'Placed': 1, 'Confirmed': 2, 'Processing': 3, 'Ready for Dispatch': 4,
+        'Shipped': 5, 'Out for Delivery': 6, 'Delivered': 7
+      };
+      var ALIASES = {
+        'cod': 'Placed', 'pending': 'Placed', 'placed': 'Placed', 'paid': 'Confirmed', 'confirmed': 'Confirmed',
+        'processing': 'Processing', 'dispatched': 'Shipped', 'shipped': 'Shipped', 'delivered': 'Delivered',
+        'cancelled': 'Cancelled', 'canceled': 'Cancelled'
+      };
+      function norm(s) {
+        var v = String(s || '');
+        return ALIASES[v.toLowerCase()] || v || 'Placed';
+      }
+
+      var drawer = document.getElementById('order-drawer');
+      var backdrop = document.getElementById('order-drawer-backdrop');
+      function openDrawer() { if (drawer) { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); } if (backdrop) backdrop.classList.add('open'); }
+      function closeDrawer() { if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); } if (backdrop) backdrop.classList.remove('open'); }
+
+      function openOrder(id) {
+        set('od-title', 'Order #' + id);
+        set('od-sub', 'Loading…');
+        setHtml('od-body', '<div class="chart-empty">Loading order…</div>');
+        openDrawer();
+        api('/api/orders/' + encodeURIComponent(id)).then(function (data) {
+          renderOrderDetail(data.order, data.history);
+        }).catch(function (e) {
+          setHtml('od-body', '<div class="chart-empty">' + esc(e.message) + '</div>');
+        });
+      }
+
+      function renderOrderDetail(o, history) {
+        set('od-sub', '#' + o.id + ' · ' + (o.customer || '—') + ' · ' + dt(o.createdAt));
+        var current = norm(o.status);
+        var terminal = current === 'Cancelled';
+        var curRank = RANK[current] || 0;
+
+        var flow = STATUS_FLOW.map(function (s) {
+          var disabled = terminal || (s !== 'Cancelled' && (RANK[s] || 0) <= curRank);
+          return '<button class="chip" data-set-status="' + s + '"' + (disabled ? ' disabled' : '') + '>' + s + '</button>';
+        }).join('');
+
+        var items = (o.itemDetails || []).map(function (it) {
+          var qty = Number(it.quantity || 0), price = Number(it.price || 0);
+          return '<tr><td>' + esc(it.name || it.id) + '</td><td class="right">' + qty + '</td>' +
+            '<td class="right">' + money(price) + '</td><td class="right">' + money(qty * price) + '</td></tr>';
+        }).join('') || '<tr><td colspan="4" class="muted">No item detail</td></tr>';
+
+        var timeline = (history || []).map(function (h) {
+          return '<div class="tl-item"><div class="tl-status">' + esc(norm(h.newStatus)) + '</div>' +
+            '<div class="tl-meta">' + dt(h.createdAt) + ' · ' + esc(h.changedBy || 'system') +
+            (h.note ? ' · ' + esc(h.note) : '') + '</div></div>';
+        }).join('') || '<div class="tl-meta">No history recorded yet.</div>';
+
+        setHtml('od-body',
+          '<div class="drawer-section"><h3>Fulfilment status</h3>' +
+          '<div class="status-flow">' + flow + '</div>' +
+          '<div style="margin-top:12px;"><input id="od-status-note" placeholder="Optional note for the status change" style="' + INPUT_STYLE + '"></div>' +
+          '<div class="drawer-actions" style="margin-top:12px;">' +
+          '<button class="btn" id="od-save-ship">Save tracking</button>' +
+          (terminal ? '<span class="tl-meta">Cancelled ' + dt(o.cancelledAt) + ' by ' + esc(o.cancelledBy || '—') + '</span>' : '') +
+          '</div></div>' +
+
+          '<div class="drawer-section"><h3>Customer</h3><div class="kv">' +
+          row('Name', esc(o.customer)) + row('Phone', esc(o.customerPhone)) + row('Email', esc(o.customerEmail)) +
+          row('Locality', esc(o.locality)) + row('Address', esc(o.address)) + row('Customer note', esc(o.notes)) +
+          '</div></div>' +
+
+          '<div class="drawer-section"><h3>Items</h3>' +
+          '<table class="drawer-items"><thead><tr><th>Product</th><th class="right">Qty</th><th class="right">Price</th><th class="right">Total</th></tr></thead>' +
+          '<tbody>' + items + '</tbody></table>' +
+          '<div class="insight-row" style="margin-top:10px;"><span class="k">Order total</span><span class="v">' + money(o.amount) + '</span></div>' +
+          '</div>' +
+
+          '<div class="drawer-section"><h3>Payment</h3><div class="kv">' +
+          row('Method', esc(o.paymentMethod || '—')) + row('Status', esc(o.paymentStatus)) +
+          row('Razorpay payment id', esc(o.razorpayPaymentId)) + row('Captured at', dt(o.paymentCapturedAt)) +
+          row('Refund amount', money(o.refundAmount)) +
+          '</div></div>' +
+
+          '<div class="drawer-section"><h3>Shipping &amp; tracking</h3><div class="kv">' +
+          row('Partner', '<input id="od-ship-partner" value="' + esc(o.shippingPartner) + '" style="' + INPUT_STYLE + '">') +
+          row('Tracking no.', '<input id="od-track-num" value="' + esc(o.trackingNumber) + '" style="' + INPUT_STYLE + '">') +
+          row('Tracking URL', '<input id="od-track-url" value="' + esc(o.trackingUrl) + '" style="' + INPUT_STYLE + '">') +
+          row('Dispatched', dt(o.dispatchedAt)) + row('Delivered', dt(o.deliveredAt)) +
+          '</div></div>' +
+
+          '<div class="drawer-section"><h3>Timeline</h3><div class="timeline">' + timeline + '</div></div>' +
+
+          '<div class="drawer-section"><h3>Internal notes (admin only)</h3>' +
+          '<div style="white-space:pre-wrap;font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;">' +
+          (o.internalNotes ? esc(o.internalNotes) : '<span class="muted">No notes yet.</span>') + '</div>' +
+          '<textarea id="od-note-input" rows="2" placeholder="Add an internal note…" style="' + INPUT_STYLE + '"></textarea>' +
+          '<div class="drawer-actions" style="margin-top:8px;"><button class="btn" id="od-add-note">Add note</button></div>' +
+          '</div>'
+        );
+
+        // status chips
+        document.querySelectorAll('#od-body [data-set-status]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            changeOrderStatus(o.id, btn.getAttribute('data-set-status'));
+          });
+        });
+        // save tracking
+        var saveBtn = document.getElementById('od-save-ship');
+        if (saveBtn) saveBtn.addEventListener('click', function () { saveTracking(o.id); });
+        // add note
+        var addNote = document.getElementById('od-add-note');
+        if (addNote) addNote.addEventListener('click', function () { addInternalNote(o.id); });
+      }
+
+      function changeOrderStatus(id, status) {
+        var noteEl = document.getElementById('od-status-note');
+        var note = noteEl ? noteEl.value.trim() : '';
+        if (status === 'Cancelled' && !confirm('Cancel order #' + id + '? Stock will be restored.')) return;
+        api('/api/orders/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status: status, note: note }) })
+          .then(function () { refreshAfterChange(id); })
+          .catch(function (e) { alert(e.message); });
+      }
+
+      function saveTracking(id) {
+        var p = document.getElementById('od-ship-partner');
+        var t = document.getElementById('od-track-num');
+        var u = document.getElementById('od-track-url');
+        api('/api/orders/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          body: JSON.stringify({
+            shippingPartner: p ? p.value.trim() : '',
+            trackingNumber: t ? t.value.trim() : '',
+            trackingUrl: u ? u.value.trim() : ''
+          })
+        }).then(function () { refreshAfterChange(id); }).catch(function (e) { alert(e.message); });
+      }
+
+      function addInternalNote(id) {
+        var el = document.getElementById('od-note-input');
+        var note = el ? el.value.trim() : '';
+        if (!note) return;
+        api('/api/orders/' + encodeURIComponent(id) + '/notes', { method: 'POST', body: JSON.stringify({ note: note }) })
+          .then(function () { refreshAfterChange(id); })
+          .catch(function (e) { alert(e.message); });
+      }
+
+      function refreshAfterChange(id) {
+        openOrder(id);
+        // Re-render the orders table if the admin is currently viewing it.
+        var pageOrders = document.getElementById('page-orders');
+        if (pageOrders && pageOrders.classList.contains('active')) goToNav('orders');
+        loadDashboard();
+      }
+
+      function wireDrawer() {
+        if (backdrop) backdrop.addEventListener('click', closeDrawer);
+        var close = document.getElementById('od-close');
+        if (close) close.addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+        document.addEventListener('click', function (e) {
+          if (!e.target || !e.target.closest) return;
+          var rowEl = e.target.closest('#orders-table tbody tr');
+          if (rowEl) {
+            if (e.target.closest('select, button, a')) return; // don't hijack the inline status select
+            var id = rowEl.getAttribute('data-order-id');
+            if (id) openOrder(id);
+            return;
+          }
+          var item = e.target.closest('.order-item[data-goto-order]');
+          if (item) openOrder(item.getAttribute('data-goto-order'));
+        });
+      }
+
+      /* ==================== BOOT ==================== */
+      // Expose the order drawer so the Phase 2 CRM profile can open a linked
+      // order without duplicating the order-detail renderer.
+      window.SWPhase1OpenOrder = openOrder;
+
+      wireDashboard();
+      wireDrawer();
+      loadDashboard();
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') loadDashboard();
+      });
+    })();
+  </script>
+
+  <!-- ============================================================
+       Phase 2 — Customer CRM, transactions, refunds & financial reports.
+       Self-contained module. Talks only to the admin APIs guarded by the
+       admin session cookie. Additive: the legacy script delegates the
+       customers / payments / reports pages to window.SWPhase2.enter().
+       ============================================================ -->
+  <script>
+    (function () {
+      'use strict';
+
+      if (window.SWPhase2) return;
+
+      /* ---------------- helpers ---------------- */
+      var esc = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      };
+      var money = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+      var num = function (n) { return Number(n || 0).toLocaleString('en-IN'); };
+      var dt = function (v) {
+        if (!v) return '—';
+        try { return new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); }
+        catch (e) { return String(v); }
+      };
+      var day = function (v) {
+        if (!v) return '—';
+        try { return new Date(v).toLocaleDateString('en-IN', { dateStyle: 'medium' }); }
+        catch (e) { return String(v); }
+      };
+      function api(path, opts) {
+        return fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opts || {}))
+          .then(function (res) {
+            var type = res.headers.get('content-type') || '';
+            if (type.indexOf('application/json') === -1) throw new Error('Unexpected response (' + res.status + ')');
+            return res.json().then(function (data) {
+              if (!res.ok) throw new Error((data && data.error) || ('Request failed (' + res.status + ')'));
+              return data;
+            });
+          });
+      }
+      var el = function (id) { return document.getElementById(id); };
+      var esc0 = function (s) { return (s == null || s === '') ? '—' : esc(s); };
+      function debounce(fn, ms) { var t; return function () { var a = arguments, c = this; clearTimeout(t); t = setTimeout(function () { fn.apply(c, a); }, ms); }; }
+
+      // Mirrors the Phase 1 module's shared inline input style.
+      var INPUT_STYLE = 'width:100%;font-family:inherit;font-size:12.5px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);';
+
+      function setSubtitle(text) { var s = el('page-subtitle'); if (s && text) s.textContent = text; }
+
+      function pagerHtml(shown, total, page, pageSize) {
+        var from = total ? (page - 1) * pageSize + 1 : 0;
+        var to = Math.min(page * pageSize, total);
+        var pages = Math.max(1, Math.ceil(total / pageSize));
+        return '<span>Showing ' + from + '–' + to + ' of ' + num(total) + '</span>' +
+          '<span class="pg">' +
+          '<button class="chip" data-pg="prev"' + (page <= 1 ? ' disabled' : '') + '>← Prev</button>' +
+          '<button class="chip" data-pg="next"' + (page >= pages ? ' disabled' : '') + '>Next →</button>' +
+          '</span>';
+      }
+
+      var SEG_LABELS = {
+        new: 'New', regular: 'Regular', repeat: 'Repeat', high_value: 'High-value',
+        inactive: 'Inactive', cancelled: 'Cancelled'
+      };
+      function segTags(list) {
+        if (!list || !list.length) return '<span class="muted">—</span>';
+        return list.map(function (s) { return '<span class="seg-tag">' + esc(SEG_LABELS[s] || s) + '</span>'; }).join('');
+      }
+
+      /* ==================== CUSTOMERS (CRM) ==================== */
+      var crm = { q: '', segment: 'all', status: '', sort: 'spend', page: 1, pageSize: 20, segments: [], loaded: false };
+
+      function renderSegmentBar() {
+        var host = el('crm-segments');
+        if (!host) return;
+        host.innerHTML = crm.segments.map(function (s) {
+          return '<button class="chip seg-chip' + (s.key === crm.segment ? ' active' : '') + '" data-seg="' + esc(s.key) + '" title="' + esc(s.desc) + '">' +
+            esc(s.label) + '<span class="count">' + num(s.count) + '</span></button>';
+        }).join('');
+        host.querySelectorAll('[data-seg]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            crm.segment = b.getAttribute('data-seg');
+            crm.page = 1;
+            loadCustomers();
+          });
+        });
+      }
+
+      function loadCustomers() {
+        var q = '?segment=' + encodeURIComponent(crm.segment) + '&sort=' + encodeURIComponent(crm.sort) +
+          '&page=' + crm.page + '&pageSize=' + crm.pageSize;
+        if (crm.q) q += '&q=' + encodeURIComponent(crm.q);
+        if (crm.status) q += '&status=' + encodeURIComponent(crm.status);
+        return api('/api/crm/customers' + q).then(function (data) {
+          crm.segments = data.segments || crm.segments;
+          renderSegmentBar();
+          var tbody = document.querySelector('#crm-table tbody');
+          var empty = el('crm-empty');
+          var rows = data.customers || [];
+          tbody.innerHTML = rows.map(crmRowHtml).join('');
+          if (empty) empty.style.display = rows.length ? 'none' : 'block';
+          var pager = el('crm-pager');
+          if (pager) {
+            pager.innerHTML = pagerHtml(rows.length, data.total, data.page, data.pageSize);
+            pager.querySelectorAll('[data-pg]').forEach(function (b) {
+              b.addEventListener('click', function () {
+                if (b.disabled) return;
+                crm.page += b.getAttribute('data-pg') === 'next' ? 1 : -1;
+                loadCustomers();
+              });
+            });
+          }
+          var total = data.total || 0;
+          setSubtitle(num(total) + ' customers on record · segmented for retention');
+          crm.loaded = true;
+        }).catch(function (e) {
+          document.querySelector('#crm-table tbody').innerHTML =
+            '<tr><td colspan="8" class="muted" style="padding:22px;">' + esc(e.message) + '</td></tr>';
+        });
+      }
+
+      function crmRowHtml(c) {
+        var name = c.name || 'Unnamed customer';
+        return '<tr data-customer-id="' + c.id + '" style="cursor:pointer;">' +
+          '<td><div style="display:flex;align-items:center;gap:10px;">' +
+          '<div class="cust-avatar" style="width:30px;height:30px;font-size:11px;">' + esc((name[0] || '?').toUpperCase()) + '</div>' +
+          '<div><div class="prod-name">' + esc(name) + '</div>' +
+          '<div class="muted" style="font-size:11px;">since ' + esc0(c.since) + '</div></div></div></td>' +
+          '<td class="muted">' + esc0(c.phone) + (c.email ? '<br><span style="font-size:11px;">' + esc(c.email) + '</span>' : '') + '</td>' +
+          '<td class="muted">' + esc0(c.loc) + '</td>' +
+          '<td class="right num">' + num(c.orders) + '</td>' +
+          '<td class="right num">' + money(c.spend) + '</td>' +
+          '<td class="muted">' + (c.lastOrderAt ? day(c.lastOrderAt) : '—') + '</td>' +
+          '<td>' + segTags(c.segments) + '</td>' +
+          '<td><span class="status-pill ' + (c.status === 'blocked' ? 'pill-blocked' : 'pill-active') + '">' + (c.status === 'blocked' ? 'Blocked' : 'Active') + '</span></td>' +
+          '</tr>';
+      }
+
+      /* ---- customer profile drawer ---- */
+      var crdDrawer = null, crdBackdrop = null;
+      function openCrmDrawer() { if (crdDrawer) { crdDrawer.classList.add('open'); crdDrawer.setAttribute('aria-hidden', 'false'); } if (crdBackdrop) crdBackdrop.classList.add('open'); }
+      function closeCrmDrawer() { if (crdDrawer) { crdDrawer.classList.remove('open'); crdDrawer.setAttribute('aria-hidden', 'true'); } if (crdBackdrop) crdBackdrop.classList.remove('open'); }
+
+      var currentCustomer = null;
+      function openCustomer(id) {
+        set('cd-title', 'Customer');
+        set('cd-sub', 'Loading…');
+        setHtml('cd-body', '<div class="chart-empty">Loading customer…</div>');
+        openCrmDrawer();
+        api('/api/crm/customers/' + encodeURIComponent(id)).then(function (data) {
+          currentCustomer = data.customer;
+          renderCustomerProfile(data);
+        }).catch(function (e) {
+          setHtml('cd-body', '<div class="chart-empty">' + esc(e.message) + '</div>');
+        });
+      }
+
+      function renderCustomerProfile(data) {
+        var c = data.customer;
+        set('cd-title', c.name || 'Customer');
+        set('cd-sub', '#' + c.id + ' · ' + (c.phone || c.email || 'no contact') + ' · ' + (c.loc || 'no location'));
+
+        var orders = (data.orders || []).map(function (o) {
+          return '<tr data-goto-order="' + esc(o.id) + '" style="cursor:pointer;">' +
+            '<td>' + esc(o.id) + '</td>' +
+            '<td class="muted">' + day(o.createdAt) + '</td>' +
+            '<td class="right">' + money(o.amount) + '</td>' +
+            '<td><span class="status-pill ' + orderPill(o.status) + '">' + esc(o.status) + '</span></td></tr>';
+        }).join('') || '<tr><td colspan="4" class="muted">No linked orders (orders are matched by phone or name).</td></tr>';
+
+        var addresses = (data.addresses || []).map(function (a) {
+          return '<div class="insight-row"><span class="k">' + esc(a.label) + '</span><span class="v" style="text-align:right;font-weight:400;">' + esc(a.address) + '</span></div>';
+        }).join('') || '<div class="muted" style="font-size:12px;">No addresses on record.</div>';
+
+        var prods = (data.topProducts || []).map(function (p) {
+          return '<tr><td>' + esc(p.name) + '</td><td class="right">' + num(p.qty) + '</td><td class="right">' + money(p.revenue) + '</td></tr>';
+        }).join('') || '<tr><td colspan="3" class="muted">No product history.</td></tr>';
+
+        var refunds = (data.refunds || []).map(function (r) {
+          return '<tr><td>' + esc(r.orderId) + '</td><td class="right">' + money(r.amount) + '</td>' +
+            '<td><span class="status-pill ' + refundPill(r.status) + '">' + esc(r.status) + '</span></td></tr>';
+        }).join('') || '<tr><td colspan="3" class="muted">No refunds.</td></tr>';
+
+        setHtml('cd-body',
+          '<div class="drawer-section"><h3>Profile</h3><div class="kv">' +
+          rowKv('Name', esc0(c.name)) + rowKv('Phone', esc0(c.phone)) + rowKv('Email', esc0(c.email)) +
+          rowKv('Location', esc0(c.loc)) + rowKv('Customer since', esc0(c.since)) +
+          rowKv('Lifetime orders', num(c.orders)) + rowKv('Lifetime spend', money(c.spend)) +
+          rowKv('Status', '<span class="status-pill ' + (c.status === 'blocked' ? 'pill-blocked' : 'pill-active') + '">' + (c.status === 'blocked' ? 'Blocked' : 'Active') + '</span>') +
+          '</div><div class="drawer-actions" style="margin-top:12px;">' +
+          '<button class="btn btn-secondary" id="cd-toggle-status">' + (c.status === 'blocked' ? 'Re-activate customer' : 'Block customer') + '</button>' +
+          '</div></div>' +
+
+          '<div class="drawer-section"><h3>Segments</h3>' + segTags(c.segments) + '</div>' +
+
+          '<div class="drawer-section"><h3>Edit details</h3><div class="kv">' +
+          editKv('Name', 'cd-name', c.name) + editKv('Phone', 'cd-phone', c.phone) +
+          editKv('Email', 'cd-email', c.email) + editKv('Location', 'cd-loc', c.loc) +
+          '</div><div class="drawer-actions" style="margin-top:12px;"><button class="btn" id="cd-save">Save changes</button></div></div>' +
+
+          '<div class="drawer-section"><h3>Activity</h3><div class="kv">' +
+          rowKv('Linked orders', num(c.linkedOrders)) + rowKv('Cancelled orders', num(c.cancelledOrders)) +
+          rowKv('Last order', c.lastOrderAt ? dt(c.lastOrderAt) : '—') +
+          rowKv('Refunded amount', money(data.activity ? data.activity.refundedAmount : 0)) +
+          '</div></div>' +
+
+          '<div class="drawer-section"><h3>Orders</h3>' +
+          '<table class="drawer-items"><thead><tr><th>Order</th><th>Date</th><th class="right">Amount</th><th>Status</th></tr></thead><tbody>' + orders + '</tbody></table></div>' +
+
+          '<div class="drawer-section"><h3>Addresses</h3>' + addresses + '</div>' +
+
+          '<div class="drawer-section"><h3>Most purchased products</h3>' +
+          '<table class="drawer-items"><thead><tr><th>Product</th><th class="right">Qty</th><th class="right">Revenue</th></tr></thead><tbody>' + prods + '</tbody></table></div>' +
+
+          '<div class="drawer-section"><h3>Refunds</h3>' +
+          '<table class="drawer-items"><thead><tr><th>Order</th><th class="right">Amount</th><th>Status</th></tr></thead><tbody>' + refunds + '</tbody></table></div>' +
+
+          '<div class="drawer-section"><h3>Internal notes (admin only)</h3>' +
+          '<div style="white-space:pre-wrap;font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;">' +
+          (c.internalNotes ? esc(c.internalNotes) : '<span class="muted">No notes yet.</span>') + '</div>' +
+          '<textarea id="cd-note-input" rows="2" placeholder="Add an internal note…" style="' + INPUT_STYLE + '"></textarea>' +
+          '<div class="drawer-actions" style="margin-top:8px;"><button class="btn" id="cd-add-note">Add note</button></div></div>'
+        );
+
+        var save = el('cd-save');
+        if (save) save.addEventListener('click', function () { saveCustomer(c.id); });
+        var toggle = el('cd-toggle-status');
+        if (toggle) toggle.addEventListener('click', function () {
+          var next = (c.status === 'blocked') ? 'active' : 'blocked';
+          api('/api/crm/customers/' + encodeURIComponent(c.id), { method: 'PATCH', body: JSON.stringify({ status: next }) })
+            .then(function () { openCustomer(c.id); loadCustomers(); })
+            .catch(function (e) { alert(e.message); });
+        });
+        var addNote = el('cd-add-note');
+        if (addNote) addNote.addEventListener('click', function () { addCustomerNote(c.id); });
+
+        document.querySelectorAll('#cd-body tr[data-goto-order]').forEach(function (tr) {
+          tr.addEventListener('click', function () {
+            var oid = tr.getAttribute('data-goto-order');
+            closeCrmDrawer();
+            if (window.SWPhase1OpenOrder) window.SWPhase1OpenOrder(oid);
+          });
+        });
+      }
+
+      function saveCustomer(id) {
+        var body = {
+          name: valOf('cd-name'), phone: valOf('cd-phone'),
+          email: valOf('cd-email'), loc: valOf('cd-loc')
+        };
+        api('/api/crm/customers/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body) })
+          .then(function () { openCustomer(id); loadCustomers(); })
+          .catch(function (e) { alert(e.message); });
+      }
+
+      function addCustomerNote(id) {
+        var input = el('cd-note-input');
+        var note = input ? input.value.trim() : '';
+        if (!note) return;
+        api('/api/crm/customers/' + encodeURIComponent(id) + '/notes', { method: 'POST', body: JSON.stringify({ note: note }) })
+          .then(function () { openCustomer(id); })
+          .catch(function (e) { alert(e.message); });
+      }
+
+      function orderPill(status) {
+        var s = String(status || '');
+        if (s === 'Cancelled') return 'pill-cancelled';
+        if (s === 'Delivered') return 'pill-paid';
+        if (s === 'Shipped' || s === 'Out for Delivery' || s === 'Ready for Dispatch') return 'pill-dispatched';
+        if (s === 'Placed' || s === 'COD') return 'pill-cod';
+        return 'pill-pending';
+      }
+
+      function rowKv(k, v) { return '<div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>'; }
+      function editKv(label, id, value) {
+        return '<div class="k">' + esc(label) + '</div><div class="v"><input id="' + id + '" value="' + esc(value || '') + '" style="' + INPUT_STYLE + '"></div>';
+      }
+      function valOf(id) { var e = el(id); return e ? e.value.trim() : ''; }
+      function set(id, text) { var e = el(id); if (e) e.textContent = text; }
+      function setHtml(id, html) { var e = el(id); if (e) e.innerHTML = html; }
+
+      /* ==================== PAYMENTS & TRANSACTIONS ==================== */
+      var txn = { q: '', status: 'all', method: 'all', range: '30d', page: 1, pageSize: 25 };
+
+      function renderTxnMetrics(m) {
+        var host = el('txn-metrics');
+        if (!host) return;
+        var cards = [
+          { l: 'Collected (period)', v: money(m.collected), n: num(m.orderCount) + ' non-cancelled orders' },
+          { l: 'Online (Razorpay)', v: money(m.onlineCollected), n: 'card / UPI / netbanking' },
+          { l: 'Cash on delivery', v: money(m.codCollected), n: 'collected in cash' },
+          { l: 'Refunded', v: money(m.refunds), n: num(m.refundCount) + ' refund(s)' },
+          { l: 'Net collected', v: money(m.netCollected), n: 'collected − refunds' },
+          { l: 'Failed transactions', v: num(m.failedTransactions), n: 'awaiting retry', cls: m.failedTransactions ? 'bad' : '' }
+        ];
+        host.innerHTML = cards.map(function (c) {
+          return '<div class="metric-card ' + (c.cls || '') + '"><div class="l">' + c.l + '</div><div class="v">' + c.v + '</div><div class="n">' + c.n + '</div></div>';
+        }).join('');
+      }
+
+      function loadTransactions() {
+        var q = '?status=' + encodeURIComponent(txn.status) + '&method=' + encodeURIComponent(txn.method) +
+          '&range=' + encodeURIComponent(txn.range) + '&page=' + txn.page + '&pageSize=' + txn.pageSize;
+        if (txn.q) q += '&q=' + encodeURIComponent(txn.q);
+        return Promise.all([
+          api('/api/finance/transactions' + q),
+          api('/api/finance/summary?range=' + encodeURIComponent(txn.range))
+        ]).then(function (res) {
+          var data = res[0], summary = res[1];
+          renderTxnMetrics(summary.metrics);
+          var tbody = document.querySelector('#txn-table tbody');
+          var empty = el('txn-empty');
+          var rows = data.transactions || [];
+          tbody.innerHTML = rows.map(txnRowHtml).join('');
+          if (empty) empty.style.display = rows.length ? 'none' : 'block';
+          var pager = el('txn-pager');
+          if (pager) {
+            pager.innerHTML = pagerHtml(rows.length, data.total, data.page, data.pageSize);
+            pager.querySelectorAll('[data-pg]').forEach(function (b) {
+              b.addEventListener('click', function () {
+                if (b.disabled) return;
+                txn.page += b.getAttribute('data-pg') === 'next' ? 1 : -1;
+                loadTransactions();
+              });
+            });
+          }
+          setSubtitle(num(data.total) + ' transactions in range · ' + money(summary.metrics.netCollected) + ' net collected');
+        }).catch(function (e) {
+          document.querySelector('#txn-table tbody').innerHTML =
+            '<tr><td colspan="8" class="muted" style="padding:22px;">' + esc(e.message) + '</td></tr>';
+        });
+      }
+
+      function txnRowHtml(t) {
+        var refundable = t.status === 'successful';
+        return '<tr>' +
+          '<td class="num muted">' + esc(t.transactionId) + '</td>' +
+          '<td class="num muted">' + esc(t.orderId) + '</td>' +
+          '<td>' + esc(t.customer || 'Guest') + '</td>' +
+          '<td class="muted">' + day(t.date) + '</td>' +
+          '<td class="right num">' + money(t.amount) + '</td>' +
+          '<td class="muted">' + esc(t.method) + '</td>' +
+          '<td><span class="status-pill ' + txnPill(t.status) + '">' + esc(t.status) + '</span></td>' +
+          '<td>' + (refundable ? '<button class="chip" data-refund="' + esc(t.orderId) + '">Refund</button>' : '') + '</td>' +
+          '</tr>';
+      }
+
+      function txnPill(status) {
+        if (status === 'successful') return 'pill-successful';
+        if (status === 'failed') return 'pill-failed';
+        return 'pill-pending';
+      }
+      function refundPill(status) {
+        if (status === 'processed') return 'pill-processed';
+        if (status === 'failed') return 'pill-failed';
+        if (status === 'manual') return 'pill-manual';
+        return 'pill-pending';
+      }
+
+      /* ---- refund modal ---- */
+      var refundOrderId = null;
+      function openRefundModal(orderId) {
+        refundOrderId = orderId;
+        set('refund-sub', 'Loading order…');
+        setHtml('refund-body', '<div class="chart-empty">Loading…</div>');
+        el('refund-modal').classList.add('open');
+        Promise.all([
+          api('/api/finance/refunds'),
+          api('/api/finance/transactions?q=' + encodeURIComponent(orderId) + '&status=all&method=all&range=all&pageSize=200')
+        ]).then(function (res) {
+          var txns = (res[1].transactions || []).filter(function (x) { return String(x.orderId) === String(orderId); });
+          var t = txns[0];
+          var paid = (res[0].refunds || []).filter(function (r) { return String(r.orderId) === String(orderId) && (r.status === 'processed' || r.status === 'manual'); })
+            .reduce(function (s, r) { return s + Number(r.amount || 0); }, 0);
+          var orderAmount = t ? Number(t.amount) : 0;
+          var available = Math.max(orderAmount - paid, 0);
+          set('refund-sub', 'Order ' + orderId + ' · ' + (t ? t.customer : '') + ' · ' + (t ? t.method : ''));
+
+          if (available <= 0) {
+            setHtml('refund-body', '<div class="chart-empty">This order has no refundable balance (order ' + money(orderAmount) + ', already refunded ' + money(paid) + ').</div>');
+            el('refund-submit').disabled = true;
+            return;
+          }
+          el('refund-submit').disabled = false;
+          setHtml('refund-body',
+            '<div class="kv" style="margin-bottom:14px;">' +
+            rowKv('Order amount', money(orderAmount)) +
+            rowKv('Already refunded', money(paid)) +
+            rowKv('Refundable balance', money(available)) +
+            '</div>' +
+            '<div class="kv">' +
+            '<div class="k">Refund type</div><div class="v"><select id="rf-type" style="' + INPUT_STYLE + '">' +
+            '<option value="full">Full refund (' + money(available) + ')</option>' +
+            '<option value="partial">Partial refund</option></select></div>' +
+            '<div class="k">Amount (₹)</div><div class="v"><input id="rf-amount" type="number" min="0" step="0.01" value="' + available + '" disabled style="' + INPUT_STYLE + '"></div>' +
+            '<div class="k">Reason</div><div class="v"><input id="rf-reason" placeholder="e.g. Damaged in transit" maxlength="140" style="' + INPUT_STYLE + '"></div>' +
+            '<div class="k">Notes</div><div class="v"><textarea id="rf-notes" rows="2" placeholder="Optional internal note" style="' + INPUT_STYLE + '"></textarea></div>' +
+            '</div>' +
+            '<div class="muted" style="font-size:11.5px;margin-top:12px;">Online payments are refunded through Razorpay; cash-on-delivery refunds are recorded as manual settlements. The server prevents duplicate or over-limit refunds.</div>'
+          );
+          var typeSel = el('rf-type');
+          var amt = el('rf-amount');
+          if (typeSel && amt) typeSel.addEventListener('change', function () {
+            amt.disabled = typeSel.value === 'full';
+            if (typeSel.value === 'full') amt.value = available;
+          });
+        }).catch(function (e) {
+          setHtml('refund-body', '<div class="chart-empty">' + esc(e.message) + '</div>');
+          el('refund-submit').disabled = true;
+        });
+      }
+
+      function closeRefundModal() { el('refund-modal').classList.remove('open'); refundOrderId = null; }
+
+      function submitRefund() {
+        if (!refundOrderId) return;
+        var typeSel = el('rf-type');
+        var amt = el('rf-amount');
+        var reason = el('rf-reason');
+        var notes = el('rf-notes');
+        if (!typeSel) return;
+        var payload = {
+          orderId: refundOrderId,
+          type: typeSel.value,
+          reason: reason ? reason.value.trim() : '',
+          notes: notes ? notes.value.trim() : ''
+        };
+        if (typeSel.value === 'partial') payload.amount = Number(amt ? amt.value : 0);
+        var btn = el('refund-submit');
+        btn.disabled = true;
+        api('/api/finance/refunds', { method: 'POST', body: JSON.stringify(payload) })
+          .then(function (res) {
+            closeRefundModal();
+            alert('Refund recorded: ' + money(res.refund.amount) + ' (' + res.refund.status + ')');
+            refreshFinanceViews();
+          })
+          .catch(function (e) { alert('Refund failed: ' + e.message); })
+          .then(function () { btn.disabled = false; });
+      }
+
+      function refreshFinanceViews() {
+        var p = document.getElementById('page-payments');
+        if (p && p.classList.contains('active')) loadTransactions();
+        var r = document.getElementById('page-reports');
+        if (r && r.classList.contains('active')) loadReports();
+      }
+
+      /* ==================== FINANCIAL REPORTS ==================== */
+      var finRange = '30d';
+
+      function renderFinMetrics(m) {
+        var host = el('fin-metrics');
+        if (!host) return;
+        var cards = [
+          { l: 'Order value', v: money(m.grossSales), n: num(m.orderCount) + ' non-cancelled orders' },
+          { l: 'Collected', v: money(m.collected), n: 'payments captured' },
+          { l: 'Refunded', v: money(m.refunds), n: num(m.refundCount) + ' refund(s)' },
+          { l: 'Net collected', v: money(m.netCollected), n: 'collected − refunds' },
+          { l: 'Average order value', v: money(m.avgOrderValue), n: 'per non-cancelled order' },
+          { l: 'Cancelled orders', v: num(m.cancelledCount), n: 'excluded from revenue', cls: m.cancelledCount ? 'warn' : '' },
+          { l: 'Pending payments', v: num(m.pendingPayments), n: 'not yet captured', cls: m.pendingPayments ? 'warn' : '' },
+          { l: 'Failed transactions', v: num(m.failedTransactions), n: 'gateway failures', cls: m.failedTransactions ? 'bad' : '' }
+        ];
+        host.innerHTML = cards.map(function (c) {
+          return '<div class="metric-card ' + (c.cls || '') + '"><div class="l">' + c.l + '</div><div class="v">' + c.v + '</div><div class="n">' + c.n + '</div></div>';
+        }).join('');
+      }
+
+      function renderFinChannels(m) {
+        var host = el('fin-channels');
+        if (!host) return;
+        var total = Number(m.onlineCollected || 0) + Number(m.codCollected || 0);
+        var rows = [
+          { label: 'Online (Razorpay)', value: Number(m.onlineCollected || 0) },
+          { label: 'Cash on delivery', value: Number(m.codCollected || 0) }
+        ];
+        var max = Math.max(total, 1);
+        host.innerHTML = rows.map(function (r) {
+          var pct = Math.max(2, Math.round((r.value / max) * 100));
+          return '<div style="margin-bottom:10px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">' +
+            '<span style="color:var(--ink-soft);">' + r.label + '</span>' +
+            '<span style="font-weight:600;">' + money(r.value) + '</span></div>' +
+            '<div style="height:8px;background:var(--sage-bg);border-radius:4px;overflow:hidden;">' +
+            '<div style="height:100%;width:' + pct + '%;background:var(--olive);border-radius:4px;"></div></div></div>';
+        }).join('') + '<div class="insight-row" style="margin-top:6px;"><span class="k">Total collected</span><span class="v">' + money(total) + '</span></div>';
+      }
+
+      function loadReports() {
+        return Promise.all([
+          api('/api/finance/summary?range=' + encodeURIComponent(finRange)),
+          api('/api/finance/refunds')
+        ]).then(function (res) {
+          var summary = res[0], refunds = res[1];
+          renderFinMetrics(summary.metrics);
+          renderFinChannels(summary.metrics);
+
+          var nt = el('fin-notracked');
+          if (nt) {
+            var labels = { discounts: 'Discounts', deliveryCharges: 'Delivery charges', taxes: 'GST / taxes' };
+            var items = (summary.notTracked || []).map(function (k) {
+              return '<div class="insight-row"><span class="k">' + esc(labels[k] || k) + '</span><span class="v">Not tracked</span></div>';
+            }).join('');
+            nt.innerHTML = items + '<div class="muted" style="font-size:11.5px;margin-top:10px;">These fields are not stored in the current orders table, so they are reported as untracked rather than estimated.</div>';
+          }
+
+          var tbody = document.querySelector('#fin-refunds-table tbody');
+          var empty = el('fin-refunds-empty');
+          var list = refunds.refunds || [];
+          tbody.innerHTML = list.map(function (r) {
+            return '<tr><td class="muted">' + day(r.createdAt) + '</td>' +
+              '<td class="num muted">' + esc(r.orderId) + '</td>' +
+              '<td>' + esc(r.customer || '') + '</td>' +
+              '<td class="right num">' + money(r.amount) + '</td>' +
+              '<td class="muted">' + esc(r.type) + '</td>' +
+              '<td><span class="status-pill ' + refundPill(r.status) + '">' + esc(r.status) + '</span></td>' +
+              '<td class="muted">' + esc0(r.reason) + '</td></tr>';
+          }).join('');
+          if (empty) empty.style.display = list.length ? 'none' : 'block';
+          var note = el('fin-refunds-note');
+          if (note) note.textContent = money(refunds.totals.refunded) + ' refunded · ' + money(refunds.totals.pending) + ' pending';
+
+          setSubtitle('Financial performance · ' + (summary.range === 'all' ? 'all time' : summary.range));
+        }).catch(function (e) {
+          document.querySelector('#fin-refunds-table tbody').innerHTML =
+            '<tr><td colspan="7" class="muted" style="padding:22px;">' + esc(e.message) + '</td></tr>';
+        });
+      }
+
+      /* ==================== WIRING ==================== */
+      function wire() {
+        crdDrawer = el('crm-drawer');
+        crdBackdrop = el('crm-drawer-backdrop');
+
+        /* customers filters */
+        var search = el('crm-search');
+        if (search) search.addEventListener('input', debounce(function () { crm.q = search.value.trim(); crm.page = 1; loadCustomers(); }, 280));
+        var statusSel = el('crm-status');
+        if (statusSel) statusSel.addEventListener('change', function () { crm.status = statusSel.value; crm.page = 1; loadCustomers(); });
+        var sortSel = el('crm-sort');
+        if (sortSel) sortSel.addEventListener('change', function () { crm.sort = sortSel.value; crm.page = 1; loadCustomers(); });
+
+        var crmTable = el('crm-table');
+        if (crmTable) crmTable.addEventListener('click', function (e) {
+          var tr = e.target.closest('tr[data-customer-id]');
+          if (tr) openCustomer(tr.getAttribute('data-customer-id'));
+        });
+
+        /* crm drawer close */
+        var cdClose = el('cd-close');
+        if (cdClose) cdClose.addEventListener('click', closeCrmDrawer);
+        if (crdBackdrop) crdBackdrop.addEventListener('click', closeCrmDrawer);
+
+        /* transactions filters */
+        var txnSearch = el('txn-search');
+        if (txnSearch) txnSearch.addEventListener('input', debounce(function () { txn.q = txnSearch.value.trim(); txn.page = 1; loadTransactions(); }, 280));
+        var txnStatus = el('txn-status');
+        if (txnStatus) txnStatus.addEventListener('change', function () { txn.status = txnStatus.value; txn.page = 1; loadTransactions(); });
+        var txnMethod = el('txn-method');
+        if (txnMethod) txnMethod.addEventListener('change', function () { txn.method = txnMethod.value; txn.page = 1; loadTransactions(); });
+        var txnRange = el('txn-range');
+        if (txnRange) txnRange.querySelectorAll('.chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            txn.range = chip.getAttribute('data-range');
+            txn.page = 1;
+            txnRange.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            loadTransactions();
+          });
+        });
+        var txnTable = el('txn-table');
+        if (txnTable) txnTable.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-refund]');
+          if (b) openRefundModal(b.getAttribute('data-refund'));
+        });
+
+        /* refund modal */
+        var rClose = el('refund-close');
+        if (rClose) rClose.addEventListener('click', closeRefundModal);
+        var rCancel = el('refund-cancel');
+        if (rCancel) rCancel.addEventListener('click', closeRefundModal);
+        var rBackdrop = el('refund-modal');
+        if (rBackdrop) rBackdrop.addEventListener('click', function (e) { if (e.target === rBackdrop) closeRefundModal(); });
+        var rSubmit = el('refund-submit');
+        if (rSubmit) rSubmit.addEventListener('click', submitRefund);
+
+        /* reports range */
+        var finRangeEl = el('fin-range');
+        if (finRangeEl) finRangeEl.querySelectorAll('.chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            finRange = chip.getAttribute('data-range');
+            finRangeEl.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            loadReports();
+          });
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          var rm = el('refund-modal');
+          if (rm && rm.classList.contains('open')) closeRefundModal();
+          else closeCrmDrawer();
+        });
+      }
+
+      /* ---------------- public entry ---------------- */
+      window.SWPhase2 = {
+        enter: function (page) {
+          if (page === 'customers') loadCustomers();
+          else if (page === 'payments') loadTransactions();
+          else if (page === 'reports') loadReports();
+        }
+      };
+
+      wire();
+    })();
+  </script>
+
+  <!-- ===================== EVENTS (admin) ===================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      if (window.SWEvents) return;
+
+      var esc = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      };
+      var el = function (id) { return document.getElementById(id); };
+
+      function api(path, opts) {
+        return fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opts || {}))
+          .then(function (res) {
+            var type = res.headers.get('content-type') || '';
+            if (type.indexOf('application/json') === -1) throw new Error('Unexpected response (' + res.status + ')');
+            return res.json().then(function (data) {
+              if (!res.ok) throw new Error((data && data.error) || ('Request failed (' + res.status + ')'));
+              return data;
+            });
+          });
+      }
+
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      function fmtDate(ymd) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+        if (!m) return ymd || '';
+        return m[3] + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+      }
+      function fmtTime(t) {
+        var m = /^(\d{2}):(\d{2})$/.exec(String(t || ''));
+        if (!m) return '';
+        var h = Number(m[1]);
+        var ap = h >= 12 ? 'PM' : 'AM';
+        var h12 = h % 12; if (h12 === 0) h12 = 12;
+        return h12 + ':' + m[2] + ' ' + ap;
+      }
+      function fmtDateTime(v) {
+        if (!v) return '—';
+        try { return new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); }
+        catch (e) { return String(v); }
+      }
+
+      var eventsList = [];
+      var editingPosters = [];
+      var editingId = null;
+      var uploading = false;
+      var wired = false;
+
+      function metricCard(label, value) {
+        return '<div class="metric-card"><div class="l">' + esc(label) + '</div><div class="v">' + esc(String(value)) + '</div></div>';
+      }
+
+      function eventCardHtml(ev) {
+        var poster = ev.posters && ev.posters.length ? ev.posters[0] : '';
+        var thumb = poster
+          ? '<img class="thumb" src="' + esc(poster) + '" alt="">'
+          : '<div class="thumb-empty">No poster uploaded</div>';
+        var pill = !ev.published
+          ? '<span class="status-pill pill-draft">Draft</span>'
+          : (ev.status === 'upcoming'
+            ? '<span class="status-pill pill-upcoming">Upcoming</span>'
+            : '<span class="status-pill pill-past">Past</span>');
+        var time = [fmtTime(ev.startTime), fmtTime(ev.endTime)].filter(Boolean).join(' – ');
+        var n = (ev.posters ? ev.posters.length : 0);
+        var count = n + ' poster' + (n === 1 ? '' : 's') + ' · ' +
+          Number(ev.registrationCount || 0) + ' registration' + (Number(ev.registrationCount || 0) === 1 ? '' : 's');
+        return '<div class="event-admin-card" data-id="' + ev.id + '">' + thumb +
+          '<div class="body">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
+          '<h3>' + esc(ev.title) + '</h3>' + pill + '</div>' +
+          '<div class="meta">' +
+          '<span>Date: ' + esc(fmtDate(ev.date)) + '</span>' +
+          (time ? '<span>Time: ' + esc(time) + '</span>' : '') +
+          (ev.venue ? '<span>Venue: ' + esc(ev.venue) + '</span>' : '') +
+          '</div>' +
+          (ev.description ? '<div class="desc">' + esc(ev.description) + '</div>' : '') +
+          '<div class="foot">' +
+          '<span class="counts">' + esc(count) + '</span>' +
+          '<button class="btn btn-secondary" data-action="regs" type="button">Registrations</button>' +
+          '<button class="btn btn-secondary" data-action="edit" type="button">Edit</button>' +
+          '<button class="btn btn-danger" data-action="delete" type="button">Delete</button>' +
+          '</div></div></div>';
+      }
+
+      function fill(gridId, emptyId, list) {
+        var grid = el(gridId);
+        var empty = el(emptyId);
+        if (grid) grid.innerHTML = list.map(eventCardHtml).join('');
+        if (empty) empty.style.display = list.length ? 'none' : 'block';
+      }
+
+      function renderEvents() {
+        var upcoming = eventsList.filter(function (e) { return e.status === 'upcoming'; });
+        var past = eventsList.filter(function (e) { return e.status === 'past'; });
+        var totalRegs = eventsList.reduce(function (s, e) { return s + Number(e.registrationCount || 0); }, 0);
+        var drafts = eventsList.filter(function (e) { return !e.published; }).length;
+        var metrics = el('ev-metrics');
+        if (metrics) {
+          metrics.innerHTML =
+            metricCard('Upcoming events', upcoming.length) +
+            metricCard('Past events', past.length) +
+            metricCard('Registrations', totalRegs) +
+            metricCard('Drafts', drafts);
+        }
+        fill('ev-upcoming', 'ev-upcoming-empty', upcoming);
+        fill('ev-past', 'ev-past-empty', past);
+      }
+
+      function loadEvents() {
+        return api('/api/admin/events').then(function (d) {
+          eventsList = d.events || [];
+          renderEvents();
+        }).catch(function (e) {
+          var grid = el('ev-upcoming');
+          if (grid) grid.innerHTML = '<div class="poster-hint">' + esc(e.message) + '</div>';
+        });
+      }
+
+      function showMsg(text, kind) {
+        var m = el('ev-form-msg');
+        if (!m) return;
+        m.textContent = text || '';
+        m.className = 'form-msg' + (text ? ' show ' + (kind || '') : '');
+      }
+
+      function renderPosterEditor() {
+        var host = el('ev-posters');
+        if (!host) return;
+        var items = editingPosters.map(function (url, i) {
+          return '<div class="poster-edit-item"><img src="' + esc(url) + '" alt="">' +
+            '<button type="button" data-remove="' + i + '" aria-label="Remove poster">x</button></div>';
+        }).join('');
+        var add = '<label class="poster-add">' +
+          '<input type="file" id="ev-file-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple style="display:none;">' +
+          (uploading ? 'Uploading…' : '+ Add poster') + '</label>';
+        host.innerHTML = items + add;
+        host.querySelectorAll('[data-remove]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            editingPosters.splice(Number(b.getAttribute('data-remove')), 1);
+            renderPosterEditor();
+          });
+        });
+        var input = el('ev-file-input');
+        if (input) input.addEventListener('change', function () {
+          var files = Array.prototype.slice.call(input.files || []);
+          if (files.length) handleUploads(files);
+        });
+      }
+
+      function uploadPoster(file) {
+        return fetch('/api/admin/events/upload', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file
+        }).then(function (res) {
+          var type = res.headers.get('content-type') || '';
+          if (type.indexOf('application/json') === -1) throw new Error('Upload failed (' + res.status + ')');
+          return res.json().then(function (d) {
+            if (!res.ok) throw new Error((d && d.error) || 'Upload failed');
+            return d.url;
+          });
+        });
+      }
+
+      function handleUploads(files) {
+        uploading = true;
+        renderPosterEditor();
+        var chain = Promise.resolve();
+        files.forEach(function (file) {
+          chain = chain.then(function () {
+            return uploadPoster(file).then(function (url) { if (url) editingPosters.push(url); });
+          });
+        });
+        chain.then(function () {
+          uploading = false;
+          renderPosterEditor();
+        }).catch(function (e) {
+          uploading = false;
+          renderPosterEditor();
+          showMsg(e.message, 'err');
+        });
+      }
+
+      function openEditor(id) {
+        var form = el('event-form');
+        if (!form) return;
+        showMsg('');
+        form.reset();
+        editingId = id || null;
+        editingPosters = [];
+        var heading = 'Add event';
+        if (id) {
+          var ev = eventsList.filter(function (e) { return e.id === id; })[0];
+          if (ev) {
+            heading = 'Edit event';
+            form.elements.id.value = ev.id;
+            form.elements.title.value = ev.title || '';
+            form.elements.category.value = ev.category || 'community';
+            form.elements.date.value = ev.date || '';
+            form.elements.startTime.value = ev.startTime || '';
+            form.elements.endTime.value = ev.endTime || '';
+            form.elements.venue.value = ev.venue || '';
+            form.elements.description.value = ev.description || '';
+            form.elements.link.value = ev.link || '';
+            form.elements.published.checked = ev.published !== false;
+            editingPosters = (ev.posters || []).slice();
+          }
+        }
+        el('event-modal-title').textContent = heading;
+        renderPosterEditor();
+        el('event-modal').classList.add('open');
+      }
+
+      function closeEditor() {
+        var m = el('event-modal');
+        if (m) m.classList.remove('open');
+        editingId = null;
+        editingPosters = [];
+        uploading = false;
+      }
+
+      function saveEvent() {
+        var form = el('event-form');
+        if (!form) return;
+        var title = String(form.elements.title.value || '').trim();
+        var date = String(form.elements.date.value || '').trim();
+        if (!title) return showMsg('Please enter an event title.', 'err');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return showMsg('Please choose a valid event date.', 'err');
+        if (uploading) return showMsg('Please wait for the poster upload to finish.', 'err');
+        var linkVal = String(form.elements.link.value || '').trim();
+        if (linkVal && !/^https?:\/\//i.test(linkVal)) {
+          return showMsg('The drive link must start with http:// or https://', 'err');
+        }
+        var payload = {
+          title: title,
+          category: form.elements.category.value,
+          date: date,
+          startTime: form.elements.startTime.value,
+          endTime: form.elements.endTime.value,
+          venue: form.elements.venue.value,
+          description: form.elements.description.value,
+          link: linkVal,
+          published: form.elements.published.checked,
+          posters: editingPosters
+        };
+        var btn = el('ev-save-btn');
+        if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+        var done = function () { if (btn) { btn.disabled = false; btn.textContent = 'Save event'; } };
+        var req = editingId
+          ? api('/api/admin/events/' + editingId, { method: 'PUT', body: JSON.stringify(payload) })
+          : api('/api/admin/events', { method: 'POST', body: JSON.stringify(payload) });
+        req.then(function (d) {
+          eventsList = d.events || eventsList;
+          done();
+          closeEditor();
+          renderEvents();
+        }).catch(function (e) {
+          done();
+          showMsg(e.message, 'err');
+        });
+      }
+
+      function deleteEvent(id) {
+        var ev = eventsList.filter(function (e) { return e.id === id; })[0];
+        var name = ev ? ev.title : 'this event';
+        if (!window.confirm('Delete "' + name + '"? This also removes its posters and registrations.')) return;
+        api('/api/admin/events/' + id, { method: 'DELETE' }).then(function (d) {
+          eventsList = d.events || [];
+          renderEvents();
+        }).catch(function (e) { window.alert(e.message); });
+      }
+
+      function openRegs(id) {
+        var ev = eventsList.filter(function (e) { return e.id === id; })[0];
+        el('event-regs-title').textContent = ev ? ('Registrations — ' + ev.title) : 'Registrations';
+        el('event-regs-sub').textContent = ev ? (fmtDate(ev.date) + (ev.venue ? ' · ' + ev.venue : '')) : '—';
+        el('ev-regs-body').innerHTML = '<div class="poster-hint">Loading…</div>';
+        el('event-regs-modal').classList.add('open');
+        api('/api/admin/events/' + id + '/registrations').then(function (d) {
+          var rows = d.registrations || [];
+          if (!rows.length) {
+            el('ev-regs-body').innerHTML = '<div class="empty-state"><div class="t">No registrations yet</div>' +
+              '<div class="s">Registrations made on the storefront will appear here</div></div>';
+            return;
+          }
+          el('ev-regs-body').innerHTML =
+            '<table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Gender</th><th>Registered</th></tr></thead><tbody>' +
+            rows.map(function (r) {
+              return '<tr><td>' + esc(r.name) + '</td><td class="muted">' + esc(r.email) + '</td>' +
+                '<td class="muted">' + esc(r.phone) + '</td><td>' + esc(r.gender) + '</td>' +
+                '<td class="muted">' + esc(fmtDateTime(r.createdAt)) + '</td></tr>';
+            }).join('') + '</tbody></table>';
+        }).catch(function (e) {
+          el('ev-regs-body').innerHTML = '<div class="poster-hint">' + esc(e.message) + '</div>';
+        });
+      }
+
+      function closeRegs() {
+        var m = el('event-regs-modal');
+        if (m) m.classList.remove('open');
+      }
+
+      function wire() {
+        var addBtn = el('ev-add-btn');
+        if (addBtn) addBtn.addEventListener('click', function () { openEditor(null); });
+
+        var page = el('page-events');
+        if (page) page.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          var card = btn.closest('.event-admin-card');
+          if (!card) return;
+          var id = Number(card.getAttribute('data-id'));
+          var action = btn.getAttribute('data-action');
+          if (action === 'edit') openEditor(id);
+          else if (action === 'delete') deleteEvent(id);
+          else if (action === 'regs') openRegs(id);
+        });
+
+        var modalClose = el('ev-modal-close'); if (modalClose) modalClose.addEventListener('click', closeEditor);
+        var modalCancel = el('ev-modal-cancel'); if (modalCancel) modalCancel.addEventListener('click', closeEditor);
+        var backdrop = el('event-modal');
+        if (backdrop) backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeEditor(); });
+        var saveBtn = el('ev-save-btn'); if (saveBtn) saveBtn.addEventListener('click', saveEvent);
+
+        var regsClose = el('ev-regs-close'); if (regsClose) regsClose.addEventListener('click', closeRegs);
+        var regsBackdrop = el('event-regs-modal');
+        if (regsBackdrop) regsBackdrop.addEventListener('click', function (e) { if (e.target === regsBackdrop) closeRegs(); });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          var em = el('event-modal');
+          if (em && em.classList.contains('open')) { closeEditor(); return; }
+          var rm = el('event-regs-modal');
+          if (rm && rm.classList.contains('open')) closeRegs();
+        });
+      }
+
+      /* ---------------- public entry ---------------- */
+      window.SWEvents = {
+        enter: function () {
+          if (!wired) { wire(); wired = true; }
+          loadEvents();
+        }
+      };
     })();
   </script>
 

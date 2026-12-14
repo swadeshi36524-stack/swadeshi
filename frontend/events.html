@@ -108,6 +108,36 @@
       background: #f0f0f0;
     }
 
+    /* Section headings */
+    .section-head {
+      max-width: 1200px;
+      margin: 0 auto 26px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .section-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--event-green);
+      margin: 0;
+    }
+
+    .section-head .rule {
+      flex: 1;
+      height: 1px;
+      background: #e6e1d6;
+    }
+
+    .past-section {
+      padding-bottom: 60px;
+      background: #f6f3ec;
+      padding-top: 50px;
+      border-top: 1px solid rgba(0,0,0,0.05);
+    }
+
     /* Event Grid */
     .event-grid {
       display: grid;
@@ -116,6 +146,10 @@
       max-width: 1200px;
       margin: 0 auto 80px;
       padding: 0 20px;
+    }
+
+    .past-section .event-grid {
+      margin-bottom: 0;
     }
 
     .event-card {
@@ -139,11 +173,83 @@
 
     .event-card:hover { transform: translateY(-8px); }
 
+    .event-card.is-past { cursor: default; }
+    .event-card.is-past:hover { transform: none; }
+
     .card-media {
       height: 240px;
       position: relative;
       background: #eee;
+      overflow: hidden;
     }
+
+    /* Poster carousel */
+    .carousel-track {
+      position: absolute;
+      inset: 0;
+    }
+
+    .carousel-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .carousel-slide.active { opacity: 1; }
+
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.85);
+      color: #2A5C41;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: background 0.2s;
+    }
+
+    .carousel-nav:hover { background: #fff; }
+    .carousel-nav.prev { left: 10px; }
+    .carousel-nav.next { right: 10px; }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      z-index: 4;
+    }
+
+    .carousel-dots button {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(255,255,255,0.55);
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .carousel-dots button.active { background: #fff; }
 
     /* Date Badge */
     .date-badge {
@@ -176,10 +282,26 @@
       gap: 6px;
       backdrop-filter: blur(4px);
       background: rgba(0,0,0,0.3);
+      z-index: 3;
+    }
+
+    .past-ribbon {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(122, 80, 48, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      z-index: 3;
     }
 
     .card-content { padding: 30px; flex: 1; display: flex; flex-direction: column; }
-    
+
     .card-content h3 {
       font-family: 'Playfair Display', serif;
       font-size: 24px;
@@ -212,24 +334,6 @@
       margin-top: auto;
     }
 
-    .registered-users {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #444;
-    }
-
-    .user-avatars { display: flex; }
-    .user-avatars img {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid white;
-      margin-right: -8px;
-    }
-
     .btn-register {
       background: var(--event-green);
       color: white;
@@ -244,9 +348,59 @@
       gap: 8px;
       transition: background 0.3s;
       text-decoration: none;
+      font-family: inherit;
     }
 
-        .btn-register:hover { background: var(--event-green); }
+    .btn-register:hover { background: #1f4630; }
+
+    .btn-event-media {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: #111;
+      padding: 9px 18px;
+      border: 1.5px solid var(--event-green);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s, border-color 0.3s;
+      white-space: nowrap;
+    }
+
+    /* Black label on a white button by default; the label turns white only while
+       hovering/clicking, when the button fills with the theme green. */
+    .btn-event-media:hover,
+    .btn-event-media:focus,
+    .btn-event-media:active {
+      background: var(--event-green);
+      border-color: var(--event-green);
+      color: #fff;
+    }
+
+    .past-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #8a8574;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Section empty states */
+    .events-empty {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      padding: 40px 20px;
+      text-align: center;
+      color: #8a8574;
+      font-size: 15px;
+    }
+
+    .events-empty strong { display: block; color: var(--event-green); font-size: 18px; margin-bottom: 6px; }
 
     /* Poster Modal */
     .poster-modal-overlay {
@@ -280,6 +434,7 @@
       border-radius: 8px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.5);
       object-fit: contain;
+      display: block;
     }
 
     .poster-modal-close {
@@ -308,10 +463,119 @@
       transform: rotate(90deg);
     }
 
+    .poster-modal-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.9);
+      color: #2A5C41;
+      font-size: 26px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 1001;
+    }
+
+    .poster-modal-nav.prev { left: -60px; }
+    .poster-modal-nav.next { right: -60px; }
+
     @keyframes modalPop {
       from { transform: scale(0.8); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
+
+    /* Registration modal */
+    .register-modal {
+      background: var(--event-cream);
+      width: min(460px, 100%);
+      border-radius: 16px;
+      padding: 34px 30px 30px;
+      position: relative;
+      max-height: 92vh;
+      overflow: auto;
+      animation: modalPop 0.3s ease;
+    }
+
+    .register-modal h2 {
+      font-family: 'Playfair Display', serif;
+      color: var(--event-green);
+      font-size: 25px;
+      margin: 0 0 4px;
+    }
+
+    .register-modal .sub {
+      color: #777;
+      font-size: 13.5px;
+      margin-bottom: 22px;
+    }
+
+    .register-modal .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .register-modal label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #8a8574;
+    }
+
+    .register-modal input,
+    .register-modal select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #e0dccf;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: #333;
+      outline: none;
+    }
+
+    .register-modal input:focus,
+    .register-modal select:focus {
+      border-color: var(--event-green);
+      box-shadow: 0 0 0 3px rgba(42, 92, 65, 0.12);
+    }
+
+    .register-submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      border: none;
+      border-radius: 30px;
+      background: var(--event-green);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .register-submit:hover { background: #1f4630; }
+    .register-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .register-msg {
+      margin-top: 14px;
+      font-size: 13.5px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .register-msg.error { color: #a4392b; }
+    .register-msg.success { color: var(--event-green); font-weight: 600; }
 
     /* Features Bar */
     .features-bar {
@@ -351,6 +615,10 @@
     .feature-text strong { display: block; font-size: 15px; color: #111; }
     .feature-text span { font-size: 13px; color: #666; }
 
+    @media (max-width: 900px) {
+      .event-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
     @media (max-width: 768px) {
       .back-link { position: static; margin-bottom: 20px; padding: 0 20px; }
       .events-hero { padding-top: 20px; }
@@ -361,6 +629,9 @@
         width: 36px;
         height: 36px;
       }
+      .poster-modal-nav { width: 38px; height: 38px; font-size: 22px; }
+      .poster-modal-nav.prev { left: 4px; }
+      .poster-modal-nav.next { right: 4px; }
     }
   </style>
 </head>
@@ -376,10 +647,10 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:var(--event-green)"><path d="M17,8C15.34,8 14,9.34 14,11C14,12.66 15.34,14 17,14C18.66,14 20,12.66 20,11C20,9.34 18.66,8 17,8M8,7L2,14H22L16,7V2H8V7M11,4H13V7H11V4M2,16V18H22V16H2Z"/></svg>
       Our Events
     </div>
-    <h1>Wellness Events & Experiences</h1>
+    <h1>Wellness Events &amp; Experiences</h1>
     <p>Join us for inspiring sessions, workshops and community events to learn, heal and live a more natural life.</p>
 
-    <div class="filter-bar">
+    <div class="filter-bar" id="filterBar">
       <button class="filter-btn active" data-filter="all">All Events</button>
       <button class="filter-btn" data-filter="workshop">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
@@ -387,7 +658,7 @@
       </button>
       <button class="filter-btn" data-filter="yoga">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 6.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="8" r="3"/></svg>
-        Yoga & Wellness
+        Yoga &amp; Wellness
       </button>
       <button class="filter-btn" data-filter="natural">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -400,45 +671,21 @@
     </div>
   </header>
 
-  <main class="event-grid">
-    <!-- Swadeshi Goshala Vanabhojana -->
-    <div class="event-card" data-category="community" data-poster="/images/goshala-vanabhojana-poster.jpeg">
-            <div class="card-media" style="background-image: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.35)), url('/images/goshala-vanabhojana-poster.jpeg'); background-size: cover; background-position: center top;">
-        <div class="date-badge">
-          <span class="day">05</span>
-          <span class="month">Dec</span>
-          <span class="year">2026</span>
-        </div>
-        <div class="category-tag">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          Community
-        </div>
-      </div>
-      <div class="card-content">
-        <h3>Swadeshi Goshala Vanabhojana</h3>
-        <div class="event-details">
-          <div class="detail-item">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-            05 Dec 2026
-          </div>
-          <div class="detail-item">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            5:30 PM - 7:30 PM
-          </div>
-          <div class="detail-item" style="grid-column: span 2;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            Deshi Goshala, Jameel Pur, Kishan Gutta, Hyderabad
-          </div>
-        </div>
-        <p class="event-desc">A traditional picnic celebration with heritage foods, cultural games, devotional programs, and Ayurvedic wellness sessions. Experience spirituality, taste, health, and happiness all together.</p>
-        <div class="card-footer">
-          <div class="registered-users">
-            
-          <a href="https://forms.gle/meGYXQGrRcLZ2GnHA" target="_blank" rel="noopener noreferrer" class="btn-register" onclick="event.stopPropagation()">Register Now →</a>
-        </div>
-      </div>
+  <section id="upcomingSection">
+    <div class="section-head">
+      <h2>Upcoming Events</h2>
+      <div class="rule"></div>
     </div>
-  </main>
+    <main class="event-grid" id="upcomingGrid"><!-- populated by JS --></main>
+  </section>
+
+  <section class="past-section" id="pastSection" style="display:none;">
+    <div class="section-head">
+      <h2>Past Events</h2>
+      <div class="rule"></div>
+    </div>
+    <main class="event-grid" id="pastGrid"><!-- populated by JS --></main>
+  </section>
 
   <!-- Poster Modal -->
   <div class="poster-modal-overlay" id="posterModal">
@@ -446,7 +693,45 @@
       <button class="poster-modal-close" id="posterModalClose" aria-label="Close poster">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
+      <button class="poster-modal-nav prev" id="posterPrev" aria-label="Previous poster" style="display:none;">‹</button>
       <img id="posterModalImg" src="" alt="Event Poster">
+      <button class="poster-modal-nav next" id="posterNext" aria-label="Next poster" style="display:none;">›</button>
+    </div>
+  </div>
+
+  <!-- Registration Modal -->
+  <div class="poster-modal-overlay" id="registerModal">
+    <div class="register-modal">
+      <button class="poster-modal-close" id="registerClose" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <h2>Register for this Event</h2>
+      <div class="sub" id="registerEventName">—</div>
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label>Full name</label>
+          <input type="text" name="name" placeholder="Your full name" required>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label>Phone number</label>
+          <input type="tel" name="phone" placeholder="10-digit mobile number" required>
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <select name="gender" required>
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <button type="submit" class="register-submit" id="registerSubmit">Register Now</button>
+        <div class="register-msg" id="registerMsg"></div>
+      </form>
     </div>
   </div>
 
@@ -491,81 +776,368 @@
     </div>
   </footer>
 
+  <!-- Global App Configuration (must load before page scripts) -->
+  <script src="/app-config.js"></script>
+
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const filterBtns = document.querySelectorAll('.filter-btn');
-      const eventCards = document.querySelectorAll('.event-card');
-      const posterModal = document.getElementById('posterModal');
-      const posterModalImg = document.getElementById('posterModalImg');
-      const posterModalClose = document.getElementById('posterModalClose');
+    (function () {
+      'use strict';
 
-      // Filter functionality
-      filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          filterBtns.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
+      var API_BASE = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || window.location.origin;
 
-          const filterValue = btn.getAttribute('data-filter');
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var CATEGORY_LABELS = {
+        workshop: 'Workshops',
+        yoga: 'Yoga & Wellness',
+        natural: 'Natural Living',
+        community: 'Community'
+      };
+      var CATEGORY_ICONS = {
+        workshop: '<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>',
+        yoga: '<path d="M12 20s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 6.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="8" r="3"/>',
+        natural: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        community: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
+      };
 
-          eventCards.forEach(card => {
-            const cardCategory = card.getAttribute('data-category');
-            
-            if (filterValue === 'all' || filterValue === cardCategory) {
-              card.classList.remove('hidden');
-              setTimeout(() => {
-                card.style.display = 'flex';
-                card.style.opacity = '1';
-                card.style.transform = 'scale(1)';
-              }, 10);
-            } else {
-              card.style.opacity = '0';
-              card.style.transform = 'scale(0.95)';
-              setTimeout(() => {
-                card.classList.add('hidden');
-                card.style.display = 'none';
-              }, 400);
-            }
+      var events = { upcoming: [], past: [] };
+      var activeFilter = 'all';
+      var registerEventId = null;
+
+      var posterModal, posterModalImg, posterPrev, posterNext, registerModal, registerForm, registerMsg, registerSubmit;
+      var modalPosters = [];
+      var modalIndex = 0;
+
+      /* ---------------- helpers ---------------- */
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function posterUrl(u) {
+        if (!u) return '';
+        if (/^https?:|^data:/i.test(u)) return u;
+        return API_BASE + u;
+      }
+      function dateParts(d) {
+        var p = String(d || '').split('-');
+        return { y: p[0] || '', m: parseInt(p[1], 10) || 1, d: p[2] || '' };
+      }
+      function longDate(d) {
+        var p = dateParts(d);
+        return p.d + ' ' + MONTHS[p.m - 1] + ' ' + p.y;
+      }
+      function fmtTime(t) {
+        if (!t || !/^\d{2}:\d{2}$/.test(t)) return '';
+        var parts = t.split(':');
+        var h = parseInt(parts[0], 10);
+        var ampm = h >= 12 ? 'PM' : 'AM';
+        var h12 = h % 12; if (h12 === 0) h12 = 12;
+        return h12 + ':' + parts[1] + ' ' + ampm;
+      }
+      function timeRange(ev) {
+        var a = fmtTime(ev.startTime), b = fmtTime(ev.endTime);
+        if (a && b) return a + ' - ' + b;
+        return a || b || '';
+      }
+
+      var CAL_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>';
+      var CLOCK_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+      var PIN_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+
+      function mediaHtml(ev, isPast) {
+        var posters = (ev.posters || []).map(posterUrl).filter(Boolean);
+        var track;
+        var nav = '';
+        var dots = '';
+        if (posters.length === 0) {
+          track = '<div class="carousel-slide active" style="background:#e8e4da;"></div>';
+        } else if (posters.length === 1) {
+          track = '<img class="carousel-slide active" src="' + esc(posters[0]) + '" alt="' + esc(ev.title) + '">';
+        } else {
+          track = posters.map(function (u, i) {
+            return '<img class="carousel-slide' + (i === 0 ? ' active' : '') + '" data-index="' + i + '" src="' + esc(u) + '" alt="' + esc(ev.title) + ' poster ' + (i + 1) + '">';
+          }).join('');
+          nav = '<button class="carousel-nav prev" type="button" aria-label="Previous poster">‹</button>' +
+            '<button class="carousel-nav next" type="button" aria-label="Next poster">›</button>';
+          dots = '<div class="carousel-dots">' + posters.map(function (u, i) {
+            return '<button type="button" data-dot="' + i + '" class="' + (i === 0 ? 'active' : '') + '" aria-label="Poster ' + (i + 1) + '"></button>';
+          }).join('') + '</div>';
+        }
+        var badge = dateParts(ev.date);
+        var cat = ev.category || 'community';
+        return '<div class="card-media">' +
+          '<div class="carousel-track">' + track + '</div>' +
+          nav + dots +
+          '<div class="date-badge"><span class="day">' + esc(badge.d) + '</span><span class="month">' + esc(MONTHS[badge.m - 1]) + '</span><span class="year">' + esc(badge.y) + '</span></div>' +
+          (isPast ? '<div class="past-ribbon">Past</div>' : '') +
+          '<div class="category-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">' + (CATEGORY_ICONS[cat] || CATEGORY_ICONS.community) + '</svg> ' + esc(CATEGORY_LABELS[cat] || 'Event') + '</div>' +
+          '</div>';
+      }
+
+      function cardHtml(ev, isPast) {
+        var time = timeRange(ev);
+        var venue = ev.venue ? '<div class="detail-item" style="grid-column: span 2;">' + PIN_ICON + esc(ev.venue) + '</div>' : '';
+        var desc = ev.description ? '<p class="event-desc">' + esc(ev.description) + '</p>' : '';
+        var hasEventLink = isPast && ev.link && /^https?:\/\//i.test(ev.link);
+        var footer = isPast
+          ? '<div class="card-footer"><span class="past-badge">' + CAL_ICON + ' Event concluded</span>' +
+            (hasEventLink
+              ? '<a class="btn-event-media" href="' + esc(ev.link) + '" target="_blank" rel="noopener noreferrer">Photos &amp; Videos →</a>'
+              : '') +
+            '</div>'
+          : '<div class="card-footer"><button type="button" class="btn-register" data-register="' + ev.id + '">Register Now →</button></div>';
+        return '<div class="event-card' + (isPast ? ' is-past' : '') + '" data-category="' + esc(ev.category) + '" data-event-id="' + ev.id + '">' +
+          mediaHtml(ev, isPast) +
+          '<div class="card-content">' +
+            '<h3>' + esc(ev.title) + '</h3>' +
+            '<div class="event-details">' +
+              '<div class="detail-item">' + CAL_ICON + esc(longDate(ev.date)) + '</div>' +
+              (time ? '<div class="detail-item">' + CLOCK_ICON + esc(time) + '</div>' : '') +
+              venue +
+            '</div>' +
+            desc +
+            footer +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderUpcoming() {
+        var grid = document.getElementById('upcomingGrid');
+        var list = events.upcoming.filter(function (ev) {
+          return activeFilter === 'all' || ev.category === activeFilter;
+        });
+        if (!events.upcoming.length) {
+          grid.innerHTML = '';
+          grid.insertAdjacentHTML('afterend', '');
+          showEmpty(grid, 'No upcoming events right now', 'New events will appear here as soon as they are announced.');
+          return;
+        }
+        clearEmpty(grid);
+        if (!list.length) {
+          grid.innerHTML = '';
+          showEmpty(grid, 'No events in this category', 'Try a different filter to see more events.');
+          return;
+        }
+        grid.innerHTML = list.map(function (ev) { return cardHtml(ev, false); }).join('');
+        wireCards(grid, false);
+      }
+
+      function renderPast() {
+        var section = document.getElementById('pastSection');
+        var grid = document.getElementById('pastGrid');
+        if (!events.past.length) {
+          section.style.display = 'none';
+          return;
+        }
+        section.style.display = 'block';
+        grid.innerHTML = events.past.map(function (ev) { return cardHtml(ev, true); }).join('');
+        wireCards(grid, true);
+      }
+
+      function showEmpty(grid, title, sub) {
+        var existing = grid.nextElementSibling;
+        if (existing && existing.classList && existing.classList.contains('events-empty')) {
+          existing.innerHTML = '<strong>' + esc(title) + '</strong>' + esc(sub);
+          return;
+        }
+        var div = document.createElement('div');
+        div.className = 'events-empty';
+        div.innerHTML = '<strong>' + esc(title) + '</strong>' + esc(sub);
+        grid.parentNode.insertBefore(div, grid.nextSibling);
+      }
+      function clearEmpty(grid) {
+        var existing = grid.nextElementSibling;
+        if (existing && existing.classList && existing.classList.contains('events-empty')) existing.remove();
+      }
+
+      /* ---------------- card interactions ---------------- */
+      function wireCards(container, isPast) {
+        container.querySelectorAll('.event-card').forEach(function (card) {
+          var slides = card.querySelectorAll('.carousel-slide');
+          var dots = card.querySelectorAll('.carousel-dots button');
+          var idx = 0;
+
+          function show(i) {
+            if (slides.length < 2) return;
+            idx = (i + slides.length) % slides.length;
+            slides.forEach(function (s, k) { s.classList.toggle('active', k === idx); });
+            dots.forEach(function (d, k) { d.classList.toggle('active', k === idx); });
+          }
+
+          var prev = card.querySelector('.carousel-nav.prev');
+          var next = card.querySelector('.carousel-nav.next');
+          if (prev) prev.addEventListener('click', function (e) { e.stopPropagation(); show(idx - 1); });
+          if (next) next.addEventListener('click', function (e) { e.stopPropagation(); show(idx + 1); });
+          dots.forEach(function (d, k) {
+            d.addEventListener('click', function (e) { e.stopPropagation(); show(k); });
           });
+
+          // Open the enlarged poster when the media is clicked.
+          var media = card.querySelector('.card-media');
+          var ev = findEvent(Number(card.getAttribute('data-event-id')));
+          if (media && ev) {
+            media.addEventListener('click', function (e) {
+              if (e.target.closest('.carousel-nav') || e.target.closest('.carousel-dots')) return;
+              openPoster(ev, idx);
+            });
+          }
         });
-      });
 
-      // Open poster modal when clicking anywhere on the card (except the Register button)
-      eventCards.forEach(card => {
-        card.addEventListener('click', (e) => {
-          const posterSrc = card.getAttribute('data-poster');
-          if (!posterSrc) return;
-          posterModalImg.src = posterSrc;
-          posterModalImg.alt = card.querySelector('h3')?.textContent || 'Event Poster';
-          posterModal.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        });
-      });
-
-      // Close modal on close button click
-      posterModalClose.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closePosterModal();
-      });
-
-      // Close modal when clicking the overlay (outside the image)
-      posterModal.addEventListener('click', (e) => {
-        if (e.target === posterModal) {
-          closePosterModal();
+        if (!isPast) {
+          container.querySelectorAll('[data-register]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var ev = findEvent(Number(btn.getAttribute('data-register')));
+              if (ev) openRegister(ev);
+            });
+          });
         }
-      });
+      }
 
-      // Close modal on Escape key
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && posterModal.classList.contains('active')) {
-          closePosterModal();
-        }
-      });
+      function findEvent(id) {
+        var all = events.upcoming.concat(events.past);
+        for (var i = 0; i < all.length; i++) { if (all[i].id === id) return all[i]; }
+        return null;
+      }
 
-      function closePosterModal() {
+      /* ---------------- poster modal ---------------- */
+      function openPoster(ev, index) {
+        modalPosters = (ev.posters || []).map(posterUrl).filter(Boolean);
+        if (!modalPosters.length) return;
+        modalIndex = index || 0;
+        renderPosterModal(ev.title);
+        posterModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      function renderPosterModal(title) {
+        posterModalImg.src = modalPosters[modalIndex];
+        posterModalImg.alt = title || 'Event Poster';
+        var multi = modalPosters.length > 1;
+        posterPrev.style.display = multi ? 'flex' : 'none';
+        posterNext.style.display = multi ? 'flex' : 'none';
+      }
+      function closePoster() {
         posterModal.classList.remove('active');
         document.body.style.overflow = '';
       }
-    });
+
+      /* ---------------- registration modal ---------------- */
+      function openRegister(ev) {
+        registerEventId = ev.id;
+        document.getElementById('registerEventName').textContent = ev.title;
+        registerForm.reset();
+        registerMsg.textContent = '';
+        registerMsg.className = 'register-msg';
+        registerSubmit.disabled = false;
+        registerSubmit.textContent = 'Register Now';
+        registerModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeRegister() {
+        registerModal.classList.remove('active');
+        document.body.style.overflow = '';
+        registerEventId = null;
+      }
+
+      function submitRegister(e) {
+        e.preventDefault();
+        if (registerEventId == null) return;
+        var name = registerForm.name.value.trim();
+        var email = registerForm.email.value.trim();
+        var phone = registerForm.phone.value.trim();
+        var gender = registerForm.gender.value;
+        if (name.length < 2) return showMsg('Please enter your full name.', true);
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showMsg('Please enter a valid email address.', true);
+        if (phone.replace(/\D/g, '').length < 10) return showMsg('Please enter a valid phone number.', true);
+        if (!gender) return showMsg('Please select a gender.', true);
+
+        registerSubmit.disabled = true;
+        registerSubmit.textContent = 'Registering…';
+        registerMsg.className = 'register-msg';
+
+        fetch(API_BASE + '/api/events/' + registerEventId + '/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, email: email, phone: phone, gender: gender })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok) throw new Error((data && data.error) || 'Could not complete registration.');
+            return data;
+          });
+        }).then(function () {
+          registerForm.reset();
+          showMsg('Thank you, ' + name + '! Your registration has been received.', false);
+          registerSubmit.textContent = 'Registered ✓';
+        }).catch(function (err) {
+          showMsg(err.message || 'Something went wrong. Please try again.', true);
+          registerSubmit.disabled = false;
+          registerSubmit.textContent = 'Register Now';
+        });
+      }
+      function showMsg(text, isError) {
+        registerMsg.textContent = text;
+        registerMsg.className = 'register-msg ' + (isError ? 'error' : 'success');
+      }
+
+      /* ---------------- filters ---------------- */
+      function wireFilters() {
+        document.querySelectorAll('#filterBar .filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('#filterBar .filter-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            activeFilter = btn.getAttribute('data-filter');
+            renderUpcoming();
+          });
+        });
+      }
+
+      /* ---------------- load & init ---------------- */
+      function loadEvents() {
+        return fetch(API_BASE + '/api/events', { cache: 'no-store' })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            events.upcoming = Array.isArray(data && data.upcoming) ? data.upcoming : [];
+            events.past = Array.isArray(data && data.past) ? data.past : [];
+          })
+          .catch(function () {
+            events.upcoming = [];
+            events.past = [];
+          });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        posterModal = document.getElementById('posterModal');
+        posterModalImg = document.getElementById('posterModalImg');
+        posterPrev = document.getElementById('posterPrev');
+        posterNext = document.getElementById('posterNext');
+        registerModal = document.getElementById('registerModal');
+        registerForm = document.getElementById('registerForm');
+        registerMsg = document.getElementById('registerMsg');
+        registerSubmit = document.getElementById('registerSubmit');
+
+        wireFilters();
+
+        document.getElementById('posterModalClose').addEventListener('click', function (e) { e.stopPropagation(); closePoster(); });
+        posterPrev.addEventListener('click', function (e) { e.stopPropagation(); modalIndex = (modalIndex - 1 + modalPosters.length) % modalPosters.length; renderPosterModal(); });
+        posterNext.addEventListener('click', function (e) { e.stopPropagation(); modalIndex = (modalIndex + 1) % modalPosters.length; renderPosterModal(); });
+        posterModal.addEventListener('click', function (e) { if (e.target === posterModal) closePoster(); });
+
+        document.getElementById('registerClose').addEventListener('click', closeRegister);
+        registerModal.addEventListener('click', function (e) { if (e.target === registerModal) closeRegister(); });
+        registerForm.addEventListener('submit', submitRegister);
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          if (posterModal.classList.contains('active')) closePoster();
+          else if (registerModal.classList.contains('active')) closeRegister();
+        });
+
+        loadEvents().then(function () {
+          renderUpcoming();
+          renderPast();
+        });
+      });
+    })();
   </script>
 
 </body>

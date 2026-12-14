@@ -9,6 +9,8 @@ const crypto = require('crypto');
 const pool = require('./db');
 const razorpay = require("./razorpay");
 const { handleWhatsAppWebhook } = require('./whatsapp-bot');
+const { ensureAdminSchema } = require('./admin-schema');
+const { handleAdminApi, normalizeStatus, canTransition, recordStatusChange, adjustStock } = require('./admin-api');
 
 // Customer authentication utilities
 const { hashPassword, verifyPassword, createCustomerToken, verifyCustomerToken, getGoogleTokens, getGoogleUser } = require('./auth');
@@ -128,6 +130,8 @@ const MAX_ORDER_REQS = 10;
 // /api/auth/google just redirects to Google — it's not a credential-guessing
 // target like /api/login, so it gets its own, more generous bucket.
 const MAX_GOOGLE_AUTH_REQS = 30;
+// Event signups are public and lightweight, so they get their own bucket.
+const MAX_EVENT_REQS = 20;
 
 function applySecurityHeaders(res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -164,6 +168,9 @@ function sendJson(res, statusCode, payload) {
     'Expires': '0'
   });
   res.end(JSON.stringify(payload));
+  // Return true so callers (notably the admin-api dispatcher) can detect that a
+  // response was sent and stop further fall-through processing.
+  return true;
 }
 
 function sendText(res, statusCode, text, contentType) {
@@ -194,6 +201,13 @@ function getSession(req) {
   const token = cookies.swadeshi_admin_session;
   if (!token) return null;
   return sessions.get(token) || null;
+}
+
+// Identity of the signed-in admin, used for audit trails (stock movements,
+// order status history, internal notes). Falls back to a generic label.
+function getAdminName(req) {
+  const session = getSession(req);
+  return (session && session.username) || 'admin';
 }
 
 function requireAdmin(req, res) {
@@ -339,12 +353,27 @@ function normalizeImages(value) {
     .filter(Boolean);
 }
 
+function numericOrNull(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function slugifyProduct(name) {
+  return String(name || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function normalizeProduct(input) {
   const images = normalizeImages(input.images || input.image || input.image_url || '');
   const name = String(input.name || input.title || 'Product').trim();
   const category = String(input.cat || input.category || input.catLabel || 'cosmetic').trim();
+  const id = String(input.id || input.sku || `SWD-${Date.now()}`);
   return {
-    id: String(input.id || `SWD-${Date.now()}`),
+    id,
     name,
     title: String(input.title || name),
     cat: category,
@@ -363,7 +392,24 @@ function normalizeProduct(input) {
     color: String(input.color || '#8a9a52'),
     initials: String(input.initials || ''),
     featured: input.featured !== false,
-    active: input.active !== false
+    active: input.active !== false,
+    // ---- Phase 1 admin fields (all optional, additive) ----
+    sku: String(input.sku || id),
+    barcode: String(input.barcode || ''),
+    subcategory: String(input.subcategory || ''),
+    slug: String(input.slug || slugifyProduct(name)),
+    shortDescription: String(input.shortDescription || input.short_description || ''),
+    cost: Number(input.cost || 0),
+    minStock: Number(input.minStock != null ? input.minStock : (input.min_stock != null ? input.min_stock : 5)),
+    weight: numericOrNull(input.weight),
+    packSize: String(input.packSize || input.pack_size || input.telugu || ''),
+    videoUrl: String(input.videoUrl || input.video_url || ''),
+    seoTitle: String(input.seoTitle || input.seo_title || ''),
+    seoDescription: String(input.seoDescription || input.seo_description || ''),
+    purchaseDisabled: input.purchaseDisabled === true || input.purchase_disabled === true,
+    bestseller: input.bestseller === true,
+    newArrival: input.newArrival === false || input.new_arrival === false ? false : true,
+    availableFrom: input.availableFrom || input.available_from || null
   };
 }
 
@@ -439,7 +485,24 @@ function rowToProduct(row) {
     color: row.color,
     initials: row.initials,
     featured: row.featured,
-    active: row.active
+    active: row.active,
+    // ---- Phase 1 admin fields ----
+    sku: row.sku || row.id,
+    barcode: row.barcode || '',
+    subcategory: row.subcategory || '',
+    slug: row.slug || '',
+    shortDescription: row.short_description || '',
+    cost: Number(row.cost || 0),
+    minStock: row.min_stock == null ? 5 : Number(row.min_stock),
+    weight: row.weight == null ? null : Number(row.weight),
+    packSize: row.pack_size || '',
+    videoUrl: row.video_url || '',
+    seoTitle: row.seo_title || '',
+    seoDescription: row.seo_description || '',
+    purchaseDisabled: row.purchase_disabled === true,
+    bestseller: row.bestseller === true,
+    newArrival: row.new_arrival !== false,
+    availableFrom: row.available_from || null
   };
 }
 
@@ -479,6 +542,43 @@ function rowToCustomer(row) {
 async function fetchAllProducts() {
   const { rows } = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
   return rows.map(rowToProduct);
+}
+
+/**
+ * Attach each product's active pack-size variants to the product objects.
+ * Display-only for the storefront: checkout still prices from products.price/stock,
+ * so this only surfaces the available pack sizes (and their prices) to customers.
+ */
+async function attachActiveVariants(products) {
+  if (!products.length) return products;
+  const ids = products.map(p => String(p.id));
+  const { rows } = await pool.query(
+    `SELECT id, product_id, sku, pack_size, price, mrp, stock, weight, is_default
+       FROM product_variants
+      WHERE active = TRUE AND product_id = ANY($1::text[])
+      ORDER BY product_id, price ASC`,
+    [ids]
+  );
+  const byProduct = new Map();
+  for (const r of rows) {
+    const pid = String(r.product_id);
+    const list = byProduct.get(pid) || [];
+    list.push({
+      id: r.id,
+      sku: r.sku,
+      packSize: r.pack_size || '',
+      price: Number(r.price),
+      mrp: r.mrp == null ? null : Number(r.mrp),
+      stock: Number(r.stock || 0),
+      weight: r.weight == null ? null : Number(r.weight),
+      isDefault: r.is_default === true
+    });
+    byProduct.set(pid, list);
+  }
+  for (const p of products) {
+    p.variants = byProduct.get(String(p.id)) || [];
+  }
+  return products;
 }
 
 async function fetchAllOrders() {
@@ -575,6 +675,16 @@ async function ensureCategoriesTable() {
     GROUP BY cat
     ON CONFLICT (id) DO NOTHING;
   `);
+  // Real catalogue categories the laptop nav pins. Created once so the storefront
+  // can rely on them; they stay fully manageable from the admin panel afterwards.
+  await pool.query(`
+    INSERT INTO categories (id, label) VALUES
+      ('desi-rice', 'Desi rice'),
+      ('cereal-pulses', 'Cereal Pulses'),
+      ('dryfruits', 'Dryfruits'),
+      ('hair-care', 'Hair care')
+    ON CONFLICT (id) DO NOTHING;
+  `);
   categoriesTableReady = true;
 }
 
@@ -583,8 +693,12 @@ async function upsertProduct(product) {
     `INSERT INTO products
        (id, name, title, cat, cat_label, telugu, price, old_price, discount,
         stock, rating, seller, delivery, description, image, images, color,
-        initials, featured, active, updated_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20, now())
+        initials, featured, active, sku, barcode, subcategory, slug,
+        short_description, cost, min_stock, weight, pack_size, video_url,
+        seo_title, seo_description, purchase_disabled, bestseller, new_arrival,
+        available_from, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
+             $21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36, now())
      ON CONFLICT (id) DO UPDATE SET
        name = EXCLUDED.name, title = EXCLUDED.title, cat = EXCLUDED.cat,
        cat_label = EXCLUDED.cat_label, telugu = EXCLUDED.telugu, price = EXCLUDED.price,
@@ -592,14 +706,27 @@ async function upsertProduct(product) {
        rating = EXCLUDED.rating, seller = EXCLUDED.seller, delivery = EXCLUDED.delivery,
        description = EXCLUDED.description, image = EXCLUDED.image, images = EXCLUDED.images,
        color = EXCLUDED.color, initials = EXCLUDED.initials, featured = EXCLUDED.featured,
-       active = EXCLUDED.active, updated_at = now()
+       active = EXCLUDED.active, sku = EXCLUDED.sku, barcode = EXCLUDED.barcode,
+       subcategory = EXCLUDED.subcategory, slug = EXCLUDED.slug,
+       short_description = EXCLUDED.short_description, cost = EXCLUDED.cost,
+       min_stock = EXCLUDED.min_stock, weight = EXCLUDED.weight,
+       pack_size = EXCLUDED.pack_size, video_url = EXCLUDED.video_url,
+       seo_title = EXCLUDED.seo_title, seo_description = EXCLUDED.seo_description,
+       purchase_disabled = EXCLUDED.purchase_disabled, bestseller = EXCLUDED.bestseller,
+       new_arrival = EXCLUDED.new_arrival, available_from = EXCLUDED.available_from,
+       updated_at = now()
      RETURNING *`,
     [
       product.id, product.name, product.title, product.cat, product.catLabel,
       product.telugu, product.price, product.oldPrice, product.discount,
       product.stock, product.rating, product.seller, product.delivery,
       product.description, product.image, JSON.stringify(product.images),
-      product.color, product.initials, product.featured, product.active
+      product.color, product.initials, product.featured, product.active,
+      product.sku, product.barcode, product.subcategory, product.slug,
+      product.shortDescription, product.cost, product.minStock, product.weight,
+      product.packSize, product.videoUrl, product.seoTitle, product.seoDescription,
+      product.purchaseDisabled, product.bestseller, product.newArrival,
+      product.availableFrom
     ]
   );
   return rowToProduct(rows[0]);
@@ -615,14 +742,23 @@ async function replaceAllProducts(productList) {
         `INSERT INTO products
            (id, name, title, cat, cat_label, telugu, price, old_price, discount,
             stock, rating, seller, delivery, description, image, images, color,
-            initials, featured, active)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
+            initials, featured, active, sku, barcode, subcategory, slug,
+            short_description, cost, min_stock, weight, pack_size, video_url,
+            seo_title, seo_description, purchase_disabled, bestseller, new_arrival,
+            available_from)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
+                 $21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36)`,
         [
           product.id, product.name, product.title, product.cat, product.catLabel,
           product.telugu, product.price, product.oldPrice, product.discount,
           product.stock, product.rating, product.seller, product.delivery,
           product.description, product.image, JSON.stringify(product.images),
-          product.color, product.initials, product.featured, product.active
+          product.color, product.initials, product.featured, product.active,
+          product.sku, product.barcode, product.subcategory, product.slug,
+          product.shortDescription, product.cost, product.minStock, product.weight,
+          product.packSize, product.videoUrl, product.seoTitle, product.seoDescription,
+          product.purchaseDisabled, product.bestseller, product.newArrival,
+          product.availableFrom
         ]
       );
     }
@@ -914,6 +1050,18 @@ const server = http.createServer(async (req, res) => {
 
   try {
 
+    // ---- admin management APIs (variants, inventory, dashboard, order detail) ----
+    // Delegated to a dedicated module so the core server stays readable. It
+    // returns true when it handled the request; otherwise we fall through.
+    const handledByAdminApi = await handleAdminApi({
+      req,
+      res,
+      pathname,
+      method: req.method,
+      requestUrl,
+      deps: { pool, sendJson, readBody, requireAdmin, getAdminName }
+    });
+    if (handledByAdminApi) return;
 
     // ---- auth ----
     if (pathname === '/api/auth/google' && req.method === 'GET') {
@@ -1087,6 +1235,94 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, categories);
     }
 
+    // ---- events (public storefront) ----
+    // The events page reads this so anything the admin publishes shows up
+    // automatically. Events whose date has already passed are grouped under
+    // "past", so the storefront only promotes upcoming events.
+    if (pathname === '/api/events' && req.method === 'GET') {
+      await ensureAdminSchema();
+      const { rows } = await pool.query(
+        `SELECT id, title, category, to_char(event_date, 'YYYY-MM-DD') AS event_date,
+                start_time, end_time, venue, description, event_link
+           FROM events
+          WHERE published = true
+          ORDER BY event_date ASC, start_time ASC`
+      );
+      const ids = rows.map((r) => r.id);
+      const postersByEvent = {};
+      if (ids.length) {
+        const pres = await pool.query(
+          `SELECT event_id, image_url FROM event_posters
+            WHERE event_id = ANY($1::int[]) ORDER BY sort_order ASC, id ASC`,
+          [ids]
+        );
+        pres.rows.forEach((p) => {
+          (postersByEvent[p.event_id] = postersByEvent[p.event_id] || []).push(p.image_url);
+        });
+      }
+      const now = new Date();
+      const today = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+      const upcoming = [];
+      const past = [];
+      rows.forEach((r) => {
+        const ev = {
+          id: r.id,
+          title: r.title,
+          category: r.category || 'community',
+          date: r.event_date,
+          startTime: r.start_time || '',
+          endTime: r.end_time || '',
+          venue: r.venue || '',
+          description: r.description || '',
+          link: r.event_link || '',
+          posters: postersByEvent[r.id] || []
+        };
+        (ev.date >= today ? upcoming : past).push(ev);
+      });
+      return sendJson(res, 200, { ok: true, today, upcoming, past });
+    }
+
+    // In-page event registration (Name / Email / Phone / Gender).
+    if (pathname.startsWith('/api/events/') && pathname.endsWith('/register') && req.method === 'POST') {
+      if (!checkRateLimit(req, 'event_register', MAX_EVENT_REQS, WINDOW_MS)) {
+        return sendJson(res, 429, { error: 'Too many requests. Please try again later.' });
+      }
+      await ensureAdminSchema();
+      const eventId = Number(pathname.slice('/api/events/'.length, -'/register'.length));
+      if (!Number.isInteger(eventId) || eventId <= 0) {
+        return sendJson(res, 400, { error: 'Invalid event.' });
+      }
+      const body = await readBody(req);
+      const name = String((body && body.name) || '').trim();
+      const email = String((body && body.email) || '').trim();
+      const phone = String((body && body.phone) || '').trim();
+      const gender = String((body && body.gender) || '').trim();
+      if (name.split(/\s+/).filter(Boolean).length < 1 || name.length < 2) {
+        return sendJson(res, 400, { error: 'Please enter your full name.' });
+      }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        return sendJson(res, 400, { error: 'Please enter a valid email address.' });
+      }
+      if (phone.replace(/\D/g, '').length < 10) {
+        return sendJson(res, 400, { error: 'Please enter a valid phone number.' });
+      }
+      if (!['Male', 'Female', 'Other'].includes(gender)) {
+        return sendJson(res, 400, { error: 'Please select a gender.' });
+      }
+      const ev = await pool.query('SELECT id FROM events WHERE id = $1 AND published = true', [eventId]);
+      if (!ev.rows[0]) {
+        return sendJson(res, 404, { error: 'Event not found.' });
+      }
+      await pool.query(
+        `INSERT INTO event_registrations (event_id, name, email, phone, gender)
+         VALUES ($1,$2,$3,$4,$5)`,
+        [eventId, name, email, phone, gender]
+      );
+      return sendJson(res, 201, { ok: true });
+    }
+
     if (pathname === '/api/categories' && req.method === 'POST') {
       if (!requireAdmin(req, res)) return;
       await ensureCategoriesTable();
@@ -1118,6 +1354,7 @@ const server = http.createServer(async (req, res) => {
     // ---- products ----
     if (pathname === '/api/products' && req.method === 'GET') {
       const products = await fetchAllProducts();
+      await attachActiveVariants(products);
       return sendJson(res, 200, products);
     }
     if (pathname === "/api/payment/create-order" && req.method === "POST") {
@@ -1225,6 +1462,87 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: 'Please enter a complete delivery address with PIN code.' });
       }
 
+      // ---- Cash on Delivery: no gateway step. The order is recorded with the
+      //      payment left pending until the courier collects it. Amount and
+      //      prices are still computed server-side from the products table. ----
+      const requestedMethod = String(body.paymentMethod || body.payment_method || '').trim();
+      if (requestedMethod.toUpperCase() === 'COD') {
+        const codAvailability = await validateOrderItemsAvailability(body.itemDetails);
+        if (!codAvailability.ok) {
+          return sendJson(res, 409, {
+            error: codAvailability.error || 'Some items are out of stock.',
+            unavailableItems: codAvailability.unavailableItems || []
+          });
+        }
+        if (!codAvailability.serverAmount || codAvailability.serverAmount <= 0) {
+          return sendJson(res, 400, { error: 'Order amount must be greater than zero.' });
+        }
+        const codItems = codAvailability.pricedItems;
+
+        const codClient = await pool.connect();
+        try {
+          await codClient.query('BEGIN');
+          for (const item of codItems) {
+            const prodRes = await codClient.query(
+              `SELECT stock, active FROM products WHERE id = $1 FOR UPDATE`,
+              [item.id]
+            );
+            const prod = prodRes.rows[0];
+            if (!prod || prod.active === false || Number(prod.stock || 0) < Number(item.quantity || 1)) {
+              await codClient.query('ROLLBACK');
+              return sendJson(res, 409, { error: `Item ${item.name || item.id} is out of stock.` });
+            }
+            await codClient.query(
+              `UPDATE products SET stock = stock - $1 WHERE id = $2`,
+              [Number(item.quantity || 1), item.id]
+            );
+            await codClient.query(
+              `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
+               WHERE product_id = $2 AND is_default = true`,
+              [Number(item.quantity || 1), item.id]
+            );
+          }
+
+          const codOrderId = `SWD-${Date.now().toString().slice(-6)}`;
+          const codOrderRes = await codClient.query(
+            `INSERT INTO orders
+               (id, customer, customer_phone, customer_email, locality, address, notes,
+                items, item_details, amount, payment_status, status, created_at, user_id,
+                payment_method)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'Pending','Placed',now(),$11,'COD')
+             RETURNING *`,
+            [
+              codOrderId,
+              customerName,
+              customerPhone,
+              String(body.customerEmail || body.customer_email || body.email || '').trim(),
+              String(body.locality || address.split(',')[0] || '').trim(),
+              address,
+              String(body.notes || '').trim(),
+              codItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0),
+              JSON.stringify(codItems),
+              codAvailability.serverAmount,
+              customerId
+            ]
+          );
+
+          await codClient.query(
+            `INSERT INTO order_status_history (order_id, old_status, new_status, changed_by, note)
+             VALUES ($1, NULL, 'Placed', 'system', 'Order placed with Cash on Delivery.')`,
+            [codOrderId]
+          );
+
+          await codClient.query('COMMIT');
+          return sendJson(res, 201, { ok: true, order: publicOrder(rowToOrder(codOrderRes.rows[0])) });
+        } catch (codErr) {
+          await codClient.query('ROLLBACK');
+          console.error('COD order placement transaction failed:', codErr);
+          return sendJson(res, 500, { error: 'Failed to place order.' });
+        } finally {
+          codClient.release();
+        }
+      }
+
       // ---- payment must be verified server-side via HMAC signature and gateway check ----
       const razorpay_order_id = String(body.razorpay_order_id || '').trim();
       const razorpay_payment_id = String(body.razorpay_payment_id || '').trim();
@@ -1304,14 +1622,23 @@ const server = http.createServer(async (req, res) => {
             `UPDATE products SET stock = stock - $1 WHERE id = $2`,
             [Number(item.quantity || 1), item.id]
           );
+          // Keep the default pack-size variant in lockstep with the product
+          // aggregate so a later variant sync cannot re-inflate the stock.
+          await dbClient.query(
+            `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
+             WHERE product_id = $2 AND is_default = true`,
+            [Number(item.quantity || 1), item.id]
+          );
         }
 
         const orderId = `SWD-${Date.now().toString().slice(-6)}`;
         const orderRes = await dbClient.query(
           `INSERT INTO orders
              (id, customer, customer_phone, customer_email, locality, address, notes,
-              items, item_details, amount, payment_status, status, created_at, user_id)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'Completed','Paid',now(),$11)
+              items, item_details, amount, payment_status, status, created_at, user_id,
+              payment_method, razorpay_payment_id, razorpay_order_id, payment_captured_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'Completed','Confirmed',now(),$11,
+                   'Razorpay',$12,$13,now())
            RETURNING *`,
           [
             orderId,
@@ -1324,8 +1651,17 @@ const server = http.createServer(async (req, res) => {
             pricedItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0),
             JSON.stringify(pricedItems),
             Number(intent.amount_paise) / 100,
-            customerId
+            customerId,
+            razorpay_payment_id,
+            razorpay_order_id
           ]
+        );
+
+        // Seed the order timeline so the admin always sees an origin entry.
+        await dbClient.query(
+          `INSERT INTO order_status_history (order_id, old_status, new_status, changed_by, note)
+           VALUES ($1, NULL, 'Confirmed', 'system', 'Order placed; payment verified with Razorpay.')`,
+          [orderId]
         );
 
         await dbClient.query('COMMIT');
@@ -1360,66 +1696,82 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, orders);
     }
 
-  if (pathname.startsWith('/api/orders/') && req.method === 'PATCH') {
-  if (!requireAdmin(req, res)) return;
-  const id = decodeURIComponent(pathname.split('/').pop());
-  const body = await readBody(req);
+  if (pathname.startsWith('/api/orders/') && req.method === 'PATCH' && !pathname.endsWith('/notes')) {
+    if (!requireAdmin(req, res)) return;
+    const id = decodeURIComponent(pathname.split('/').pop());
+    const body = await readBody(req);
 
-  const { rows } = await pool.query(
-    'SELECT * FROM orders WHERE id = $1',
-    [id]
-  );
+    const { rows } = await pool.query('SELECT * FROM orders WHERE id = $1', [id]);
+    if (!rows[0]) return sendJson(res, 404, { ok: false, error: 'Order not found' });
 
-  if (!rows[0]) {
-    return sendJson(res, 404, {
-      ok: false,
-      error: 'Order not found'
-    });
+    const existing = rows[0];
+    const oldStatus = normalizeStatus(existing.status);
+    const newStatus = body.status != null ? normalizeStatus(body.status) : oldStatus;
+    const admin = getAdminName(req);
+
+    // Enforce a forward-only lifecycle; cancellation is always permitted.
+    if (newStatus !== oldStatus) {
+      const check = canTransition(oldStatus, newStatus);
+      if (!check.ok) return sendJson(res, 409, { ok: false, error: check.error });
+    }
+
+    let cancelledAt = existing.cancelled_at;
+    let cancelledBy = existing.cancelled_by;
+    let dispatchedAt = existing.dispatched_at;
+    let deliveredAt = existing.delivered_at;
+    const nowIso = new Date().toISOString();
+    if (newStatus === 'Cancelled' && oldStatus !== 'Cancelled') { cancelledAt = nowIso; cancelledBy = admin; }
+    if (newStatus === 'Shipped' && !dispatchedAt) dispatchedAt = nowIso;
+    if (newStatus === 'Delivered' && !deliveredAt) deliveredAt = nowIso;
+
+    const { rows: updatedRows } = await pool.query(
+      `UPDATE orders SET
+         status = $2,
+         payment_status = $3,
+         payment_method = $4,
+         shipping_partner = $5,
+         tracking_number = $6,
+         tracking_url = $7,
+         cancelled_at = $8,
+         cancelled_by = $9,
+         dispatched_at = $10,
+         delivered_at = $11
+       WHERE id = $1 RETURNING *`,
+      [
+        id, newStatus,
+        body.paymentStatus != null ? String(body.paymentStatus) : existing.payment_status,
+        body.paymentMethod != null ? String(body.paymentMethod) : existing.payment_method,
+        body.shippingPartner != null ? String(body.shippingPartner) : existing.shipping_partner,
+        body.trackingNumber != null ? String(body.trackingNumber) : existing.tracking_number,
+        body.trackingUrl != null ? String(body.trackingUrl) : existing.tracking_url,
+        cancelledAt, cancelledBy, dispatchedAt, deliveredAt
+      ]
+    );
+
+    // Restore stock when an order is cancelled so inventory stays truthful.
+    if (newStatus === 'Cancelled' && oldStatus !== 'Cancelled') {
+      for (const item of (existing.item_details || [])) {
+        try {
+          await adjustStock(String(item.id), {
+            mode: 'increase',
+            quantity: Number(item.quantity) || 0,
+            reason: `Stock restored on cancellation of order ${id}`,
+            type: 'cancellation',
+            reference: id,
+            admin
+          });
+        } catch (e) {
+          console.error('Stock restore failed for', item.id, e.message);
+        }
+      }
+    }
+
+    if (newStatus !== oldStatus) {
+      await recordStatusChange(pool, id, oldStatus, newStatus, admin, body.note || null);
+    }
+
+    return sendJson(res, 200, { ok: true, order: rowToOrder(updatedRows[0]) });
   }
-
-  const existing = rowToOrder(rows[0]);
-  const oldStatus = String(existing.status || 'Pending');
-  const newStatus = String(body.status || oldStatus);
-
-  // Normal forward-only order lifecycle.
-  const statusRank = {
-    'COD': 0,
-    'Paid': 1,
-    'Pending': 2,
-    'Dispatched': 3
-  };
-
-  // Cancelled is a terminal status.
-  if (oldStatus === 'Cancelled' && newStatus !== 'Cancelled') {
-    return sendJson(res, 409, {
-      ok: false,
-      error: 'Cancelled orders cannot be moved to another status.'
-    });
-  }
-
-  // Prevent moving backwards.
-  if (
-    newStatus !== 'Cancelled' &&
-    statusRank[newStatus] !== undefined &&
-    statusRank[oldStatus] !== undefined &&
-    statusRank[newStatus] < statusRank[oldStatus]
-  ) {
-    return sendJson(res, 409, {
-      ok: false,
-      error: `Order cannot move backwards from ${oldStatus} to ${newStatus}.`
-    });
-  }
-  const merged = normalizeOrder({
-    ...existing,
-    ...body,
-    id
-  });
-  const updated = await updateOrder(id, merged);
-  return sendJson(res, 200, {
-    ok: true,
-    order: updated
-  });
-}
     // ---- customers ----
     if (pathname === '/api/customers' && req.method === 'GET') {
       if (!requireAdmin(req, res)) return;
@@ -1567,6 +1919,12 @@ const server = http.createServer(async (req, res) => {
       return serveStatic(req, res, pathname);
     }
 
+    // "All Items" catalogue: a mode of the storefront (index.html reads the
+    // /all-items path and renders only the filterable catalogue grid).
+    if (pathname === '/all-items' || pathname === '/all-items.html') {
+      return serveStatic(req, res, '/index.html');
+    }
+
     // Account-specific pages still require a customer session.
     // (requireCustomer redirects to /login.html and returns false when absent.)
     if (pathname === '/profile.html') {
@@ -1608,4 +1966,5 @@ server.listen(port, () => {
   ensurePaymentIntentsTable().catch(err => console.error('Payment migration failed:', err));
   ensureWhatsAppSessionsTable().catch(err => console.error('WhatsApp migration failed:', err));
   ensureCategoriesTable().catch(err => console.error('Categories migration failed:', err));
+  ensureAdminSchema().catch(err => console.error('Admin schema migration failed:', err));
 });
