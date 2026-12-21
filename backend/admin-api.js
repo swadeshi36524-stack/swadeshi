@@ -30,6 +30,9 @@ const { ensureAdminSchema } = require('./admin-schema');
 // by the existing static handler (frontend/ is a static root).
 const EVENT_POSTER_DIR = path.join(__dirname, '..', 'frontend', 'images', 'events');
 
+// Where uploaded product images are written. Served back as '/images/products/<file>'.
+const PRODUCT_IMAGE_DIR = path.join(__dirname, '..', 'frontend', 'images', 'products');
+
 const EVENT_CATEGORIES = ['workshop', 'yoga', 'natural', 'community'];
 const MAX_POSTER_BYTES = 8 * 1024 * 1024;
 
@@ -360,13 +363,27 @@ async function handleAdminApi(ctx) {
     };
 
     const invRes = await pool.query(
-      `SELECT
-         COUNT(*)                                                             AS total_products,
-         COALESCE(SUM(stock),0)                                               AS total_stock,
-         COUNT(*) FILTER (WHERE stock <= 0)                                   AS out_of_stock,
-         COUNT(*) FILTER (WHERE stock > 0 AND stock <= min_stock)             AS low_stock,
-         COALESCE(SUM(stock * cost),0)                                        AS inventory_value
-       FROM products WHERE active IS NOT FALSE`
+      `WITH lines AS (
+         SELECT v.stock AS stock, v.cost AS cost, p.min_stock AS min_stock
+           FROM products p
+           JOIN product_variants v ON v.product_id = p.id AND v.active IS NOT FALSE
+          WHERE p.active IS NOT FALSE
+         UNION ALL
+         SELECT p.stock, p.cost, p.min_stock
+           FROM products p
+          WHERE p.active IS NOT FALSE
+            AND NOT EXISTS (
+              SELECT 1 FROM product_variants v
+               WHERE v.product_id = p.id AND v.active IS NOT FALSE
+            )
+       )
+       SELECT (SELECT COUNT(*) FROM products WHERE active IS NOT FALSE) AS total_products,
+              COUNT(*)                                                    AS total_variants,
+              COALESCE(SUM(stock),0)                                      AS total_stock,
+              COUNT(*) FILTER (WHERE stock <= 0)                         AS out_of_stock,
+              COUNT(*) FILTER (WHERE stock > 0 AND stock <= min_stock)   AS low_stock,
+              COALESCE(SUM(stock * cost),0)                               AS inventory_value
+         FROM lines`
     );
     const inv = invRes.rows[0];
 
@@ -391,6 +408,7 @@ async function handleAdminApi(ctx) {
       lifetime,
       inventory: {
         totalProducts: Number(inv.total_products || 0),
+        totalVariants: Number(inv.total_variants || 0),
         totalStock: Number(inv.total_stock || 0),
         outOfStock: Number(inv.out_of_stock || 0),
         lowStock: Number(inv.low_stock || 0),
@@ -548,9 +566,9 @@ async function handleAdminApi(ctx) {
     const sku = String(body.sku || `${productId}-${Date.now().toString().slice(-4)}`).trim();
     try {
       const { rows } = await pool.query(
-        `INSERT INTO product_variants (product_id, sku, pack_size, price, mrp, stock, weight, active, is_default)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-        [productId, sku, String(body.packSize || ''), num(body.price), num(body.mrp), int(body.stock), body.weight ?? null, body.active !== false, body.isDefault === true]
+        `INSERT INTO product_variants (product_id, sku, pack_size, price, mrp, stock, cost, weight, active, is_default)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+        [productId, sku, String(body.packSize || ''), num(body.price), num(body.mrp), int(body.stock), num(body.cost), body.weight ?? null, body.active !== false, body.isDefault === true]
       );
       await syncProductAggregate(pool, productId);
       return sendJson(res, 200, { ok: true, variant: rowToVariant(rows[0]) });
@@ -570,12 +588,14 @@ async function handleAdminApi(ctx) {
         `UPDATE product_variants SET
            sku = COALESCE($2, sku), pack_size = COALESCE($3, pack_size),
            price = COALESCE($4, price), mrp = COALESCE($5, mrp),
-           stock = COALESCE($6, stock), weight = $7, active = COALESCE($8, active),
+           stock = COALESCE($6, stock), cost = COALESCE($7, cost),
+           weight = $8, active = COALESCE($9, active),
            updated_at = now()
          WHERE id = $1 RETURNING *`,
         [id, body.sku != null ? String(body.sku) : null, body.packSize != null ? String(body.packSize) : null,
          body.price != null ? num(body.price) : null, body.mrp != null ? num(body.mrp) : null,
-         body.stock != null ? int(body.stock) : null, body.weight ?? null,
+         body.stock != null ? int(body.stock) : null, body.cost != null ? num(body.cost) : null,
+         body.weight ?? null,
          body.active != null ? body.active !== false : null]
       );
       if (!rows[0]) return sendJson(res, 404, { error: 'Variant not found' });
@@ -599,44 +619,64 @@ async function handleAdminApi(ctx) {
   if (pathname === '/api/inventory/overview' && method === 'GET') {
     if (!isAdmin()) return true;
     const status = requestUrl.searchParams.get('status') || 'all';
-    const search = (requestUrl.searchParams.get('q') || '').trim();
-    const params = [];
-    const clauses = ['active IS NOT FALSE'];
-    if (search) { params.push(`%${search.toLowerCase()}%`); clauses.push(`(lower(name) LIKE $${params.length} OR lower(id) LIKE $${params.length} OR lower(cat) LIKE $${params.length})`); }
-    if (status === 'low') clauses.push('stock > 0 AND stock <= min_stock');
-    if (status === 'out') clauses.push('stock <= 0');
-    if (status === 'excess') clauses.push('stock > min_stock * 10');
-    const where = 'WHERE ' + clauses.join(' AND ');
+    const search = (requestUrl.searchParams.get('search') || requestUrl.searchParams.get('q') || '').trim().toLowerCase();
 
+    // One inventory line per pack size so each variety carries its own cost,
+    // stock and status. Products without variants fall back to a single
+    // product-level line, so nothing disappears from the report.
     const { rows } = await pool.query(
-      `SELECT id, name, cat, cat_label, price, cost, stock, min_stock, updated_at
-       FROM products ${where} ORDER BY stock ASC, name ASC`, params
+      `SELECT p.id AS product_id, p.name, p.cat, p.cat_label,
+              v.id AS variant_id, v.pack_size, v.stock, v.cost, p.min_stock
+         FROM products p
+         JOIN product_variants v ON v.product_id = p.id AND v.active IS NOT FALSE
+        WHERE p.active IS NOT FALSE
+       UNION ALL
+       SELECT p.id, p.name, p.cat, p.cat_label, NULL, p.pack_size, p.stock, p.cost, p.min_stock
+         FROM products p
+        WHERE p.active IS NOT FALSE
+          AND NOT EXISTS (
+            SELECT 1 FROM product_variants v
+             WHERE v.product_id = p.id AND v.active IS NOT FALSE
+          )`
     );
-    const totals = await pool.query(
-      `SELECT COUNT(*) AS total_products, COALESCE(SUM(stock),0) AS total_stock,
-              COALESCE(SUM(stock*cost),0) AS inventory_value,
-              COUNT(*) FILTER (WHERE stock <= 0) AS out_of_stock,
-              COUNT(*) FILTER (WHERE stock > 0 AND stock <= min_stock) AS low_stock
-       FROM products WHERE active IS NOT FALSE`
-    );
-    const t = totals.rows[0];
-    return sendJson(res, 200, {
-      ok: true,
-      totals: {
-        totalProducts: Number(t.total_products || 0),
-        totalStock: Number(t.total_stock || 0),
-        inventoryValue: round2(t.inventory_value || 0),
-        outOfStock: Number(t.out_of_stock || 0),
-        lowStock: Number(t.low_stock || 0)
-      },
-      items: rows.map(r => ({
-        id: r.id, name: r.name, cat: r.cat, catLabel: r.cat_label,
-        price: Number(r.price), cost: Number(r.cost), stock: Number(r.stock),
-        minStock: Number(r.min_stock), value: round2(Number(r.stock) * Number(r.cost)),
-        status: Number(r.stock) <= 0 ? 'out' : (Number(r.stock) <= Number(r.min_stock) ? 'low' : 'ok'),
-        updatedAt: r.updated_at
-      }))
+
+    const lines = rows.map(r => {
+      const stock = Number(r.stock || 0);
+      const minStock = Number(r.min_stock || 0);
+      const cost = Number(r.cost || 0);
+      return {
+        id: r.product_id,
+        variantId: r.variant_id == null ? null : Number(r.variant_id),
+        packSize: r.pack_size || '',
+        name: r.name,
+        cat: r.cat,
+        catLabel: r.cat_label,
+        cost,
+        stock,
+        minStock,
+        value: round2(stock * cost),
+        status: stock <= 0 ? 'out' : (stock <= minStock ? 'low' : 'ok')
+      };
     });
+
+    // Totals always reflect the full catalogue; filters only narrow the list.
+    const totals = {
+      totalProducts: new Set(lines.map(l => l.id)).size,
+      totalVariants: lines.length,
+      totalStock: lines.reduce((sum, l) => sum + l.stock, 0),
+      inventoryValue: round2(lines.reduce((sum, l) => sum + l.value, 0)),
+      outOfStock: lines.filter(l => l.status === 'out').length,
+      lowStock: lines.filter(l => l.status === 'low').length
+    };
+
+    let items = lines;
+    if (search) {
+      items = items.filter(l => (l.name + ' ' + l.id + ' ' + (l.cat || '') + ' ' + l.packSize).toLowerCase().includes(search));
+    }
+    if (status !== 'all') items = items.filter(l => l.status === status);
+    items = items.slice().sort((a, b) => (a.stock - b.stock) || String(a.name).localeCompare(String(b.name)));
+
+    return sendJson(res, 200, { ok: true, totals, items });
   }
 
   if (pathname === '/api/inventory/adjust' && method === 'POST') {
@@ -1132,6 +1172,21 @@ async function handleAdminApi(ctx) {
     return sendJson(res, 200, { ok: true, url: '/images/events/' + filename });
   }
 
+  // Product image upload. Same raw-bytes pattern as event posters: the browser
+  // POSTs the image with its own content-type, the bytes are written to the
+  // static products image folder, and a URL the storefront can render is returned.
+  if (pathname === '/api/admin/products/upload' && method === 'POST') {
+    if (!isAdmin()) return true;
+    const raw = await readRawBody(ctx.req, MAX_POSTER_BYTES);
+    if (!raw || !raw.length) return sendJson(res, 400, { error: 'No image data received.' });
+    const ext = posterExt(ctx.req.headers['content-type']);
+    if (!ext) return sendJson(res, 400, { error: 'Unsupported image type. Use JPG, PNG, WEBP or GIF.' });
+    const filename = 'product-' + Date.now() + '-' + crypto.randomBytes(4).toString('hex') + ext;
+    await fs.mkdir(PRODUCT_IMAGE_DIR, { recursive: true });
+    await fs.writeFile(path.join(PRODUCT_IMAGE_DIR, filename), raw);
+    return sendJson(res, 200, { ok: true, url: '/images/products/' + filename });
+  }
+
   if (pathname === '/api/admin/events' && method === 'GET') {
     if (!isAdmin()) return true;
     const events = await fetchEvents(pool, { publishedOnly: false });
@@ -1462,6 +1517,7 @@ function rowToVariant(r) {
   return {
     id: r.id, productId: r.product_id, sku: r.sku, packSize: r.pack_size,
     price: Number(r.price), mrp: Number(r.mrp), stock: Number(r.stock),
+    cost: r.cost == null ? 0 : Number(r.cost),
     weight: r.weight == null ? null : Number(r.weight),
     active: r.active !== false, isDefault: r.is_default === true
   };

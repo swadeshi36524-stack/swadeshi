@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Goals | Swadeshi Natural Products</title>
+  <meta name="description" content="Our goals — building a healthier future through nature, tradition and innovation at Swadeshi Natural Products.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/design-system.css">
+  <link rel="stylesheet" href="/info-page.css">
+</head>
+<body>
+
+  <div class="ip-topbar">Free delivery on orders above ₹499 | Use code NATURAL10 for 10% off your first order</div>
+
+  <!-- HEADER -->
+  <header class="ip-header">
+    <div class="ip-header-inner">
+      <a href="/" class="ip-logo">
+        <img src="images/swadeshi-logo.png" alt="Swadeshi Natural Products logo">
+        <span class="ip-logo-text">Swadeshi Natural<span>Products</span></span>
+      </a>
+
+      <nav class="ip-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/about.html">About Us</a>
+        <a href="/achievements.html">Achievements</a>
+        <a href="/goals.html" class="active">Our Goals</a>
+        <a href="/#contact">Contact Us</a>
+      </nav>
+
+      <div class="ip-header-actions">
+        <button type="button" id="languageToggle" class="ip-lang-btn" aria-label="Switch language" title="Switch language">हि</button>
+        <a href="/" class="ip-shop-btn">Shop Now</a>
+        <button type="button" class="ip-hamburger" id="ipMenuBtn" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="ip-drawer" id="ipDrawer" aria-hidden="true">
+    <div class="ip-drawer-overlay" id="ipDrawerOverlay"></div>
+    <nav class="ip-drawer-panel" aria-label="Mobile navigation">
+      <div class="ip-drawer-header">
+        <span>Menu</span>
+        <button type="button" class="ip-drawer-close" id="ipMenuClose" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="ip-drawer-links">
+        <a href="/" class="ip-drawer-link">Home</a>
+        <a href="/about.html" class="ip-drawer-link">About Us</a>
+        <a href="/achievements.html" class="ip-drawer-link">Achievements</a>
+        <a href="/goals.html" class="ip-drawer-link active">Our Goals</a>
+        <a href="/#contact" class="ip-drawer-link">Contact Us</a>
+        <button type="button" class="ip-cat-toggle" id="ipCatToggle" aria-expanded="false" aria-controls="ipCatLinks">
+          Categories
+          <span class="ip-cat-caret" aria-hidden="true"></span>
+        </button>
+        <div class="ip-cat-links" id="ipCatLinks"><!-- populated from the API --></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- HERO -->
+  <section class="ip-hero">
+    <div class="ip-eyebrow">Our Goals</div>
+    <h1>Our Goals</h1>
+    <p class="ip-sub">Building a Healthier Future Through Nature, Tradition and Innovation.</p>
+    <p class="ip-lead">At Swadeshi Natural Products, we believe that the future of healthy living begins with reconnecting to our traditional food practices and making wholesome products accessible to every household.</p>
+  </section>
+
+  <!-- INTRO -->
+  <section class="ip-section">
+    <div class="ip-container">
+      <div class="ip-prose" style="max-width:820px;margin:0 auto;">
+        <p>Our goals are driven by a larger purpose: to encourage responsible food choices, support natural farmers, preserve India's agricultural heritage and build a trusted national brand in natural food and traditional lifestyle products.</p>
+        <p>We see our growth not just as a business opportunity, but as an opportunity to create meaningful connections between farmers, producers and consumers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISION -->
+  <section class="ip-section alt">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Vision</h2>
+      <p class="ip-section-sub">A Healthier India, Rooted in Tradition.</p>
+      <div class="ip-prose" style="max-width:800px;margin:0 auto;text-align:center;">
+        <p>To establish Swadeshi Natural Products as a trusted national brand in natural food and traditional lifestyle products, making wholesome groceries accessible to families across India while supporting farmers and protecting nature.</p>
+        <p>We envision a future where traditional food knowledge, responsible sourcing and natural agricultural practices become an integral part of everyday household choices.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION -->
+  <section class="ip-section">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Mission</h2>
+      <p class="ip-section-sub">What We Aim to Achieve</p>
+      <div class="ip-grid cols-3">
+        <div class="ip-card">
+          <span class="ip-num">1</span>
+          <h3>Healthy Food for Every Household</h3>
+          <p>Bring traditionally processed and responsibly sourced food products to every household, making wholesome grocery choices more accessible to families.</p>
+        </div>
+        <div class="ip-card">
+          <span class="ip-num">2</span>
+          <h3>Supporting Natural Farmers</h3>
+          <p>Build stronger connections with natural farmers and rural producers while encouraging responsible agricultural practices and supporting rural entrepreneurship.</p>
+        </div>
+        <div class="ip-card">
+          <span class="ip-num">3</span>
+          <h3>Preserving Indian Agricultural Heritage</h3>
+          <p>Promote awareness and preserve indigenous rice, millet and seed varieties that represent India's rich agricultural and food heritage.</p>
+        </div>
+        <div class="ip-card">
+          <span class="ip-num">4</span>
+          <h3>Encouraging Sustainable Agriculture</h3>
+          <p>Promote indigenous cow protection, traditional agricultural knowledge and environmentally responsible farming practices.</p>
+        </div>
+        <div class="ip-card">
+          <span class="ip-num">5</span>
+          <h3>Creating Food Awareness</h3>
+          <p>Educate families about balanced food habits, traditional food practices and the importance of conscious food choices.</p>
+        </div>
+        <div class="ip-card">
+          <span class="ip-num">6</span>
+          <h3>Building a Nationwide Network</h3>
+          <p>Develop a strong nationwide presence through Swadeshi retail stores, franchise opportunities, wholesale networks and distribution partnerships.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUSINESS GOALS -->
+  <section class="ip-section alt">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Business Goals</h2>
+      <p class="ip-section-sub">Growing with Purpose. Expanding with Responsibility.</p>
+      <div class="ip-prose" style="max-width:760px;margin:0 auto 30px;text-align:center;">
+        <p>Our long-term business ambitions are focused on building a sustainable and trusted brand with a strong presence across India.</p>
+      </div>
+      <div class="ip-stat" style="max-width:720px;margin:0 auto 36px;">
+        <div class="big">₹100 CRORE</div>
+        <div class="label">Future Annual Sales Target</div>
+        <p>Our stated future annual sales ambition reflects our aspiration to develop Swadeshi Natural Products into a significant national brand in the natural food and traditional grocery sector.</p>
+      </div>
+      <p style="text-align:center;font-weight:600;color:var(--forest);margin:0 0 24px;">To work towards this ambition, we are focused on four major growth pillars.</p>
+      <div class="ip-grid cols-2">
+        <div class="ip-card">
+          <h3>1. Retail Expansion</h3>
+          <p>Build a wider retail presence through Swadeshi Natural Products stores and make our products accessible to more households.</p>
+        </div>
+        <div class="ip-card">
+          <h3>2. Franchise Network</h3>
+          <p>Develop franchise opportunities for entrepreneurs who share our interest in traditional food, natural products and responsible business practices.</p>
+        </div>
+        <div class="ip-card">
+          <h3>3. Wholesale &amp; Distribution</h3>
+          <p>Strengthen our wholesale and distribution network to connect with retailers, business partners and customers across different markets.</p>
+        </div>
+        <div class="ip-card">
+          <h3>4. Nationwide Presence</h3>
+          <p>Expand our reach across India through online retail, distribution partnerships and a growing network of physical stores.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FARMERS -->
+  <section class="ip-section">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Commitment to Farmers</h2>
+      <div class="ip-divider"></div>
+      <div class="ip-prose" style="max-width:800px;margin:0 auto;text-align:center;">
+        <p>We believe that farmers and rural producers are important contributors to India's food ecosystem.</p>
+        <p>Our commitment is to encourage stronger connections between natural farmers, traditional producers and consumers.</p>
+        <p>We aspire to support rural entrepreneurship, promote awareness of natural farming and contribute towards preserving traditional agricultural knowledge.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section class="ip-section alt">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Commitment to Customers</h2>
+      <div class="ip-divider"></div>
+      <div class="ip-prose" style="max-width:760px;margin:0 auto 26px;text-align:center;">
+        <p>Customer trust is at the heart of our growth. We aim to provide a dependable shopping experience through:</p>
+      </div>
+      <ul class="ip-list" style="max-width:640px;margin:0 auto;">
+        <li>Carefully selected product offerings.</li>
+        <li>Responsible sourcing practices.</li>
+        <li>Transparent product information.</li>
+        <li>Convenient online shopping.</li>
+        <li>Reliable customer support.</li>
+        <li>Long-term customer relationships.</li>
+      </ul>
+      <p style="text-align:center;color:var(--ip-muted);margin:26px auto 0;max-width:720px;">Our objective is to become a trusted grocery destination for families looking for natural and traditional food products.</p>
+    </div>
+  </section>
+
+  <!-- FUTURE -->
+  <section class="ip-section">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Commitment to the Future</h2>
+      <p class="ip-section-sub">Growing Together, Naturally.</p>
+      <div class="ip-prose" style="max-width:800px;margin:0 auto;text-align:center;">
+        <p>At Swadeshi Natural Products, we believe that healthier families begin with better food choices.</p>
+        <p>Our journey is driven by a commitment to traditional food wisdom, responsible sourcing, farmer empowerment and sustainable living.</p>
+        <p>As we grow, our focus remains on building lasting relationships with customers, supporting rural producers and making natural products accessible to households across India.</p>
+        <p>We aspire to build an organisation that combines traditional Indian values with modern business practices, creating opportunities for farmers, entrepreneurs, partners and consumers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ip-cta">
+    <h2>Join Us in Building a Better Tomorrow</h2>
+    <p>Whether you are a customer, farmer, retailer, distributor or aspiring business partner, there is an opportunity to be part of our journey. Together, we can work towards a future that values nature, respects tradition and encourages healthier living.</p>
+    <p style="font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin:0 auto 8px;">SWADESHI NATURAL PRODUCTS</p>
+    <p style="color:var(--gold-light);font-weight:600;margin:0 auto 26px;">Rooted in Tradition. Inspired by Nature. Committed to Health.</p>
+    <a href="/" class="ip-cta-btn">Shop Now</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="ip-footer">
+    <div class="ip-footer-inner">
+      <div class="ip-footer-grid">
+        <div class="ip-footer-brand">
+          <a href="/" class="ip-logo">
+            <img src="images/swadeshi-logo.png" alt="Swadeshi Natural Products logo">
+            <span class="ip-logo-text">Swadeshi Natural<span>Products</span></span>
+          </a>
+          <p>Bringing nature's best to your doorstep. Organic, honest, and made with love for your family's health.</p>
+        </div>
+        <div class="ip-footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="/">Home Care</a></li>
+            <li><a href="/">Cosmetics</a></li>
+            <li><a href="/">Ready to Eat</a></li>
+            <li><a href="/">Medicine</a></li>
+            <li><a href="/">Pickle &amp; Jam</a></li>
+          </ul>
+        </div>
+        <div class="ip-footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/achievements.html">Achievements</a></li>
+            <li><a href="/goals.html">Our Goals</a></li>
+            <li><a href="/privacy-policy">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="ip-footer-col">
+          <h4>Contact Us</h4>
+          <ul>
+            <li><a href="https://maps.app.goo.gl/bscaQjHQBRWFMDmt9" target="_blank" rel="noopener noreferrer">Click here for location</a></li>
+            <li><a href="tel:+919030036524">+91 9030036524</a></li>
+            <li><a href="tel:+919248901978">+91 9248901978</a></li>
+            <li><a href="https://wa.me/919030036524?text=Hi" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ip-footer-bottom">
+        <span>© 2024 Swadeshi Natural Products. All rights reserved.</span>
+        <span>Made with 🌿 in India</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app-config.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/info-page.js"></script>
+</body>
+</html>

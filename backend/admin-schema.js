@@ -82,6 +82,25 @@ async function ensureAdminSchema() {
     CREATE INDEX IF NOT EXISTS idx_variants_product ON product_variants (product_id);
   `);
 
+  // ---- per-pack cost price ----
+  // Each pack size can carry its own purchase cost so inventory valuation and
+  // margins are computed per variety, not per product. On first creation the
+  // column is backfilled from the product cost so existing packs keep a value.
+  const variantCostCol = await pool.query(
+    `SELECT 1 FROM information_schema.columns
+      WHERE table_schema = current_schema()
+        AND table_name = 'product_variants' AND column_name = 'cost'`
+  );
+  await pool.query(
+    `ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS cost NUMERIC(10,2) NOT NULL DEFAULT 0;`
+  );
+  if (!variantCostCol.rows.length) {
+    await pool.query(
+      `UPDATE product_variants v SET cost = COALESCE(p.cost, 0)
+         FROM products p WHERE v.product_id = p.id`
+    );
+  }
+
   // ---- stock movement audit trail (never overwrite stock silently) ----
   await pool.query(`
     CREATE TABLE IF NOT EXISTS stock_movements (
@@ -119,13 +138,14 @@ async function ensureAdminSchema() {
   // Mirrors the existing aggregate price/stock so the storefront product page
   // gains a selectable pack size without any change to what is already sold.
   await pool.query(`
-    INSERT INTO product_variants (product_id, sku, pack_size, price, mrp, stock, is_default)
+    INSERT INTO product_variants (product_id, sku, pack_size, price, mrp, stock, cost, is_default)
     SELECT p.id,
            COALESCE(NULLIF(p.sku, ''), p.id),
            COALESCE(NULLIF(p.pack_size, ''), NULLIF(p.telugu, ''), 'Standard pack'),
            p.price,
            p.old_price,
            p.stock,
+           COALESCE(p.cost, 0),
            true
     FROM products p
     WHERE NOT EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id)

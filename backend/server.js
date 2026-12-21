@@ -178,6 +178,73 @@ function sendText(res, statusCode, text, contentType) {
   res.end(text);
 }
 
+// ---------------------------------------------------------------------------
+// Google reviews (Places API "New")
+//
+// Powers the storefront "Customer Reviews" section with genuine, auto-updating
+// reviews from the Google Business Profile. Configure with:
+//   GOOGLE_PLACES_API_KEY  — a Google Maps Platform key with Places API (New)
+//                            enabled (server-side, so no HTTP-referrer limit)
+//   GOOGLE_PLACE_ID        — the "ChIJ…" place id of the store
+// If either is missing we reply { configured:false } and the storefront keeps
+// showing its built-in reviews, so the section never breaks.
+// ---------------------------------------------------------------------------
+const GOOGLE_MAPS_SEARCH_URL = 'https://www.google.com/maps/search/?api=1&query=' +
+  encodeURIComponent('Swadeshi Natural Products Kukatpally Hyderabad');
+const REVIEWS_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // cache for 6 hours
+let _reviewsCache = { at: 0, payload: null };
+
+async function fetchGoogleReviews() {
+  const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+  const placeId = process.env.GOOGLE_PLACE_ID;
+  if (!apiKey || !placeId) {
+    return { configured: false, reviews: [], rating: null, total: null, mapsUrl: GOOGLE_MAPS_SEARCH_URL };
+  }
+  if (_reviewsCache.payload && Date.now() - _reviewsCache.at < REVIEWS_CACHE_TTL_MS) {
+    return _reviewsCache.payload;
+  }
+  const response = await fetch(
+    `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`,
+    {
+      headers: {
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask': 'displayName,rating,userRatingCount,googleMapsUri,reviews'
+      }
+    }
+  );
+  if (!response.ok) throw new Error(`Places API responded ${response.status}`);
+  const data = await response.json();
+
+  const reviews = (data.reviews || [])
+    .map((r) => {
+      const attribution = r.authorAttribution || {};
+      return {
+        author: attribution.displayName || 'Google user',
+        photo: attribution.photoUri || '',
+        rating: Number(r.rating) || 5,
+        text: (r.text && r.text.text) || '',
+        relativeTime: r.relativePublishTimeDescription || '',
+        time: r.publishTime || '',
+        url: r.googleMapsUri || ''
+      };
+    })
+    .filter((r) => r.text)
+    // Best first: highest rating, then most recent.
+    .sort((a, b) => (b.rating - a.rating) || (Date.parse(b.time) || 0) - (Date.parse(a.time) || 0))
+    .slice(0, 4);
+
+  const payload = {
+    configured: true,
+    rating: data.rating || null,
+    total: data.userRatingCount || null,
+    placeName: (data.displayName && data.displayName.text) || '',
+    mapsUrl: data.googleMapsUri || GOOGLE_MAPS_SEARCH_URL,
+    reviews
+  };
+  _reviewsCache = { at: Date.now(), payload };
+  return payload;
+}
+
 function parseCookies(header) {
   const cookies = {};
   String(header || '').split(';').forEach((pair) => {
@@ -544,16 +611,23 @@ async function fetchAllProducts() {
   return rows.map(rowToProduct);
 }
 
+async function fetchProductById(id) {
+  const { rows } = await pool.query('SELECT * FROM products WHERE id = $1', [id]);
+  return rows[0] ? rowToProduct(rows[0]) : null;
+}
+
 /**
  * Attach each product's active pack-size variants to the product objects.
  * Display-only for the storefront: checkout still prices from products.price/stock,
  * so this only surfaces the available pack sizes (and their prices) to customers.
+ * The per-pack purchase cost is admin-only, so it is only attached when the
+ * caller explicitly asks for it (`opts.includeCost`).
  */
-async function attachActiveVariants(products) {
+async function attachActiveVariants(products, opts = {}) {
   if (!products.length) return products;
   const ids = products.map(p => String(p.id));
   const { rows } = await pool.query(
-    `SELECT id, product_id, sku, pack_size, price, mrp, stock, weight, is_default
+    `SELECT id, product_id, sku, pack_size, price, mrp, stock, weight, cost, is_default
        FROM product_variants
       WHERE active = TRUE AND product_id = ANY($1::text[])
       ORDER BY product_id, price ASC`,
@@ -563,7 +637,7 @@ async function attachActiveVariants(products) {
   for (const r of rows) {
     const pid = String(r.product_id);
     const list = byProduct.get(pid) || [];
-    list.push({
+    const variant = {
       id: r.id,
       sku: r.sku,
       packSize: r.pack_size || '',
@@ -572,7 +646,9 @@ async function attachActiveVariants(products) {
       stock: Number(r.stock || 0),
       weight: r.weight == null ? null : Number(r.weight),
       isDefault: r.is_default === true
-    });
+    };
+    if (opts.includeCost) variant.cost = r.cost == null ? 0 : Number(r.cost);
+    list.push(variant);
     byProduct.set(pid, list);
   }
   for (const p of products) {
@@ -775,6 +851,66 @@ async function deleteProduct(id) {
   await pool.query('DELETE FROM products WHERE id = $1', [id]);
 }
 
+/**
+ * Replace a product's pack-size variants with the rows the admin submitted and
+ * keep the product aggregate in sync (stock = sum of active variants, and the
+ * first row drives the listing price / MRP / pack label). Runs in one
+ * transaction so a failure never leaves a half-written variant set.
+ */
+async function syncProductVariants(productId, variants) {
+  const rowsIn = Array.isArray(variants) ? variants : [];
+  const clean = rowsIn
+    .map((v) => {
+      const src = v || {};
+      return {
+        packSize: String(src.packSize || src.pack_size || '').trim(),
+        price: Number(src.price || 0) || 0,
+        mrp: src.mrp == null || src.mrp === '' ? 0 : Number(src.mrp) || 0,
+        cost: src.cost == null || src.cost === '' ? 0 : Number(src.cost) || 0,
+        stock: Math.max(0, Math.floor(Number(src.stock || 0) || 0)),
+        active: src.active !== false
+      };
+    })
+    .filter((v) => v.packSize);
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM product_variants WHERE product_id = $1', [productId]);
+    let totalStock = 0;
+    let defaultPrice = 0;
+    let defaultMrp = 0;
+    let defaultPack = '';
+    let defaultCost = 0;
+    for (let i = 0; i < clean.length; i++) {
+      const v = clean[i];
+      const isDefault = i === 0;
+      await client.query(
+        `INSERT INTO product_variants
+           (product_id, sku, pack_size, price, mrp, stock, cost, weight, active, is_default)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9)`,
+        [productId, `${productId}-${i + 1}`, v.packSize, v.price, v.mrp, v.stock, v.cost, v.active, isDefault]
+      );
+      if (v.active) totalStock += v.stock;
+      if (isDefault) { defaultPrice = v.price; defaultMrp = v.mrp; defaultPack = v.packSize; defaultCost = v.cost; }
+    }
+    if (clean.length) {
+      await client.query(
+        `UPDATE products
+            SET stock = $2, price = $3, old_price = $4, pack_size = $5, cost = $6, updated_at = now()
+          WHERE id = $1`,
+        [productId, totalStock, defaultPrice, defaultMrp, defaultPack, defaultCost]
+      );
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 async function insertOrder(order) {
   const { rows } = await pool.query(
     `INSERT INTO orders
@@ -794,16 +930,24 @@ async function insertOrder(order) {
 
 function normalizeRequestedItems(itemDetails) {
   if (!Array.isArray(itemDetails)) return [];
-  const quantityById = new Map();
+  const quantityByKey = new Map();
+  const metaByKey = new Map();
   for (const item of itemDetails) {
     const id = String(item && item.id ? item.id : '').trim();
     if (!id) continue;
     const rawQuantity = Number(item.quantity || 0);
     const quantity = Number.isFinite(rawQuantity) && rawQuantity > 0 ? Math.floor(rawQuantity) : 0;
     if (!quantity) continue;
-    quantityById.set(id, (quantityById.get(id) || 0) + quantity);
+    const variantSku = String((item && (item.variantSku || item.variant_sku)) || '').trim();
+    // A product can be bought in several pack sizes; each pack is its own line.
+    const key = variantSku ? `${id}::${variantSku}` : id;
+    quantityByKey.set(key, (quantityByKey.get(key) || 0) + quantity);
+    if (!metaByKey.has(key)) metaByKey.set(key, { id, variantSku });
   }
-  return Array.from(quantityById.entries()).map(([id, quantity]) => ({ id, quantity }));
+  return Array.from(quantityByKey.entries()).map(([key, quantity]) => {
+    const meta = metaByKey.get(key) || { id: key, variantSku: '' };
+    return { id: meta.id, variantSku: meta.variantSku, quantity };
+  });
 }
 
 async function validateOrderItemsAvailability(itemDetails) {
@@ -812,13 +956,24 @@ async function validateOrderItemsAvailability(itemDetails) {
     return { ok: false, error: 'Order must include at least one valid item.' };
   }
 
-  const ids = requestedItems.map((item) => item.id);
+  const ids = Array.from(new Set(requestedItems.map((item) => item.id)));
   const { rows } = await pool.query(
     'SELECT id, name, title, price, stock, active FROM products WHERE id = ANY($1::text[])',
     [ids]
   );
-
   const byId = new Map(rows.map((row) => [String(row.id), row]));
+
+  // Pack-size variants carry their own price/stock, so resolve them by SKU.
+  const variantSkus = Array.from(new Set(requestedItems.map((i) => i.variantSku).filter(Boolean)));
+  const variantBySku = new Map();
+  if (variantSkus.length) {
+    const vres = await pool.query(
+      'SELECT product_id, sku, price, stock, pack_size, active FROM product_variants WHERE sku = ANY($1::text[])',
+      [variantSkus]
+    );
+    for (const v of vres.rows) variantBySku.set(String(v.sku), v);
+  }
+
   const unavailableItems = [];
   let serverAmount = 0;
   const pricedItems = [];
@@ -830,12 +985,27 @@ async function validateOrderItemsAvailability(itemDetails) {
       continue;
     }
 
-    const stock = Number(product.stock || 0);
-    const active = product.active !== false;
-    if (!active || stock <= 0) {
+    const variant = item.variantSku ? variantBySku.get(item.variantSku) : null;
+    // A requested pack size must exist, belong to this product and be active.
+    if (item.variantSku && (!variant || String(variant.product_id) !== item.id || variant.active === false)) {
       unavailableItems.push({
         id: item.id,
         name: product.title || product.name || item.id,
+        reason: 'not_found',
+        requestedQty: item.quantity,
+        availableStock: 0
+      });
+      continue;
+    }
+
+    const stock = Number((variant ? variant.stock : product.stock) || 0);
+    const active = product.active !== false;
+    const label = variant && variant.pack_size ? `${product.title || product.name || item.id} (${variant.pack_size})` : (product.title || product.name || item.id);
+
+    if (!active || stock <= 0) {
+      unavailableItems.push({
+        id: item.id,
+        name: label,
         reason: 'out_of_stock',
         requestedQty: item.quantity,
         availableStock: Math.max(0, stock)
@@ -846,7 +1016,7 @@ async function validateOrderItemsAvailability(itemDetails) {
     if (item.quantity > stock) {
       unavailableItems.push({
         id: item.id,
-        name: product.title || product.name || item.id,
+        name: label,
         reason: 'insufficient_stock',
         requestedQty: item.quantity,
         availableStock: stock
@@ -854,14 +1024,16 @@ async function validateOrderItemsAvailability(itemDetails) {
       continue;
     }
 
-    // Price always comes from the products table — never trust a client-supplied price.
-    const price = Number(product.price || 0);
+    // Price always comes from the database — never trust a client-supplied price.
+    const price = Number((variant ? variant.price : product.price) || 0);
     serverAmount += price * item.quantity;
     pricedItems.push({
       id: item.id,
-      name: product.title || product.name || item.id,
+      name: label,
       quantity: item.quantity,
-      price
+      price,
+      variantSku: item.variantSku || '',
+      packSize: variant && variant.pack_size ? variant.pack_size : ''
     });
   }
 
@@ -1215,6 +1387,9 @@ const server = http.createServer(async (req, res) => {
         fetchAllCustomers(),
         fetchAllCategories()
       ]);
+      // The admin catalogue lists one row per pack size, so attach the variants
+      // (with their admin-only cost) before sending the payload.
+      await attachActiveVariants(products, { includeCost: true });
       return sendJson(res, 200, { products, orders, customers, categories });
     }
 
@@ -1233,6 +1408,19 @@ const server = http.createServer(async (req, res) => {
       await ensureCategoriesTable();
       const categories = (await fetchAllCategories()).filter((c) => c.active !== false);
       return sendJson(res, 200, categories);
+    }
+
+    // ---- google reviews (public storefront) ----
+    // Real reviews from the Google Business Profile via the Places API (New).
+    // Cached in memory to stay within quota. Falls back to configured:false so
+    // the storefront can show its built-in reviews when not yet set up.
+    if (pathname === '/api/reviews' && req.method === 'GET') {
+      try {
+        return sendJson(res, 200, await fetchGoogleReviews());
+      } catch (error) {
+        console.error('[reviews] could not load Google reviews:', error.message || error);
+        return sendJson(res, 200, { configured: false, reviews: [], error: 'fetch_failed', mapsUrl: GOOGLE_MAPS_SEARCH_URL });
+      }
     }
 
     // ---- events (public storefront) ----
@@ -1417,7 +1605,9 @@ const server = http.createServer(async (req, res) => {
       if (!requireAdmin(req, res)) return;
       const body = await readBody(req);
       const normalized = normalizeProduct(body);
-      const saved = await upsertProduct(normalized);
+      await upsertProduct(normalized);
+      if (Array.isArray(body.variants)) await syncProductVariants(normalized.id, body.variants);
+      const saved = await fetchProductById(normalized.id);
       return sendJson(res, 200, { ok: true, product: saved });
     }
 
@@ -1426,7 +1616,9 @@ const server = http.createServer(async (req, res) => {
       const id = decodeURIComponent(pathname.split('/').pop());
       const body = await readBody(req);
       const product = normalizeProduct({ ...body, id });
-      const saved = await upsertProduct(product);
+      await upsertProduct(product);
+      if (Array.isArray(body.variants)) await syncProductVariants(id, body.variants);
+      const saved = await fetchProductById(id);
       return sendJson(res, 200, { ok: true, product: saved });
     }
 
@@ -1496,11 +1688,20 @@ const server = http.createServer(async (req, res) => {
               `UPDATE products SET stock = stock - $1 WHERE id = $2`,
               [Number(item.quantity || 1), item.id]
             );
-            await codClient.query(
-              `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
-               WHERE product_id = $2 AND is_default = true`,
-              [Number(item.quantity || 1), item.id]
-            );
+            // Keep the purchased pack size in lockstep with the product aggregate.
+            if (item.variantSku) {
+              await codClient.query(
+                `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
+                 WHERE sku = $2`,
+                [Number(item.quantity || 1), item.variantSku]
+              );
+            } else {
+              await codClient.query(
+                `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
+                 WHERE product_id = $2 AND is_default = true`,
+                [Number(item.quantity || 1), item.id]
+              );
+            }
           }
 
           const codOrderId = `SWD-${Date.now().toString().slice(-6)}`;
@@ -1622,13 +1823,21 @@ const server = http.createServer(async (req, res) => {
             `UPDATE products SET stock = stock - $1 WHERE id = $2`,
             [Number(item.quantity || 1), item.id]
           );
-          // Keep the default pack-size variant in lockstep with the product
-          // aggregate so a later variant sync cannot re-inflate the stock.
-          await dbClient.query(
-            `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
-             WHERE product_id = $2 AND is_default = true`,
-            [Number(item.quantity || 1), item.id]
-          );
+          // Keep the purchased pack size in lockstep with the product aggregate
+          // so a later variant sync cannot re-inflate the stock.
+          if (item.variantSku) {
+            await dbClient.query(
+              `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
+               WHERE sku = $2`,
+              [Number(item.quantity || 1), item.variantSku]
+            );
+          } else {
+            await dbClient.query(
+              `UPDATE product_variants SET stock = GREATEST(stock - $1, 0), updated_at = now()
+               WHERE product_id = $2 AND is_default = true`,
+              [Number(item.quantity || 1), item.id]
+            );
+          }
         }
 
         const orderId = `SWD-${Date.now().toString().slice(-6)}`;
@@ -1917,6 +2126,19 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/' || pathname === '/index.html' ||
         pathname === '/events.html' || pathname.startsWith('/images/')) {
       return serveStatic(req, res, pathname);
+    }
+
+    // Informational pages reachable from the storefront navigation.
+    if (pathname === '/about' || pathname === '/about.html') {
+      return serveStatic(req, res, '/about.html');
+    }
+
+    if (pathname === '/achievements' || pathname === '/achievements.html') {
+      return serveStatic(req, res, '/achievements.html');
+    }
+
+    if (pathname === '/goals' || pathname === '/goals.html') {
+      return serveStatic(req, res, '/goals.html');
     }
 
     // "All Items" catalogue: a mode of the storefront (index.html reads the

@@ -361,7 +361,7 @@
 
     .ledger-row {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
     .ledger-cell {
@@ -1144,19 +1144,33 @@
 
     .check-row {
       display: flex;
+      flex-direction: row;
       align-items: center;
-      gap: 18px;
       flex-wrap: wrap;
-      padding-top: 5px;
+      gap: 10px 18px;
+      padding-top: 6px;
     }
 
     .check-row label {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       color: var(--ink-soft);
       font-size: 12px;
       font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      margin: 0;
+      accent-color: var(--olive);
+      cursor: pointer;
     }
 
     .modal-actions {
@@ -1326,6 +1340,7 @@
       border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink);
     }
     .dash-analytics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .dash-analytics-grid > .chart-card:last-child { grid-column: 1 / -1; }
     .chart-card { border: 1px solid var(--line-soft); border-radius: 10px; padding: 14px 16px; background: #fff; }
     .chart-title { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; letter-spacing: .02em; }
     .chart-holder { min-height: 150px; }
@@ -1388,16 +1403,48 @@
 
     /* ---------- variant editor (product modal) ---------- */
     .variant-editor { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
-    .variant-editor-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-    .variant-editor-head h3 { font-size: 15px; }
-    .variant-editor-head p { font-size: 11.5px; max-width: 460px; margin-top: 2px; }
     .variant-rows { display: flex; flex-direction: column; gap: 8px; }
-    .variant-row { display: grid; grid-template-columns: 1.4fr 1.2fr 0.9fr 0.9fr 0.7fr auto auto; gap: 8px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fdfcf8; }
-    .variant-row input[type="text"], .variant-row input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 12.5px; background: #fff; }
+    .variant-row { display: grid; grid-template-columns: 1.3fr 0.8fr 0.7fr 0.85fr 0.85fr 0.85fr auto; gap: 8px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fdfcf8; }
+    .variant-row input[type="text"], .variant-row input[type="number"], .variant-row select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 12.5px; background: #fff; }
     .variant-row input[readonly] { background: #f3f1e8; color: var(--ink-faint); }
     .variant-row .vr-default { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
     .variant-empty, .variant-note { font-size: 12px; padding: 10px 0; }
-    .variant-rows-head { display: grid; grid-template-columns: 1.4fr 1.2fr 0.9fr 0.9fr 0.7fr auto auto; gap: 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); padding: 0 8px 4px; }
+    .variant-add-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border: 1px dashed var(--line);
+      border-radius: 6px;
+      background: #fdfcf8;
+      color: var(--sage-text);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .variant-add-row:hover { border-color: var(--olive); background: var(--sage-bg); }
+    .variant-add-row .variant-plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--olive);
+      color: #fff;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .variant-rows-head { display: grid; grid-template-columns: 1.3fr 0.8fr 0.7fr 0.85fr 0.85fr 0.85fr auto; gap: 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); padding: 0 8px 4px; }
+
+    /* ---------- product variant rows (All products / category view) ---------- */
+    .variant-first > td { border-top: 1px solid var(--line); }
+    .variant-cont > td { background: #fbfaf5; }
+    .variant-cont:last-child > td { border-bottom: 1px solid var(--line); }
+    .variant-sub { display: flex; align-items: center; gap: 6px; padding-left: 46px; color: var(--ink-soft); font-size: 12.5px; }
+    .variant-sub-arrow { color: var(--ink-faint); }
 
     /* ---------- inventory page ---------- */
     .inv-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -2208,7 +2255,7 @@
       <div class="modal-head">
         <div>
           <h2 id="product-modal-title">Edit product</h2>
-          <p>Add Amazon-style product details: image, price, discount, stock, delivery, and description.</p>
+          <p>Add product details: image, price, stock and description.</p>
         </div>
         <button class="icon-btn" id="close-product-modal" type="button" aria-label="Close">x</button>
       </div>
@@ -2218,22 +2265,6 @@
             <div class="field"><label>SKU</label><input name="id" required></div>
             <div class="field"><label>Product name</label><input name="name" required></div>
             <div class="field"><label>Category</label><select name="cat" required></select></div>
-            <div class="field">
-              <label>MRP (₹)</label>
-              <input id="mrp" name="oldPrice" type="number" min="0" step="0.01">
-            </div>
-
-            <div class="field">
-              <label>Discount (%)</label>
-              <input id="discount" name="discount" type="number" min="0" max="100" step="1">
-            </div>
-
-            <div class="field">
-              <label>Selling Price (₹)</label>
-              <input id="price" name="price" type="number" min="0" step="0.01" readonly required>
-            </div>
-            <div class="field"><label>Stock quantity</label><input name="stock" type="number" min="0" step="1" required>
-            </div>
             <div class="field"><label>Rating</label><input name="rating" type="number" min="1" max="5" step="0.1"
                 placeholder="4.5"></div>
             <div class="field"><label>Brand / seller</label><input name="seller"
@@ -2241,39 +2272,18 @@
             <div class="field full"><label>Pack detail / subtitle</label><input name="telugu"
                 placeholder="1 kg · Organic · Cold pressed"></div>
 
-            <!-- ---- Phase 1: catalogue, pricing & inventory metadata ---- -->
+            <!-- ---- Phase 1: catalogue & inventory metadata ---- -->
             <div class="field"><label>Barcode</label><input name="barcode" placeholder="EAN / UPC"></div>
-            <div class="field"><label>Subcategory</label><input name="subcategory"
-                placeholder="e.g. Cold pressed oils"></div>
-            <div class="field"><label>Cost price (₹)</label><input id="cost" name="cost" type="number" min="0"
-                step="0.01" placeholder="Purchase cost"></div>
             <div class="field"><label>Min stock alert</label><input name="minStock" type="number" min="0" step="1"
                 placeholder="5"></div>
-            <div class="field"><label>Default pack size</label><input name="packSize"
-                placeholder="500 g · 1 kg"></div>
-            <div class="field"><label>Weight (g)</label><input name="weight" type="number" min="0" step="0.001"
-                placeholder="e.g. 500"></div>
-            <div class="field full"><label>URL slug (SEO)</label><input name="slug"
-                placeholder="auto-generated from product name"></div>
-            <div class="field full"><label>Video URL</label><input name="videoUrl"
-                placeholder="https://... (optional product video)"></div>
-            <div class="field full"><label>Short description</label><input name="shortDescription"
-                placeholder="One-line summary shown in listings"></div>
-            <div class="field"><label>SEO title</label><input name="seoTitle" placeholder="Meta title"></div>
-            <div class="field"><label>SEO description</label><input name="seoDescription"
-                placeholder="Meta description"></div>
-            <div class="field full"><label>Available from</label><input name="availableFrom" type="datetime-local"></div>
 
-            <div class="field full"><label>Product images</label><textarea name="images"
-                placeholder="images/image-10.png&#10;images/image-11.png&#10;Add one URL per line or separate multiple URLs with commas"></textarea>
+            <div class="field full"><label>Product images</label>
+              <div class="poster-edit-grid" id="prd-images"></div>
+              <div class="poster-hint">Upload one or more product images (JPG, PNG, WEBP, GIF, up to 8 MB each). If you
+                add more than one, the customer sees a carousel when they open the product.</div>
             </div>
-            <div class="field"><label>Delivery detail</label><input name="delivery"
-                placeholder="Free delivery by tomorrow"></div>
             <div class="field full"><label>Description</label><textarea name="description"
-                placeholder="Short customer-facing product details"></textarea></div>
-            <div class="field full"><label>Image preview</label>
-              <div class="image-preview" id="product-image-preview"></div>
-            </div>
+                placeholder="Full product details shown on the storefront when a customer opens the product"></textarea></div>
             <div class="field full check-row"><label><input type="checkbox" name="featured"> Featured
                 product</label><label><input type="checkbox" name="active"> Show product in catalogue</label>
               <label><input type="checkbox" name="bestseller"> Bestseller</label>
@@ -2284,19 +2294,10 @@
 
           <!-- ---- Phase 1: pack-size variants ---- -->
           <div class="variant-editor" id="variant-editor">
-            <div class="variant-editor-head">
-              <div>
-                <h3>Pack sizes &amp; variants</h3>
-                <p class="muted" id="variant-editor-hint">Each variant is a purchasable pack size with its own price and
-                  stock. The product price/stock above stay as the aggregate shown in listings.</p>
-              </div>
-              <button class="btn btn-secondary" type="button" id="variant-add-btn">+ Add variant</button>
-            </div>
+            <div class="variant-rows-head"><span>Quantity size</span><span>Type</span><span>Stock</span><span>Price
+                (₹)</span><span>MRP (₹)</span><span>Cost (₹)</span><span></span></div>
             <div id="variant-rows" class="variant-rows"></div>
-            <div class="variant-empty" id="variant-empty" style="display:none;">No variants yet. Add a pack size to
-              start selling this product.</div>
-            <div class="variant-note muted" id="variant-new-note" style="display:none;">Save the product first, then add
-              variants.</div>
+            <button class="variant-add-row" type="button" id="variant-add-btn" title="Add another pack size of this product"><span class="variant-plus">+</span> Add another pack size</button>
           </div>
 
           <div class="modal-actions">
@@ -2325,6 +2326,8 @@
       <div class="modal-body">
         <form id="adjust-form">
           <input type="hidden" name="productId">
+          <input type="hidden" name="variantId">
+
           <div class="form-grid">
             <div class="field full">
               <label>Mode</label>
@@ -2549,7 +2552,8 @@
           purchase_disabled: !!p.purchaseDisabled,
           bestseller: !!p.bestseller,
           new_arrival: p.newArrival !== false,
-          available_from: p.availableFrom || null
+          available_from: p.availableFrom || null,
+          variants: Array.isArray(p.variants) ? p.variants : []
         };
       }
       function normalizeImages(value) {
@@ -2629,13 +2633,18 @@
       // Customer records are served live from /api/crm/customers by the Phase 2
       // CRM module below — the admin no longer keeps a local customer list.
 
-      function stockStatus(stock) {
+      // Low-stock threshold is the product's own min-stock alert so the products
+      // table, the stock filter, the dashboard widget and the inventory report
+      // all agree on which packs are "low".
+      function stockStatus(stock, minStock) {
+        stock = Number(stock || 0);
+        var threshold = minStock == null ? 10 : Number(minStock);
         if (stock <= 0) return 'out';
-        if (stock <= 10) return 'low';
+        if (stock <= threshold) return 'low';
         return 'ok';
       }
-      function stockTag(stock) {
-        var s = stockStatus(stock);
+      function stockTag(stock, minStock) {
+        var s = stockStatus(stock, minStock);
         if (s === 'out') return '<span class="tag tag-out"><span class="tag-dot"></span>Out of stock</span>';
         if (s === 'low') return '<span class="tag tag-low"><span class="tag-dot"></span>Low stock</span>';
         return '<span class="tag tag-ok"><span class="tag-dot"></span>In stock</span>';
@@ -2669,26 +2678,27 @@
         }
         return '<div class="prod-thumb" style="background:' + escapeHtml(p.color) + ';">' + escapeHtml(p.initials) + '</div>';
       }
-      function productTitleHtml(p, includeCategory) {
-        var meta = (includeCategory ? escapeHtml(p.catLabel) + ' · ' : '') + escapeHtml(p.telugu || 'Standard pack');
+      function productTitleHtml(p, includeCategory, subtitleOverride) {
+        var sub = subtitleOverride != null ? subtitleOverride : (p.telugu || 'Standard pack');
+        var meta = (includeCategory ? escapeHtml(p.catLabel) + ' · ' : '') + escapeHtml(sub);
         var delivery = p.delivery ? '<div class="delivery-note">' + escapeHtml(p.delivery) + '</div>' : '';
         return '<div class="product-media">' + productThumbHtml(p) + '<div><div class="prod-name">' + escapeHtml(p.name) + '</div><div class="prod-cat">' + meta + '</div>' + delivery + '</div></div>';
       }
-      function productPriceHtml(p) {
-        var oldPrice = Number(p.oldPrice || 0) > Number(p.price || 0) ? '<span class="price-old">' + fmtMoney2(p.oldPrice) + '</span>' : '';
-        var discount = Number(p.discount || 0) > 0 ? '<span class="discount-pill">' + Number(p.discount) + '% off</span>' : '';
-        return '<div class="price-stack"><strong>' + fmtMoney2(p.price) + '</strong>' + oldPrice + discount + '</div>';
+      // One row per pack size. Products with variants expand into a row each;
+      // products without variants fall back to a single product-level line so
+      // nothing disappears from the catalogue view.
+      function variantsOf(p) {
+        if (p.variants && p.variants.length) return p.variants;
+        return [{ packSize: p.packSize || p.telugu || '', price: p.price, mrp: p.oldPrice, cost: p.cost, stock: p.stock }];
       }
-      function renderProductImagePreview(value) {
-        var preview = document.getElementById('product-image-preview');
-        var urls = normalizeImages(value);
-        if (urls.length === 0) {
-          preview.innerHTML = '<div class="preview-empty">Add one or more image URLs to preview them here.</div>';
-          return;
-        }
-        preview.innerHTML = urls.slice(0, 4).map(function (url) {
-          return '<div class="preview-item"><img src="' + escapeHtml(url) + '" alt="Product image preview"></div>';
-        }).join('');
+      function priceStackHtml(price, mrp) {
+        price = Number(price || 0);
+        mrp = Number(mrp || 0);
+        var oldPrice = mrp > price ? '<span class="price-old">' + fmtMoney2(mrp) + '</span>' : '';
+        // Discount is derived from MRP vs selling price (no manual field).
+        var off = mrp > price && mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
+        var discount = off > 0 ? '<span class="discount-pill">' + off + '% off</span>' : '';
+        return '<div class="price-stack"><strong>' + fmtMoney2(price) + '</strong>' + oldPrice + discount + '</div>';
       }
       function updateSidebarCounts() {
         // Update Orders count
@@ -2733,121 +2743,208 @@
         } catch (err) { console.warn('Could not reload products:', err.message || err); }
       }
 
-      /* ===================== PRODUCT VARIANT EDITOR ===================== */
-      var variantState = { productId: null, rows: [] };
+      /* ===================== PRODUCT PACK-SIZE EDITOR ===================== */
+      // Each row is one purchasable pack size with its own stock, price and MRP.
+      // Rows are edited in-place and saved with the product (no separate call).
+      var variantState = { rows: [] };
+      var VARIANT_UNITS = ['g', 'kg', 'ml', 'L'];
 
-      function setVariantEditorForProduct(productId) {
-        variantState.productId = productId || null;
-        var newNote = document.getElementById('variant-new-note');
-        var addBtn = document.getElementById('variant-add-btn');
-        var empty = document.getElementById('variant-empty');
-        if (!productId) {
-          variantState.rows = [];
-          document.getElementById('variant-rows').innerHTML = '';
-          empty.style.display = 'none';
-          newNote.style.display = 'block';
-          addBtn.disabled = true;
-          return;
-        }
-        newNote.style.display = 'none';
-        addBtn.disabled = false;
-        loadVariants(productId);
+      // Turns a stored "500 g" label back into { size: '500', unit: 'g' } so
+      // existing products open with their quantity + unit pre-filled.
+      function parsePackSize(packSize) {
+        var s = String(packSize == null ? '' : packSize).trim();
+        var m = s.match(/^([\d.,]+)\s*(.*)$/);
+        if (m) return { size: m[1], unit: m[2].trim() };
+        return { size: s, unit: '' };
       }
 
-      async function loadVariants(productId) {
-        try {
-          var data = await fetchJson('/api/variants?productId=' + encodeURIComponent(productId));
-          variantState.rows = (data && data.variants) || [];
-        } catch (err) {
-          console.warn('Could not load variants:', err.message || err);
-          variantState.rows = [];
-        }
-        renderVariantRows();
+      function unitOptionsHtml(selected) {
+        var units = VARIANT_UNITS.slice();
+        if (selected && units.indexOf(selected) === -1) units.push(selected);
+        return '<option value="">—</option>' + units.map(function (u) {
+          return '<option value="' + escapeHtml(u) + '"' + (u === selected ? ' selected' : '') + '>' + escapeHtml(u) + '</option>';
+        }).join('');
       }
 
-      function variantRowHtml(v) {
-        var id = v ? v.id : '';
-        return '<div class="variant-row" data-variant-id="' + id + '">' +
-          '<input type="text" data-f="packSize" value="' + escapeHtml(v ? v.packSize : '') + '" placeholder="Pack size">' +
-          '<input type="text" data-f="sku" value="' + escapeHtml(v ? v.sku : '') + '" placeholder="SKU">' +
-          '<input type="number" data-f="price" min="0" step="0.01" value="' + (v ? v.price : '') + '" placeholder="Price">' +
-          '<input type="number" data-f="mrp" min="0" step="0.01" value="' + (v ? v.mrp : '') + '" placeholder="MRP">' +
-          '<input type="number" data-f="stock" min="0" step="1" value="' + (v ? v.stock : '') + '" placeholder="Stock">' +
-          '<label class="vr-default"><input type="checkbox" data-f="active"' + (!v || v.active ? ' checked' : '') + '> Active</label>' +
-          '<div style="display:flex;gap:6px;justify-content:flex-end;">' +
-          '<button type="button" class="btn btn-primary" data-variant-save style="padding:5px 10px;font-size:12px;">Save</button>' +
-          (v ? '<button type="button" class="icon-btn" data-variant-delete="' + id + '" title="Delete variant">x</button>' : '') +
-          '</div>' +
+      function variantRowHtml(v, index) {
+        v = v || {};
+        var parsed = parsePackSize(v.packSize);
+        return '<div class="variant-row" data-variant-index="' + index + '">' +
+          '<input type="text" data-f="size" value="' + escapeHtml(parsed.size) + '" placeholder="e.g. 500">' +
+          '<select data-f="unit">' + unitOptionsHtml(parsed.unit) + '</select>' +
+          '<input type="number" data-f="stock" min="0" step="1" value="' + (v.stock != null && v.stock !== '' ? v.stock : '') + '" placeholder="0">' +
+          '<input type="number" data-f="price" min="0" step="0.01" value="' + (v.price != null && v.price !== '' ? v.price : '') + '" placeholder="Price">' +
+          '<input type="number" data-f="mrp" min="0" step="0.01" value="' + (v.mrp != null && v.mrp !== '' ? v.mrp : '') + '" placeholder="MRP">' +
+          '<input type="number" data-f="cost" min="0" step="0.01" value="' + (v.cost != null && v.cost !== '' ? v.cost : '') + '" placeholder="Cost">' +
+          '<button type="button" class="icon-btn" data-variant-remove="' + index + '" title="Remove pack size">x</button>' +
           '</div>';
       }
 
       function renderVariantRows() {
         var rowsEl = document.getElementById('variant-rows');
-        var empty = document.getElementById('variant-empty');
-        if (!variantState.productId) { rowsEl.innerHTML = ''; empty.style.display = 'none'; return; }
-        empty.style.display = variantState.rows.length ? 'none' : 'block';
-        rowsEl.innerHTML = variantState.rows.map(variantRowHtml).join('');
+        if (!rowsEl) return;
+        rowsEl.innerHTML = variantState.rows.map(function (v, i) { return variantRowHtml(v, i); }).join('');
+      }
+
+      // Copies whatever the user has already typed in the visible rows back into
+      // state BEFORE any re-render. Without this, adding/removing a row rebuilds
+      // the list from stale state and wipes the values in the other rows.
+      function captureVariantRowsFromDom() {
+        var rowsEl = document.getElementById('variant-rows');
+        if (!rowsEl) return;
+        var rows = [];
+        rowsEl.querySelectorAll('.variant-row').forEach(function (row) {
+          var sizeEl = row.querySelector('[data-f="size"]');
+          var unitEl = row.querySelector('[data-f="unit"]');
+          var stockEl = row.querySelector('[data-f="stock"]');
+          var priceEl = row.querySelector('[data-f="price"]');
+          var mrpEl = row.querySelector('[data-f="mrp"]');
+          var costEl = row.querySelector('[data-f="cost"]');
+          var size = sizeEl ? sizeEl.value.trim() : '';
+          var unit = unitEl ? unitEl.value : '';
+          rows.push({
+            packSize: unit ? (size + ' ' + unit) : size,
+            stock: stockEl ? stockEl.value : '',
+            price: priceEl ? priceEl.value : '',
+            mrp: mrpEl ? mrpEl.value : '',
+            cost: costEl ? costEl.value : ''
+          });
+        });
+        if (rows.length) variantState.rows = rows;
       }
 
       function addVariantRow() {
-        if (!variantState.productId) return;
+        captureVariantRowsFromDom();
+        variantState.rows.push({ packSize: '', stock: '', price: '', mrp: '', cost: '' });
+        renderVariantRows();
         var rowsEl = document.getElementById('variant-rows');
-        document.getElementById('variant-empty').style.display = 'none';
-        rowsEl.insertAdjacentHTML('beforeend', variantRowHtml(null));
+        var inputs = rowsEl.querySelectorAll('.variant-row:last-child input');
+        if (inputs.length) inputs[0].focus();
       }
 
-      async function saveVariantRow(rowEl) {
-        var id = rowEl.getAttribute('data-variant-id');
-        var payload = {
-          productId: variantState.productId,
-          packSize: rowEl.querySelector('[data-f="packSize"]').value.trim(),
-          sku: rowEl.querySelector('[data-f="sku"]').value.trim(),
-          price: Number(rowEl.querySelector('[data-f="price"]').value || 0),
-          mrp: Number(rowEl.querySelector('[data-f="mrp"]').value || 0),
-          stock: Number(rowEl.querySelector('[data-f="stock"]').value || 0),
-          active: rowEl.querySelector('[data-f="active"]').checked
-        };
-        var btns = rowEl.querySelectorAll('button');
-        btns.forEach(function (b) { b.disabled = true; });
-        try {
-          if (id) {
-            await fetchJson('/api/variants/' + encodeURIComponent(id), {
-              method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-            });
-          } else {
-            await fetchJson('/api/variants', {
-              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-            });
-          }
-          await loadVariants(variantState.productId);
-          await reloadProductsFromServer();
-          refreshProductViews();
-        } catch (err) {
-          btns.forEach(function (b) { b.disabled = false; });
-          alert('Could not save variant: ' + (err.message || err));
-        }
+      function removeVariantRow(index) {
+        captureVariantRowsFromDom();
+        variantState.rows.splice(Number(index), 1);
+        if (!variantState.rows.length) variantState.rows = [{ packSize: '', stock: '', price: '', mrp: '', cost: '' }];
+        renderVariantRows();
       }
 
-      async function deleteVariant(id) {
-        if (!confirm('Delete this pack size?')) return;
+      function setVariantRows(rows) {
+        variantState.rows = (Array.isArray(rows) ? rows : []).map(function (v) {
+          return {
+            packSize: (v && v.packSize) || '',
+            stock: v && v.stock != null ? v.stock : '',
+            price: v && v.price != null ? v.price : '',
+            mrp: v && v.mrp != null ? v.mrp : '',
+            cost: v && v.cost != null ? v.cost : ''
+          };
+        });
+        if (!variantState.rows.length) variantState.rows = [{ packSize: '', stock: '', price: '', mrp: '', cost: '' }];
+        renderVariantRows();
+      }
+
+      function readVariantRowsFromForm() {
+        var rowsEl = document.getElementById('variant-rows');
+        if (!rowsEl) return [];
+        var out = [];
+        rowsEl.querySelectorAll('.variant-row').forEach(function (row) {
+          var sizeEl = row.querySelector('[data-f="size"]');
+          var size = sizeEl ? sizeEl.value.trim() : '';
+          var unitEl = row.querySelector('[data-f="unit"]');
+          var unit = unitEl ? unitEl.value : '';
+          if (!size) return;
+          var costEl = row.querySelector('[data-f="cost"]');
+          out.push({
+            packSize: unit ? (size + ' ' + unit) : size,
+            stock: Number(row.querySelector('[data-f="stock"]').value || 0),
+            price: Number(row.querySelector('[data-f="price"]').value || 0),
+            mrp: Number(row.querySelector('[data-f="mrp"]').value || 0),
+            cost: Number((costEl ? costEl.value : 0) || 0)
+          });
+        });
+        return out;
+      }
+
+      async function loadProductVariantsIntoEditor(productId) {
         try {
-          await fetchJson('/api/variants/' + encodeURIComponent(id), { method: 'DELETE' });
-          await loadVariants(variantState.productId);
-          await reloadProductsFromServer();
-          refreshProductViews();
+          var data = await fetchJson('/api/variants?productId=' + encodeURIComponent(productId));
+          setVariantRows((data && data.variants) || []);
         } catch (err) {
-          alert('Could not delete variant: ' + (err.message || err));
+          console.warn('Could not load pack sizes:', err.message || err);
         }
       }
 
       document.getElementById('variant-add-btn').addEventListener('click', addVariantRow);
       document.getElementById('variant-rows').addEventListener('click', function (e) {
-        var row = e.target.closest('.variant-row');
-        if (!row) return;
-        if (e.target.closest('[data-variant-save]')) saveVariantRow(row);
-        var del = e.target.closest('[data-variant-delete]');
-        if (del) deleteVariant(del.getAttribute('data-variant-delete'));
+        var rm = e.target.closest('[data-variant-remove]');
+        if (rm) removeVariantRow(rm.getAttribute('data-variant-remove'));
       });
+
+      /* ===================== PRODUCT IMAGE EDITOR ===================== */
+      // Mirrors the Events poster editor: raw-bytes upload, multiple images,
+      // removable thumbnails. The saved URLs drive the storefront carousel.
+      var editingProductImages = [];
+      var uploadingProductImage = false;
+
+      function renderProductImageEditor() {
+        var host = document.getElementById('prd-images');
+        if (!host) return;
+        var items = editingProductImages.map(function (url, i) {
+          return '<div class="poster-edit-item"><img src="' + escapeHtml(url) + '" alt="">' +
+            '<button type="button" data-remove="' + i + '" aria-label="Remove image">x</button></div>';
+        }).join('');
+        var add = '<label class="poster-add">' +
+          '<input type="file" id="prd-file-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple style="display:none;">' +
+          (uploadingProductImage ? 'Uploading…' : '+ Add image') + '</label>';
+        host.innerHTML = items + add;
+        host.querySelectorAll('[data-remove]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            editingProductImages.splice(Number(b.getAttribute('data-remove')), 1);
+            renderProductImageEditor();
+          });
+        });
+        var input = document.getElementById('prd-file-input');
+        if (input) input.addEventListener('change', function () {
+          var files = Array.prototype.slice.call(input.files || []);
+          if (files.length) handleProductImageUploads(files);
+        });
+      }
+
+      function uploadProductImage(file) {
+        return fetch('/api/admin/products/upload', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file
+        }).then(function (res) {
+          var type = res.headers.get('content-type') || '';
+          if (type.indexOf('application/json') === -1) throw new Error('Upload failed (' + res.status + ')');
+          return res.json().then(function (d) {
+            if (!res.ok) throw new Error((d && d.error) || 'Upload failed');
+            return d.url;
+          });
+        });
+      }
+
+      function handleProductImageUploads(files) {
+        uploadingProductImage = true;
+        renderProductImageEditor();
+        var chain = Promise.resolve();
+        files.forEach(function (file) {
+          chain = chain.then(function () {
+            return uploadProductImage(file).then(function (url) { if (url) editingProductImages.push(url); });
+          });
+        });
+        chain.then(function () {
+          uploadingProductImage = false;
+          renderProductImageEditor();
+        }).catch(function (e) {
+          uploadingProductImage = false;
+          renderProductImageEditor();
+          alert('Could not upload image: ' + (e.message || e));
+        });
+      }
+
       function openProductModal(productId) {
         var modal = document.getElementById('product-modal');
         var form = document.getElementById('product-form');
@@ -2859,27 +2956,24 @@
         document.getElementById('product-modal-title').textContent = product ? 'Edit product' : 'Add product';
         document.getElementById('delete-product-btn').style.display = product ? 'inline-flex' : 'none';
         var p = product || {
-          id: 'SWD-' + Date.now().toString().slice(-6), name: '', cat: (currentCategory === 'all' ? 'cosmetic' : currentCategory), price: 0, oldPrice: 0, discount: 0, stock: 1,
+          id: 'SWD-' + Date.now().toString().slice(-6), name: '', cat: (currentCategory === 'all' ? 'cosmetic' : currentCategory), price: 0, oldPrice: 0,
           rating: 4.5, seller: 'Swadeshi Natural Products', telugu: '', images: [], image: '', delivery: 'Delivery in 2-4 days', description: '', active: true, featured: false,
-          sku: '', barcode: '', subcategory: '', slug: '', shortDescription: '', cost: 0, minStock: 5, weight: '', packSize: '',
-          videoUrl: '', seoTitle: '', seoDescription: '', purchaseDisabled: false, bestseller: false, newArrival: true, availableFrom: ''
+          sku: '', barcode: '', cost: 0, minStock: 5, purchaseDisabled: false, bestseller: false, newArrival: true
         };
-        ['id', 'name', 'cat', 'price', 'oldPrice', 'discount', 'stock', 'rating', 'seller', 'telugu', 'delivery', 'description',
-          'barcode', 'subcategory', 'cost', 'minStock', 'packSize', 'weight', 'slug', 'videoUrl', 'shortDescription',
-          'seoTitle', 'seoDescription'].forEach(function (key) {
+        ['id', 'name', 'cat', 'rating', 'seller', 'telugu', 'description',
+          'barcode', 'minStock'].forEach(function (key) {
             if (form.elements[key]) form.elements[key].value = p[key] == null ? '' : p[key];
           });
-        form.elements.images.value = (p.images && p.images.length ? p.images : (p.image ? [p.image] : [])).join('\n');
+        editingProductImages = (p.images && p.images.length ? p.images : (p.image ? [p.image] : [])).slice();
+        renderProductImageEditor();
         form.elements.featured.checked = !!p.featured;
         form.elements.active.checked = p.active !== false;
         form.elements.bestseller.checked = !!p.bestseller;
         form.elements.newArrival.checked = p.newArrival !== false;
         form.elements.purchaseDisabled.checked = !!p.purchaseDisabled;
-        form.elements.availableFrom.value = p.availableFrom ? String(p.availableFrom).slice(0, 16) : '';
-        renderProductImagePreview(form.elements.images.value);
-        updateSellingPrice();
-        // Variants need a persisted product id — only available when editing.
-        setVariantEditorForProduct(product ? product.id : null);
+        // Pack-size rows are available immediately (create and edit alike).
+        setVariantRows(product && product.variants ? product.variants : []);
+        if (product) loadProductVariantsIntoEditor(product.id);
         modal.classList.add('open');
         modal.setAttribute('aria-hidden', 'false');
         setTimeout(function () { form.elements.name.focus(); }, 0);
@@ -2892,41 +2986,36 @@
       function productFromForm(form) {
         var cat = form.elements.cat.value;
         var name = form.elements.name.value.trim();
+        var variants = readVariantRowsFromForm();
+        var variantStock = variants.reduce(function (sum, v) { return sum + Number(v.stock || 0); }, 0);
+        var firstVariant = variants[0];
         return normalizeProduct({
           id: form.elements.id.value.trim(),
           name: name,
           cat: cat,
           catLabel: categoryNameMap[cat] || cat,
           telugu: form.elements.telugu.value.trim(),
-          price: Number(form.elements.price.value || 0),
-          oldPrice: Number(form.elements.oldPrice.value || 0),
-          discount: Number(form.elements.discount.value || 0),
-          stock: Number(form.elements.stock.value || 0),
+          // Pricing lives on each pack-size row; the product-level price/MRP/cost
+          // are mirrored from the first pack so listings have a sensible default.
+          price: firstVariant ? firstVariant.price : 0,
+          oldPrice: firstVariant ? firstVariant.mrp : 0,
+          cost: firstVariant ? Number(firstVariant.cost || 0) : 0,
+          stock: variants.length ? variantStock : 0,
           rating: Number(form.elements.rating.value || 4.5),
           seller: form.elements.seller.value.trim(),
-          images: normalizeImages(form.elements.images.value),
-          image: normalizeImages(form.elements.images.value)[0] || '',
-          delivery: form.elements.delivery.value.trim(),
+          images: editingProductImages.slice(),
+          image: editingProductImages[0] || '',
           description: form.elements.description.value.trim(),
           color: '#8a9a52',
           initials: initialsOf(name || 'Product'),
           featured: form.elements.featured.checked,
           active: form.elements.active.checked,
           barcode: form.elements.barcode.value.trim(),
-          subcategory: form.elements.subcategory.value.trim(),
-          cost: Number(form.elements.cost.value || 0),
           minStock: Number(form.elements.minStock.value || 0),
-          packSize: form.elements.packSize.value.trim(),
-          weight: form.elements.weight.value === '' ? null : Number(form.elements.weight.value),
-          slug: form.elements.slug.value.trim(),
-          videoUrl: form.elements.videoUrl.value.trim(),
-          shortDescription: form.elements.shortDescription.value.trim(),
-          seoTitle: form.elements.seoTitle.value.trim(),
-          seoDescription: form.elements.seoDescription.value.trim(),
           bestseller: form.elements.bestseller.checked,
           newArrival: form.elements.newArrival.checked,
           purchaseDisabled: form.elements.purchaseDisabled.checked,
-          availableFrom: form.elements.availableFrom.value ? new Date(form.elements.availableFrom.value).toISOString() : null
+          variants: variants
         }, products.length);
       }
       /* ===================== NAVIGATION ===================== */
@@ -3020,28 +3109,42 @@
 
       function renderDashboard() {
         var ordersEl = document.getElementById('dash-recent-orders');
-        ordersEl.innerHTML = orders.slice(0, 5).map(function (o) {
-          return '<div class="order-item" data-goto-order="' + o.id + '">' +
-            '<div><div class="order-id">#' + o.id + '</div><div class="order-meta">' + o.customer + ' · ' + o.locality + '</div></div>' +
-            '<div class="order-amt"><div class="v num">' + fmtMoney(o.amount) + '</div><span class="status-pill ' + statusPillClass(o.status) + '">' + o.status + '</span></div>' +
-            '</div>';
-        }).join('');
+        ordersEl.innerHTML = orders.length
+          ? orders.slice(0, 5).map(function (o) {
+            return '<div class="order-item" data-goto-order="' + o.id + '">' +
+              '<div><div class="order-id">#' + o.id + '</div><div class="order-meta">' + o.customer + ' · ' + o.locality + '</div></div>' +
+              '<div class="order-amt"><div class="v num">' + fmtMoney(o.amount) + '</div><span class="status-pill ' + statusPillClass(o.status) + '">' + o.status + '</span></div>' +
+              '</div>';
+          }).join('')
+          : '<div class="chart-empty">No orders yet</div>';
         ordersEl.querySelectorAll('.order-item').forEach(function (el) {
           el.addEventListener('click', function () { goToPage('orders'); });
         });
 
-        var lowStockItems = products.filter(function (p) { return p.stock <= 10; }).sort(function (a, b) { return a.stock - b.stock; });
+        // Low-stock widget is per pack size so a product with one nearly-empty
+        // pack shows that pack, not just the product aggregate. A pack counts as
+        // low when it is at or below its own min-stock alert, matching the
+        // inventory report and the stock filter.
+        var lowStockItems = [];
+        products.forEach(function (p) {
+          variantsOf(p).forEach(function (v) {
+            var s = Number(v.stock || 0);
+            if (stockStatus(s, p.minStock) !== 'ok') lowStockItems.push({ name: p.name, packSize: v.packSize || '', stock: s });
+          });
+        });
+        lowStockItems.sort(function (a, b) { return a.stock - b.stock; });
         var maxForBar = 70;
         var lowEl = document.getElementById('dash-low-stock');
-        lowEl.innerHTML = lowStockItems.map(function (p) {
-          var pct = Math.max(4, Math.round((p.stock / maxForBar) * 100));
+        lowEl.innerHTML = lowStockItems.length ? lowStockItems.map(function (p) {
+          var pct = Math.min(100, Math.max(4, Math.round((p.stock / maxForBar) * 100)));
           var barColor = p.stock <= 0 ? 'var(--rust)' : 'var(--turmeric)';
+          var label = p.name + (p.packSize ? ' · ' + p.packSize : '');
           return '<div class="stock-item">' +
-            '<div style="flex:1;"><div class="prod-name">' + escapeHtml(p.name) + '</div>' +
+            '<div style="flex:1;"><div class="prod-name">' + escapeHtml(label) + '</div>' +
             '<div class="stock-bar-track"><div class="stock-bar-fill" style="width:' + pct + '%; background:' + barColor + ';"></div></div></div>' +
             '<div class="muted num" style="font-size:12px;">' + p.stock + ' left</div>' +
             '</div>';
-        }).join('');
+        }).join('') : '<div class="chart-empty">Everything is well stocked</div>';
       }
 
       /* ===================== ORDERS PAGE ===================== */
@@ -3127,7 +3230,7 @@
             if (!window.confirm('Delete order ' + label + '?\n\nThis permanently removes the order from the database.')) return;
             btn.disabled = true;
             try {
-              await api('/api/orders/' + encodeURIComponent(orderId), { method: 'DELETE' });
+              await fetchJson('/api/orders/' + encodeURIComponent(orderId), { method: 'DELETE' });
               orders = orders.filter(function (o) { return o.id !== orderId; });
               renderOrders();
               renderDashboard();
@@ -3210,7 +3313,11 @@
       function renderProducts() {
         var rows = products.filter(function (p) {
           var catMatch = currentCategory === 'all' || p.cat === currentCategory;
-          var stockMatch = productStockFilter === 'all' || stockStatus(p.stock) === productStockFilter;
+          // A product matches a stock filter when at least one of its pack sizes
+          // matches, so a product with one low-stock pack still surfaces.
+          var stockMatch = productStockFilter === 'all' || variantsOf(p).some(function (v) {
+            return stockStatus(Number(v.stock || 0), p.minStock) === productStockFilter;
+          });
           var haystack = [p.name, p.id, p.catLabel, p.telugu, p.delivery, p.seller].join(' ').toLowerCase();
           var searchMatch = !productSearchTerm || haystack.indexOf(productSearchTerm) !== -1;
           return catMatch && stockMatch && searchMatch;
@@ -3233,17 +3340,7 @@
         } else {
           emptyState.style.display = 'none';
           tbody.innerHTML = rows.map(function (p) {
-            return '<tr>' +
-              '<td>' + productTitleHtml(p, currentCategory === 'all') + '</td>' +
-              '<td class="muted num">' + escapeHtml(p.id) + '</td>' +
-              '<td class="right num">' + productPriceHtml(p) + '</td>' +
-              '<td class="right num">' + p.stock + '</td>' +
-              '<td>' + stockTag(p.stock) + '</td>' +
-              '<td><div class="row-actions">' +
-              '<button class="icon-btn" data-edit-product="' + escapeHtml(p.id) + '" aria-label="Edit product"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4 9.5-9.5z"/></svg></button>' +
-              '<button class="icon-btn" data-delete-product="' + escapeHtml(p.id) + '" aria-label="Delete product"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h12M8 5V3.5h4V5M6 7l.7 9h6.6L14 7"/></svg></button>' +
-              '</div></td>' +
-              '</tr>';
+            return productRowsHtml(p, currentCategory === 'all');
           }).join('');
         }
 
@@ -3257,6 +3354,39 @@
           productStockFilter = pendingProductFilter;
           pendingProductFilter = null;
         }
+      }
+
+      // Renders one <tr> per pack size for a product. The product cell (thumbnail
+      // + name) and the row actions only appear on the first pack; the following
+      // packs show an indented pack label. Every row repeats the same SKU and its
+      // own price, stock and in/low/out status tag.
+      function productRowsHtml(p, includeCategory) {
+        var vars = variantsOf(p);
+        if (productStockFilter !== 'all') {
+          var matching = vars.filter(function (v) { return stockStatus(Number(v.stock || 0), p.minStock) === productStockFilter; });
+          if (matching.length) vars = matching;
+        }
+        var actionsHtml =
+          '<div class="row-actions">' +
+          '<button class="icon-btn" data-edit-product="' + escapeHtml(p.id) + '" aria-label="Edit product"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4 9.5-9.5z"/></svg></button>' +
+          '<button class="icon-btn" data-delete-product="' + escapeHtml(p.id) + '" aria-label="Delete product"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h12M8 5V3.5h4V5M6 7l.7 9h6.6L14 7"/></svg></button>' +
+          '</div>';
+
+        return vars.map(function (v, i) {
+          var first = i === 0;
+          var pack = v.packSize || '';
+          var productCell = first
+            ? productTitleHtml(p, includeCategory, pack || p.telugu)
+            : '<div class="variant-sub"><span class="variant-sub-arrow">↳</span> ' + escapeHtml(pack || 'Standard pack') + '</div>';
+          return '<tr class="' + (first ? 'variant-first' : 'variant-cont') + '">' +
+            '<td>' + productCell + '</td>' +
+            '<td class="muted num">' + escapeHtml(p.id) + '</td>' +
+            '<td class="right num">' + priceStackHtml(v.price, v.mrp) + '</td>' +
+            '<td class="right num">' + Number(v.stock || 0) + '</td>' +
+            '<td>' + stockTag(Number(v.stock || 0), p.minStock) + '</td>' +
+            '<td>' + (first ? actionsHtml : '') + '</td>' +
+            '</tr>';
+        }).join('');
       }
 
       document.getElementById('products-filters').addEventListener('click', function (e) {
@@ -3403,6 +3533,7 @@
         if (!t) { host.innerHTML = ''; return; }
         host.innerHTML =
           '<div class="inv-stat"><div class="lbl">Products</div><div class="val">' + (t.totalProducts || 0) + '</div></div>' +
+          '<div class="inv-stat"><div class="lbl">Pack sizes</div><div class="val">' + (t.totalVariants || 0) + '</div></div>' +
           '<div class="inv-stat"><div class="lbl">Units on hand</div><div class="val">' + (t.totalStock || 0) + '</div></div>' +
           '<div class="inv-stat"><div class="lbl">Inventory value</div><div class="val">' + fmtMoney2(t.inventoryValue || 0) + '</div></div>' +
           '<div class="inv-stat"><div class="lbl">Low stock</div><div class="val low">' + (t.lowStock || 0) + '</div></div>' +
@@ -3419,8 +3550,10 @@
         });
         document.getElementById('inv-empty').style.display = rows.length ? 'none' : 'block';
         tbody.innerHTML = rows.map(function (it) {
+          var pack = it.packSize ? '<div class="muted" style="font-size:11.5px;">' + escapeHtml(it.packSize) + '</div>' : '';
+          var variantAttr = it.variantId == null ? '' : ' data-adjust-variant="' + escapeHtml(String(it.variantId)) + '"';
           return '<tr data-inv-id="' + escapeHtml(it.id) + '">' +
-            '<td><div class="prod-name">' + escapeHtml(it.name) + '</div></td>' +
+            '<td><div class="prod-name">' + escapeHtml(it.name) + '</div>' + pack + '</td>' +
             '<td class="muted">' + escapeHtml(it.id) + '</td>' +
             '<td class="muted">' + escapeHtml(it.catLabel || it.cat) + '</td>' +
             '<td class="num">' + fmtMoney2(it.cost) + '</td>' +
@@ -3428,7 +3561,7 @@
             '<td class="num muted">' + it.minStock + '</td>' +
             '<td class="num">' + fmtMoney2(it.value) + '</td>' +
             '<td>' + inventoryStatusTag(it.status) + '</td>' +
-            '<td><button class="btn btn-secondary" type="button" data-adjust-stock="' + escapeHtml(it.id) + '" style="padding:4px 10px;font-size:12px;">Adjust</button></td>' +
+            '<td><button class="btn btn-secondary" type="button" data-adjust-stock="' + escapeHtml(it.id) + '"' + variantAttr + ' style="padding:4px 10px;font-size:12px;">Adjust</button></td>' +
             '</tr>';
         }).join('');
       }
@@ -3460,17 +3593,22 @@
         }).join('');
       }
 
-      function openAdjustModal(productId) {
+      function openAdjustModal(productId, variantId) {
         var modal = document.getElementById('adjust-modal');
         var form = document.getElementById('adjust-form');
-        var item = invState.items.find(function (it) { return it.id === productId; });
+        var vid = variantId == null || variantId === '' ? null : Number(variantId);
+        var item = invState.items.find(function (it) {
+          return it.id === productId && (vid == null ? it.variantId == null : Number(it.variantId) === vid);
+        });
         form.reset();
         form.elements.productId.value = productId;
+        form.elements.variantId.value = vid == null ? '' : vid;
         form.elements.mode.value = 'increase';
         form.elements.quantity.value = '';
         form.elements.reason.value = '';
+        var pack = item && item.packSize ? ' (' + item.packSize + ')' : '';
         document.getElementById('adjust-modal-sub').textContent =
-          (item ? item.name + ' · ' : '') + 'Current stock: ' + (item ? item.stock : '—') + ' units';
+          (item ? item.name + pack + ' · ' : '') + 'Current stock: ' + (item ? item.stock : '—') + ' units';
         modal.classList.add('open');
         modal.setAttribute('aria-hidden', 'false');
         setTimeout(function () { form.elements.quantity.focus(); }, 0);
@@ -3492,7 +3630,7 @@
       document.getElementById('inv-refresh-btn').addEventListener('click', loadInventoryPage);
       document.addEventListener('click', function (e) {
         var adj = e.target.closest('[data-adjust-stock]');
-        if (adj) openAdjustModal(adj.getAttribute('data-adjust-stock'));
+        if (adj) openAdjustModal(adj.getAttribute('data-adjust-stock'), adj.getAttribute('data-adjust-variant'));
       });
       document.getElementById('close-adjust-modal').addEventListener('click', closeAdjustModal);
       document.getElementById('cancel-adjust-btn').addEventListener('click', closeAdjustModal);
@@ -3502,6 +3640,7 @@
         var form = e.target;
         var body = {
           productId: form.elements.productId.value,
+          variantId: form.elements.variantId.value ? Number(form.elements.variantId.value) : null,
           mode: form.elements.mode.value,
           quantity: Number(form.elements.quantity.value || 0),
           reason: form.elements.reason.value.trim()
@@ -3657,30 +3796,6 @@
         fetch(apiUrl('/api/logout'), { method: 'POST' })
           .finally(function () { window.location.href = '/login.html'; });
       });
-
-      document.getElementById('product-form').elements.images.addEventListener('input', function () {
-        renderProductImagePreview(this.value);
-      });
-      /* ===================== AUTO PRICE CALCULATION ===================== */
-
-      const mrpInput = document.getElementById('mrp');
-      const discountInput = document.getElementById('discount');
-      const priceInput = document.getElementById('price');
-
-      function updateSellingPrice() {
-        const mrp = parseFloat(mrpInput.value) || 0;
-        const discount = parseFloat(discountInput.value) || 0;
-
-        if (mrp > 0) {
-          const sellingPrice = mrp - (mrp * discount / 100);
-          priceInput.value = sellingPrice.toFixed(2);
-        } else {
-          priceInput.value = '';
-        }
-      }
-
-      mrpInput.addEventListener('input', updateSellingPrice);
-      discountInput.addEventListener('input', updateSellingPrice);
 
       /* ===================== INIT ===================== */
 

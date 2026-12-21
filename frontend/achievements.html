@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achievements | Swadeshi Natural Products</title>
+  <meta name="description" content="Our journey and achievements — every milestone tells a story of experience, learning and commitment at Swadeshi Natural Products.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/design-system.css">
+  <link rel="stylesheet" href="/info-page.css">
+</head>
+<body>
+
+  <div class="ip-topbar">Free delivery on orders above ₹499 | Use code NATURAL10 for 10% off your first order</div>
+
+  <!-- HEADER -->
+  <header class="ip-header">
+    <div class="ip-header-inner">
+      <a href="/" class="ip-logo">
+        <img src="images/swadeshi-logo.png" alt="Swadeshi Natural Products logo">
+        <span class="ip-logo-text">Swadeshi Natural<span>Products</span></span>
+      </a>
+
+      <nav class="ip-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/about.html">About Us</a>
+        <a href="/achievements.html" class="active">Achievements</a>
+        <a href="/goals.html">Our Goals</a>
+        <a href="/#contact">Contact Us</a>
+      </nav>
+
+      <div class="ip-header-actions">
+        <button type="button" id="languageToggle" class="ip-lang-btn" aria-label="Switch language" title="Switch language">हि</button>
+        <a href="/" class="ip-shop-btn">Shop Now</a>
+        <button type="button" class="ip-hamburger" id="ipMenuBtn" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="ip-drawer" id="ipDrawer" aria-hidden="true">
+    <div class="ip-drawer-overlay" id="ipDrawerOverlay"></div>
+    <nav class="ip-drawer-panel" aria-label="Mobile navigation">
+      <div class="ip-drawer-header">
+        <span>Menu</span>
+        <button type="button" class="ip-drawer-close" id="ipMenuClose" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="ip-drawer-links">
+        <a href="/" class="ip-drawer-link">Home</a>
+        <a href="/about.html" class="ip-drawer-link">About Us</a>
+        <a href="/achievements.html" class="ip-drawer-link active">Achievements</a>
+        <a href="/goals.html" class="ip-drawer-link">Our Goals</a>
+        <a href="/#contact" class="ip-drawer-link">Contact Us</a>
+        <button type="button" class="ip-cat-toggle" id="ipCatToggle" aria-expanded="false" aria-controls="ipCatLinks">
+          Categories
+          <span class="ip-cat-caret" aria-hidden="true"></span>
+        </button>
+        <div class="ip-cat-links" id="ipCatLinks"><!-- populated from the API --></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- HERO -->
+  <section class="ip-hero">
+    <div class="ip-eyebrow">Our Journey</div>
+    <h1>Our Journey &amp; Achievements</h1>
+    <p class="ip-sub">Every Milestone Tells a Story of Experience, Learning and Commitment.</p>
+    <p class="ip-lead">The journey of Swadeshi Natural Products is built on years of professional experience, entrepreneurial learning, traditional knowledge and a passion for natural living.</p>
+  </section>
+
+  <!-- INTRO -->
+  <section class="ip-section">
+    <div class="ip-container">
+      <div class="ip-prose" style="max-width:820px;margin:0 auto;">
+        <p>From early experiences in the grocery and financial sectors to learning about natural farming and traditional agricultural practices, every milestone has contributed to shaping our vision.</p>
+        <p>We believe that meaningful growth is not measured only by business success, but also by the knowledge we gain, the communities we reach and the positive contributions we aspire to make.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY TIMELINE -->
+  <section class="ip-section alt">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Journey Through the Years</h2>
+      <div class="ip-divider"></div>
+      <div class="ip-timeline">
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">1994–2003</span>
+          <h3>Building Professional Foundations</h3>
+          <p><strong>Rice Mill – Accounts and Cash Manager.</strong> The beginning of a professional journey involving accounting, financial management and exposure to the traditional rice and agricultural business.</p>
+        </div>
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">2003–2010</span>
+          <h3>Understanding the Grocery Business</h3>
+          <p><strong>Family Grocery and Provision Store Business.</strong> An important phase of experience in grocery retail, customer relationships, product selection and everyday household requirements.</p>
+        </div>
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">2010–2016</span>
+          <h3>Professional and Management Experience</h3>
+          <p><strong>Branch Manager – Private Financial Services, Hyderabad.</strong> A period of professional growth involving branch operations, financial services, management and customer relationships.</p>
+        </div>
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">November 2016</span>
+          <h3>Exploring Traditional Wellness</h3>
+          <p><strong>Training in Indigenous Cow-Based Health Products.</strong> An important step towards understanding traditional indigenous cow-based products and their place in traditional lifestyles.</p>
+        </div>
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">2017</span>
+          <h3>Learning Natural Farming Practices</h3>
+          <p><strong>Training in Subhash Palekar Natural Farming and Panchagavya Practices.</strong> An opportunity to explore traditional agricultural knowledge, natural farming methods and sustainable practices.</p>
+        </div>
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">2017–2018</span>
+          <h3>Spreading Awareness</h3>
+          <p><strong>Approximately 100 Health and Food Awareness Camps.</strong> Participation in health and food awareness initiatives aimed at encouraging traditional food habits, natural living and greater awareness among communities.</p>
+        </div>
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">Entrepreneurial Journey</span>
+          <h3>Establishment of Swadeshi Natural Products</h3>
+          <p>The development of Swadeshi Natural Products marked an important step in transforming years of experience, learning and interest in traditional food practices into an entrepreneurial initiative.</p>
+          <p>The objective was to bring wholesome groceries and natural products closer to households while encouraging responsible sourcing and supporting traditional producers.</p>
+        </div>
+        <div class="ip-timeline-item">
+          <span class="ip-timeline-year">2026</span>
+          <h3>Continuing the Journey</h3>
+          <p>A phase of continued business development, recognitions, media appearances and community initiatives.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTRIBUTIONS -->
+  <section class="ip-section">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Contributions</h2>
+      <p class="ip-section-sub">Creating Awareness, Inspiring Change</p>
+      <div class="ip-prose" style="max-width:760px;margin:0 auto 30px;text-align:center;">
+        <p>We believe that awareness and education are important steps towards encouraging healthier lifestyles and responsible food choices. Our journey has included initiatives such as:</p>
+      </div>
+      <div class="ip-grid cols-2">
+        <div class="ip-card">
+          <h3>Health &amp; Food Awareness</h3>
+          <p>Approximately 100 health and food awareness camps during 2017–2018.</p>
+        </div>
+        <div class="ip-card">
+          <h3>Natural Farming Awareness</h3>
+          <p>Encouraging awareness of natural farming practices and traditional agricultural knowledge.</p>
+        </div>
+        <div class="ip-card">
+          <h3>Traditional Food Practices</h3>
+          <p>Promoting awareness of traditional Indian food habits and indigenous food varieties.</p>
+        </div>
+        <div class="ip-card">
+          <h3>Natural Living</h3>
+          <p>Encouraging people to reconnect with nature and understand the importance of conscious food choices.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOGNITION -->
+  <section class="ip-section alt">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Recognition &amp; Appreciation</h2>
+      <p class="ip-section-sub">Every Recognition Inspires Us to Move Forward</p>
+      <div class="ip-prose" style="max-width:820px;margin:0 auto 26px;">
+        <p>Our journey continues to be shaped by learning, community participation, business development and recognition. This section celebrates the recognitions and milestones associated with Swadeshi Natural Products and its founder.</p>
+      </div>
+      <ul class="ip-list" style="max-width:640px;margin:0 auto;">
+        <li>Business Awards and Recognitions</li>
+        <li>Membership Certificates</li>
+        <li>Industry and Association Memberships</li>
+        <li>Media Appearances</li>
+        <li>Newspaper and Magazine Features</li>
+        <li>Community Recognition</li>
+      </ul>
+      <p style="text-align:center;color:var(--ip-muted);font-size:14px;font-style:italic;margin:22px auto 0;max-width:640px;">Individual awards, certificates, publications and recognition details will be displayed with their respective supporting documents.</p>
+    </div>
+  </section>
+
+  <!-- INSPIRATIONS -->
+  <section class="ip-section">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Our Inspirations</h2>
+      <p class="ip-section-sub">Guided by Traditional Wisdom and Timeless Values</p>
+      <div class="ip-prose" style="max-width:780px;margin:0 auto 30px;text-align:center;">
+        <p>Our philosophy is influenced by individuals and movements that have encouraged traditional Indian living, sustainable agriculture and holistic development.</p>
+      </div>
+      <div class="ip-grid cols-3">
+        <div class="ip-card">
+          <h3>Shri Rajiv Dixit</h3>
+          <p>Inspired by the Swadeshi movement, traditional Indian living and the importance of indigenous knowledge.</p>
+        </div>
+        <div class="ip-card">
+          <h3>Padma Shri Subhash Palekar</h3>
+          <p>Inspired by natural farming practices, sustainable agriculture and traditional agricultural wisdom.</p>
+        </div>
+        <div class="ip-card">
+          <h3>Yoga Guru Sri Rishi Prabhakar</h3>
+          <p>Inspired by holistic living, personal development and a balanced approach towards life.</p>
+        </div>
+      </div>
+      <p style="text-align:center;color:var(--ip-muted);margin:30px auto 0;max-width:760px;">These inspirations continue to strengthen our interest in traditional knowledge, natural living and responsible practices.</p>
+    </div>
+  </section>
+
+  <!-- LOOKING AHEAD -->
+  <section class="ip-section alt">
+    <div class="ip-container">
+      <h2 class="ip-section-title">Looking Ahead</h2>
+      <div class="ip-divider"></div>
+      <div class="ip-prose" style="max-width:800px;margin:0 auto;text-align:center;">
+        <p>Every milestone in our journey represents an opportunity to learn, improve and move forward.</p>
+        <p>As Swadeshi Natural Products continues to develop, we remain focused on our commitment to customers, farmers, traditional producers and the larger natural food community.</p>
+        <p><strong style="color:var(--forest);font-size:18px;">Our journey continues, guided by tradition and inspired by nature.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ip-cta">
+    <h2>Be a Part of Our Journey</h2>
+    <p>Explore our products, learn about our philosophy and join us in our commitment towards natural living.</p>
+    <a href="/" class="ip-cta-btn">Shop Now</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="ip-footer">
+    <div class="ip-footer-inner">
+      <div class="ip-footer-grid">
+        <div class="ip-footer-brand">
+          <a href="/" class="ip-logo">
+            <img src="images/swadeshi-logo.png" alt="Swadeshi Natural Products logo">
+            <span class="ip-logo-text">Swadeshi Natural<span>Products</span></span>
+          </a>
+          <p>Bringing nature's best to your doorstep. Organic, honest, and made with love for your family's health.</p>
+        </div>
+        <div class="ip-footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="/">Home Care</a></li>
+            <li><a href="/">Cosmetics</a></li>
+            <li><a href="/">Ready to Eat</a></li>
+            <li><a href="/">Medicine</a></li>
+            <li><a href="/">Pickle &amp; Jam</a></li>
+          </ul>
+        </div>
+        <div class="ip-footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/achievements.html">Achievements</a></li>
+            <li><a href="/goals.html">Our Goals</a></li>
+            <li><a href="/privacy-policy">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="ip-footer-col">
+          <h4>Contact Us</h4>
+          <ul>
+            <li><a href="https://maps.app.goo.gl/bscaQjHQBRWFMDmt9" target="_blank" rel="noopener noreferrer">Click here for location</a></li>
+            <li><a href="tel:+919030036524">+91 9030036524</a></li>
+            <li><a href="tel:+919248901978">+91 9248901978</a></li>
+            <li><a href="https://wa.me/919030036524?text=Hi" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ip-footer-bottom">
+        <span>© 2024 Swadeshi Natural Products. All rights reserved.</span>
+        <span>Made with 🌿 in India</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app-config.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/info-page.js"></script>
+</body>
+</html>
