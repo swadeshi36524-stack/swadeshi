@@ -12,6 +12,14 @@
       "dest": "https://api.swadeshinatural.com/api/$1"
     },
     {
+      "src": "/images/products/(.*)",
+      "dest": "https://api.swadeshinatural.com/images/products/$1"
+    },
+    {
+      "src": "/images/events/(.*)",
+      "dest": "https://api.swadeshinatural.com/images/events/$1"
+    },
+    {
       "src": "/admin",
       "dest": "/admin.html"
     },
