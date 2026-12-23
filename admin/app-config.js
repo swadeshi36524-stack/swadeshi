@@ -18,8 +18,16 @@
     MODE = 'owner';
   }
 
-  // apiBase & storefrontUrl resolution
-  var API_BASE = isLocal && typeof location !== 'undefined' ? location.origin : 'https://api.swadeshinatural.com';
+  // apiBase & storefrontUrl resolution.
+  //
+  // The admin console must talk to the SAME origin it is served from
+  // (owner.swadeshinatural.com). That origin proxies /api/* to the API server
+  // and the API only accepts admin requests whose Host is the owner host, and
+  // the admin session is a host-scoped cookie. Pointing admin calls at the
+  // api.swadeshinatural.com host directly made them fail in production
+  // (Host mismatch → "Not found", or no session cookie → "Unauthorized"),
+  // while localhost worked because the admin pages and the API share one origin.
+  var API_BASE = typeof location !== 'undefined' ? location.origin : 'https://api.swadeshinatural.com';
   var STOREFRONT_URL = isLocal && typeof location !== 'undefined' ? location.origin : 'https://www.swadeshinatural.com';
 
   var MODES = Object.freeze({ CUSTOMER: 'customer', OWNER: 'owner' });

@@ -2403,7 +2403,10 @@
       var products = [];
 
 
-      var API_BASE = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || 'https://api.swadeshinatural.com';
+      // Same-origin by default: the admin console must always call the host it
+      // is served from (owner.swadeshinatural.com), never the api. host. See
+      // app-config.js for the full explanation.
+      var API_BASE = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || '';
       var PRODUCTS_STORAGE_KEY = 'swadeshi_products';
       // Categories live in the database and are loaded from /api/bootstrap.
       // These maps are rebuilt from that data — never hardcode categories here.
