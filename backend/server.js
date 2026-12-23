@@ -1616,6 +1616,17 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 500, { error: 'Payment processing error' });
       }
     }
+    // Public: exposes ONLY the Razorpay key_id (safe client-side; the secret
+    // never leaves the server). The storefront reads this so the checkout key
+    // always matches the key the backend creates and verifies orders with —
+    // which means switching test → live is a backend env change alone.
+    if (pathname === '/api/payment/config' && req.method === 'GET') {
+      const keyId = String(process.env.RAZORPAY_KEY_ID || '');
+      return sendJson(res, 200, {
+        keyId,
+        mode: keyId.startsWith('rzp_live_') ? 'live' : 'test'
+      });
+    }
     if (pathname === '/api/products/bulk' && req.method === 'PUT') {
       if (!requireAdmin(req, res)) return;
       const body = await readBody(req);

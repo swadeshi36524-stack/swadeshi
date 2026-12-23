@@ -5823,9 +5823,21 @@ body .catalog-empty{grid-column:1 / -1;padding:60px 20px;text-align:center;color
 
   <script>
     // ══════════════════════════════════════
-    // RAZORPAY PUBLIC KEY (key_id is safe to expose client-side; the secret stays server-only)
+    // RAZORPAY PUBLIC KEY — fetched from the backend so the checkout key always
+    // matches the key the server signs and verifies orders with (single source
+    // of truth). Going live is then a backend env change only.
     // ══════════════════════════════════════
-    const RAZORPAY_KEY_ID = "rzp_test_TDpdOQ8wirOf0v";
+    let RAZORPAY_KEY_ID = '';
+    let razorpayKeyPromise = null;
+    function loadRazorpayKey() {
+      if (razorpayKeyPromise) return razorpayKeyPromise;
+      const apiBase = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || '';
+      razorpayKeyPromise = fetch(apiBase + '/api/payment/config', { credentials: 'include' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(cfg => { RAZORPAY_KEY_ID = (cfg && cfg.keyId) || ''; return RAZORPAY_KEY_ID; })
+        .catch(() => { RAZORPAY_KEY_ID = ''; return RAZORPAY_KEY_ID; });
+      return razorpayKeyPromise;
+    }
 
     let currentCustomer = null;
 
@@ -6125,6 +6137,7 @@ body .catalog-empty{grid-column:1 / -1;padding:60px 20px;text-align:center;color
     // Preload Razorpay on page load
     let isRazorpayLoading = false;
     function preloadRazorpay() {
+      loadRazorpayKey();
       if (window.Razorpay || isRazorpayLoading) return;
       isRazorpayLoading = true;
       const script = document.createElement('script');
@@ -6140,6 +6153,13 @@ body .catalog-empty{grid-column:1 / -1;padding:60px 20px;text-align:center;color
       }
       if (!window.Razorpay) {
         alert("Payment gateway is still loading. Please wait a moment and try again.");
+        return;
+      }
+      if (!RAZORPAY_KEY_ID) {
+        await loadRazorpayKey();
+      }
+      if (!RAZORPAY_KEY_ID) {
+        alert("Payment gateway is not configured right now. Please try again in a moment.");
         return;
       }
       if (!currentCustomer) {
