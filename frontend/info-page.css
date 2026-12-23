@@ -318,11 +318,12 @@ a { text-decoration: none; color: inherit; }
 .ip-founder-photo {
   display: block;
   width: 100%;
-  max-width: 340px;
-  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
+  object-position: center 30%;
   border-radius: 16px;
   border: 1px solid var(--ip-border);
+  background: var(--ip-cream);
   box-shadow: 0 8px 20px rgba(20, 56, 42, .12);
 }
 .ip-founder-body { width: 100%; }
@@ -447,7 +448,7 @@ a { text-decoration: none; color: inherit; }
   .ip-hamburger { display: inline-flex; }
   .ip-grid.cols-2, .ip-grid.cols-3 { grid-template-columns: 1fr; }
   .ip-founder { text-align: center; }
-  .ip-founder-photo { max-width: 300px; }
+  .ip-founder-photo { aspect-ratio: 3 / 2; }
   .ip-glance { grid-template-columns: 1fr; }
   .ip-glance-row:nth-child(odd) { border-right: 0; }
   .ip-footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -455,4 +456,6 @@ a { text-decoration: none; color: inherit; }
 @media (max-width: 520px) {
   .ip-footer-grid { grid-template-columns: 1fr; }
   .ip-hero { padding: 48px 18px 40px; }
+  .ip-founder { padding: 20px; }
+  .ip-founder-photo { aspect-ratio: 4 / 3; }
 }
