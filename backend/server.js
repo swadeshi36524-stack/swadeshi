@@ -662,6 +662,32 @@ async function fetchAllOrders() {
   return rows.map(rowToOrder);
 }
 
+// Every order that belongs to one customer. Newer orders carry user_id; orders
+// placed before that link existed are matched by the customer's own email or
+// phone (only when they still have no user_id) so the full order history shows.
+async function fetchOrdersForCustomer(customerId) {
+  const { rows: customerRows } = await pool.query(
+    'SELECT email, phone FROM customers WHERE id = $1',
+    [customerId]
+  );
+  const email = String((customerRows[0] && customerRows[0].email) || '').trim().toLowerCase();
+  const phone = String((customerRows[0] && customerRows[0].phone) || '').replace(/\D/g, '');
+  const { rows } = await pool.query(
+    `SELECT * FROM orders
+      WHERE user_id = $1
+         OR (
+              user_id IS NULL
+              AND (
+                ($2 <> '' AND lower(customer_email) = $2)
+                OR ($3 <> '' AND regexp_replace(coalesce(customer_phone, ''), '\\D', '', 'g') = $3)
+              )
+            )
+      ORDER BY created_at DESC`,
+    [customerId, email, phone]
+  );
+  return rows.map(rowToOrder);
+}
+
 async function fetchAllCustomers() {
   const { rows } = await pool.query('SELECT * FROM customers ORDER BY name ASC');
   return rows.map(rowToCustomer);
@@ -1325,8 +1351,8 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/customer/orders' && req.method === 'GET') {
       if (!requireCustomer(req, res)) return;
-      const { rows } = await pool.query('SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC', [req.customerId]);
-      return sendJson(res, 200, { orders: rows.map(rowToOrder) });
+      const orders = await fetchOrdersForCustomer(req.customerId);
+      return sendJson(res, 200, { orders });
     }
     if (pathname === '/api/login' && req.method === 'POST') {
       const body = await readBody(req);
@@ -1885,19 +1911,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/orders/track' && req.method === 'GET') {
-    if (!requireCustomer(req, res)) return;
-    const { rows } = await pool.query(
-    `SELECT *
-     FROM orders
-     WHERE user_id = $1
-     ORDER BY created_at DESC`,
-    [req.customerId]
-  );
-    return sendJson(res, 200, {
-    ok: true,
-    orders: rows.map(rowToOrder)
-  });
-}
+      if (!requireCustomer(req, res)) return;
+      const orders = await fetchOrdersForCustomer(req.customerId);
+      return sendJson(res, 200, { ok: true, orders });
+    }
 
     if (pathname === '/api/orders' && req.method === 'GET') {
       if (!requireAdmin(req, res)) return;
